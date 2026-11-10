@@ -34,6 +34,7 @@ for (const source of ['gunshot-sounds', 'gun-reload-sounds', 'zombies-sound-pack
   materials[source] = [asset(`downloaded/audio/${source}/SOURCE.md`), asset(`downloaded/audio/${source}/${source === 'gunshot-sounds' ? 'LICENSE-CC-BY-3.0.txt' : 'LICENSE-CC0-1.0.txt'}`)];
 }
 for (const source of ['project-zombies', 'project-weapon-side-ai', 'project-weapon-side-drawn', 'project-weapon-topdown', 'project-obstacles', 'project-effects', 'project-particles']) materials[source] = ['docs/ART_ASSET_REGISTRY.md'];
+materials['project-weapon-side-ai'].push(asset('generated/heavy-weapons/SOURCE.md'), asset('generated/heavy-weapons/REPRODUCTION.json'));
 
 const commonMaterials = [
   'docs/RUNTIME_ASSET_MANIFEST.md', 'docs/RUNTIME_ASSET_INVENTORY.csv', 'docs/ART_ASSET_REGISTRY.md',
@@ -151,10 +152,10 @@ export async function prepareLocalRelease(workspace, output, buildEvidencePath) 
   if (after.fingerprint !== packaged.fingerprint) throw new Error('HTTP 核对期间候选包发生变化');
   const manualGates = [
     ...(!sourceLicensePresent ? ['源码 LICENSE 尚未由用户确定'] : ['源码 LICENSE 的适用范围须权利人确认，存在文件不等于发布授权']),
-    '项目生成视觉对外许可／三张重火力采用原图待补',
+    '项目生成视觉对外许可仍须权利人确认，采用原图归档不等于授权',
     'P2/V6 外部独立试玩、三个记忆点、手感与实听待真人回填',
     'P5 指定目标设备、主流浏览器生产包体验及公开试玩安排待确认',
-    'F-08 爆破狂潮自然成功仍未通过',
+    '狂潮三预设的主观难度与手感仍待真人，自然成功不代替体验验收',
     '公开发布对象、版本、渠道及执行授权待用户确认',
   ];
   const report = {

@@ -4,25 +4,11 @@ import {
   canTriggerSlowMotion,
   isEmphasizedDamage,
   resolveDamageNumberAdmission,
-  resolveShake,
   resolveSlowMotion,
   type FeedbackTier,
 } from '../src/systems/FeedbackRules';
 
 describe('反馈分层规则', () => {
-  it('震屏强度按档位递减，C 档不震屏', () => {
-    const s = resolveShake('S');
-    const a = resolveShake('A');
-    const b = resolveShake('B');
-
-    expect(s).not.toBeNull();
-    expect(a).not.toBeNull();
-    expect(b).not.toBeNull();
-    expect(s!.intensity).toBeGreaterThan(a!.intensity);
-    expect(a!.intensity).toBeGreaterThan(b!.intensity);
-    expect(resolveShake('C')).toBeNull();
-  });
-
   it('只有 S/A 档配置慢动作', () => {
     expect(resolveSlowMotion('S')).not.toBeNull();
     expect(resolveSlowMotion('A')).not.toBeNull();
@@ -79,7 +65,6 @@ describe('反馈分层规则', () => {
   it('四个档位都有明确定义，不存在漏配', () => {
     const tiers: FeedbackTier[] = ['S', 'A', 'B', 'C'];
     for (const tier of tiers) {
-      expect(() => resolveShake(tier)).not.toThrow();
       expect(() => resolveSlowMotion(tier)).not.toThrow();
     }
   });

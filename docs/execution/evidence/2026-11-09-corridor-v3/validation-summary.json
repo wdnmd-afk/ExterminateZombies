@@ -1,0 +1,133 @@
+{
+  "version": "lane-v3",
+  "completedOn": "2026-11-10",
+  "cachedTests": {
+    "version": "4.1.10",
+    "files": 68,
+    "passed": 1257,
+    "failed": 0
+  },
+  "nodeTests": {
+    "files": 9,
+    "passed": 78,
+    "exitCode": 0
+  },
+  "controlled": {
+    "passed": true,
+    "results": {
+      "bossPressure": {
+        "passed": true,
+        "maximumSpeed": 270,
+        "absorbed": 24
+      },
+      "adaptiveCards": {
+        "passed": true,
+        "lowerLaneKinds": [
+          "barrage",
+          "supply"
+        ],
+        "preservesDamageRatio": true
+      },
+      "bossDefeat": {
+        "passed": true,
+        "continues": true
+      },
+      "barrage": {
+        "passed": true,
+        "kills": 73
+      },
+      "settings": {
+        "passed": true,
+        "shakeControlAbsent": true
+      }
+    },
+    "camera": {
+      "shakeCalls": 0,
+      "shakeFrames": 0
+    }
+  },
+  "natural": [
+    {
+      "run": "corridor-v3-natural-r01",
+      "seconds": 240.984,
+      "ended": false,
+      "bossesSpawned": 3,
+      "bossesDefeated": 3,
+      "kills": 1570,
+      "minimumHealth": 30,
+      "finalHealth": 85,
+      "suppliesCollected": 6,
+      "shieldAbsorbed": 16,
+      "barragesUsed": 2
+    },
+    {
+      "run": "corridor-v3-natural-r02",
+      "seconds": 100.543,
+      "ended": false,
+      "bossesSpawned": 1,
+      "bossesDefeated": 1,
+      "kills": 488,
+      "minimumHealth": 85,
+      "finalHealth": 85,
+      "suppliesCollected": 2,
+      "shieldAbsorbed": 16,
+      "barragesUsed": 0
+    }
+  ],
+  "sessions": [
+    {
+      "run": "corridor-v3-r01",
+      "browserClosed": true,
+      "serverClosed": true,
+      "cleanupErrors": []
+    },
+    {
+      "run": "corridor-v3-r02",
+      "browserClosed": true,
+      "serverClosed": true,
+      "cleanupErrors": []
+    },
+    {
+      "run": "corridor-v3-r03",
+      "browserClosed": true,
+      "serverClosed": true,
+      "cleanupErrors": []
+    },
+    {
+      "run": "corridor-v3-r04",
+      "browserClosed": true,
+      "serverClosed": true,
+      "cleanupErrors": []
+    },
+    {
+      "run": "corridor-v3-natural-r01",
+      "browserClosed": true,
+      "serverClosed": true,
+      "cleanupErrors": []
+    },
+    {
+      "run": "corridor-v3-natural-r02",
+      "browserClosed": true,
+      "serverClosed": true,
+      "cleanupErrors": []
+    }
+  ],
+  "viteBundle": {
+    "exitCode": 0,
+    "typecheckingIncluded": false
+  },
+  "standardTypecheck": {
+    "passed": false,
+    "exitCode": 2,
+    "existingErrors": 19,
+    "reason": "Phaser 3.80.1 does not declare existing letterSpacing styles"
+  },
+  "standardVitest": {
+    "status": "blocked by existing Vite 5 / Vitest 4 dependency mismatch"
+  },
+  "limits": [
+    "Natural runs stopped at their time caps, not a complete ending",
+    "No subjective fun approval claimed",
+    "No dependency upgrades, commits or public release"
+  ]
+}

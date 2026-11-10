@@ -32,7 +32,7 @@ export interface CharacterSkillHooks {
   dash: (distance: number) => { fromX: number; fromY: number };
   /** 在指定位置留下阻敌粉尘区。 */
   spawnBlockingTrail: (x: number, y: number, radius: number, durationMs: number) => void;
-  /** 技能释放的画面反馈（光环、震屏）。 */
+  /** 技能释放的画面反馈（光环）。 */
   presentActivation: (active: CharacterActiveDef) => void;
 }
 

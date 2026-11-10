@@ -1,0 +1,933 @@
+{
+  "active": [
+    "GameScene",
+    "HUDScene"
+  ],
+  "frame": 520,
+  "fps": 58.854061126708984,
+  "score": 155,
+  "stats": {
+    "kills": 2,
+    "elapsedMs": 127166.34000000001
+  },
+  "mode": "corridor",
+  "corridor": {
+    "presetId": "rifle",
+    "phase": "running",
+    "elapsedMs": 127166.34000000001,
+    "assaultUntilMs": 65916.65999999999,
+    "assaultReadyAtMs": 127133.02,
+    "shield": 60,
+    "shieldUntilMs": 142133.02000000002,
+    "shieldAbsorbed": 24,
+    "suppliesCollected": 2,
+    "barragesUsed": 0,
+    "bossesSpawned": 1,
+    "bossesDefeated": 1,
+    "bonusProjectiles": 3,
+    "damageStacks": 2,
+    "alliesSummoned": 4,
+    "cardKills": 0,
+    "cardScore": 0,
+    "recordEligible": false
+  },
+  "status": {
+    "elapsedMs": 127166.34000000001,
+    "phaseIndex": 3,
+    "phaseName": "压制",
+    "bonusProjectiles": 3,
+    "damageStacks": 2,
+    "allies": 4,
+    "maxAllies": 4,
+    "cardKills": 0,
+    "shield": 60,
+    "shieldRemainingMs": 14966.680000000008,
+    "bossesDefeated": 1
+  },
+  "skill": {
+    "name": "齐射指令",
+    "description": "全队集火 5.5 秒：射击间隔缩短 35%，伤害提高 25%。",
+    "ready": true,
+    "active": false,
+    "cooldownRemaining": 0,
+    "cooldownProgress": 1,
+    "activeRemaining": 0,
+    "activeDuration": 5500,
+    "accentColor": 16760153
+  },
+  "boss": null,
+  "weapon": {
+    "id": "rifle",
+    "name": "M4A1",
+    "damage": 26.099999999999998,
+    "fireRate": 172.5,
+    "magazineSize": 30,
+    "reloadTime": 2000,
+    "bulletSpeed": 1500,
+    "spread": 3,
+    "pellets": 1,
+    "penetration": 6,
+    "auto": true,
+    "ammoType": "heavy",
+    "range": 1200,
+    "color": 8969727,
+    "infiniteAmmo": false,
+    "canHeadshot": true,
+    "headshotChanceBonus": 0,
+    "headshotMultiplier": 2,
+    "mobility": {
+      "carry": 0.95,
+      "reload": 0.75
+    },
+    "chainBonus": 1.2,
+    "burstCount": 2
+  },
+  "medicines": {
+    "bandage": 2,
+    "medkit": 1,
+    "energy_drink": 2
+  },
+  "player": {
+    "x": 180,
+    "y": 600,
+    "health": 85,
+    "maxHealth": 85,
+    "bodyX": 180,
+    "velocityX": 0
+  },
+  "diagnostics": {
+    "capturedAt": 25141.4,
+    "mode": "corridor",
+    "waveNumber": 0,
+    "gameEnded": false,
+    "pauseReason": null,
+    "player": {
+      "characterId": "eagle_eye",
+      "health": 85,
+      "maxHealth": 85,
+      "x": 180,
+      "y": 600,
+      "currentWeaponId": "rifle",
+      "ownedWeapons": [
+        "pistol",
+        "rifle",
+        "ak47",
+        "smg",
+        "shotgun",
+        "rpg"
+      ],
+      "ammoInMag": 30,
+      "ammoReserve": {
+        "light": 0,
+        "heavy": 30,
+        "shell": 0,
+        "explosive": 0,
+        "belt": 0,
+        "fuel": 0,
+        "energy": 0
+      }
+    },
+    "wave": {
+      "waveIndex": -1,
+      "segmentIndex": -1,
+      "segmentCount": 0,
+      "concurrentCap": null,
+      "pendingInSegment": 0,
+      "state": "complete",
+      "endless": null
+    },
+    "overdrive": null,
+    "objects": {
+      "zombies": 64,
+      "bullets": 10,
+      "enemyProjectiles": 0,
+      "props": 0,
+      "damageNumbers": 2,
+      "corpses": 2,
+      "lingerZones": 0,
+      "enemyBlasts": 0
+    },
+    "activeEnemies": {
+      "walker": 37,
+      "bomber": 3,
+      "drifter": 10,
+      "crawler": 3,
+      "runner": 5,
+      "lurker": 3,
+      "bloodied": 3
+    },
+    "damageEvents": [
+      {
+        "at": 23408.1,
+        "wave": 0,
+        "source": "enemyBlast",
+        "incomingAmount": 24,
+        "amount": 0,
+        "healthBefore": 85,
+        "healthAfter": 85,
+        "x": 180,
+        "y": 600
+      }
+    ]
+  },
+  "zombies": [
+    {
+      "uid": 1,
+      "id": "walker",
+      "x": 1206,
+      "y": 279,
+      "health": 50,
+      "maxHealth": 50,
+      "vx": -21.157698888397565,
+      "vy": -6.029243546905405
+    },
+    {
+      "uid": 2,
+      "id": "bomber",
+      "x": 1161,
+      "y": 459,
+      "health": 40,
+      "maxHealth": 40,
+      "vx": -29.995474433470932,
+      "vy": -0.5210695836368744
+    },
+    {
+      "uid": 4,
+      "id": "drifter",
+      "x": 1123,
+      "y": 371,
+      "health": 7.5,
+      "maxHealth": 45,
+      "vx": -37.999982594621436,
+      "vy": -0.03637043398013206
+    },
+    {
+      "uid": 5,
+      "id": "walker",
+      "x": 1203,
+      "y": 331,
+      "health": 50,
+      "maxHealth": 50,
+      "vx": -21.442875095377836,
+      "vy": 4.919665399600343
+    },
+    {
+      "uid": 6,
+      "id": "walker",
+      "x": 1214,
+      "y": 223,
+      "health": 50,
+      "maxHealth": 50,
+      "vx": -21.17125132270948,
+      "vy": -5.9814812070817505
+    },
+    {
+      "uid": 7,
+      "id": "walker",
+      "x": 1337,
+      "y": 426,
+      "health": 50,
+      "maxHealth": 50,
+      "vx": 20.32648360198607,
+      "vy": 8.416297545725875
+    },
+    {
+      "uid": 8,
+      "id": "walker",
+      "x": 1340,
+      "y": 359,
+      "health": 50,
+      "maxHealth": 50,
+      "vx": 6.698561478128685,
+      "vy": -3.697709310440387
+    },
+    {
+      "uid": 9,
+      "id": "walker",
+      "x": 1326,
+      "y": 287,
+      "health": 50,
+      "maxHealth": 50,
+      "vx": 20.33711998793731,
+      "vy": -8.390563187071574
+    },
+    {
+      "uid": 11,
+      "id": "crawler",
+      "x": 1044,
+      "y": 291,
+      "health": 28,
+      "maxHealth": 28,
+      "vx": -58.8539576561714,
+      "vy": 4.148694759268741
+    },
+    {
+      "uid": 12,
+      "id": "drifter",
+      "x": 1134,
+      "y": 407,
+      "health": 45,
+      "maxHealth": 45,
+      "vx": -37.65525359126365,
+      "vy": -0.6735180167998169
+    },
+    {
+      "uid": 13,
+      "id": "walker",
+      "x": 1210,
+      "y": 375,
+      "health": 50,
+      "maxHealth": 50,
+      "vx": -21.791117069728053,
+      "vy": -3.024436617521806
+    },
+    {
+      "uid": 14,
+      "id": "walker",
+      "x": 1340,
+      "y": 322,
+      "health": 50,
+      "maxHealth": 50,
+      "vx": 13.701530409483372,
+      "vy": -7.0238143545313125
+    },
+    {
+      "uid": 15,
+      "id": "walker",
+      "x": 1292,
+      "y": 238,
+      "health": 50,
+      "maxHealth": 50,
+      "vx": -16.162366053925656,
+      "vy": -14.92574700103521
+    },
+    {
+      "uid": 16,
+      "id": "walker",
+      "x": 1291,
+      "y": 488,
+      "health": 50,
+      "maxHealth": 50,
+      "vx": -20.18808498816903,
+      "vy": 8.743067225548721
+    },
+    {
+      "uid": 17,
+      "id": "walker",
+      "x": 1326,
+      "y": 389,
+      "health": 50,
+      "maxHealth": 50,
+      "vx": 21.949042775292668,
+      "vy": -1.496503006469721
+    },
+    {
+      "uid": 18,
+      "id": "walker",
+      "x": 1223,
+      "y": 346,
+      "health": 50,
+      "maxHealth": 50,
+      "vx": -21.737360535816194,
+      "vy": -3.3892708560899676
+    },
+    {
+      "uid": 19,
+      "id": "walker",
+      "x": 1221,
+      "y": 256,
+      "health": 50,
+      "maxHealth": 50,
+      "vx": -19.878536295781608,
+      "vy": -5.34651248452829
+    },
+    {
+      "uid": 20,
+      "id": "walker",
+      "x": 1219,
+      "y": 423,
+      "health": 50,
+      "maxHealth": 50,
+      "vx": -21.244997693666626,
+      "vy": 5.714024238319225
+    },
+    {
+      "uid": 21,
+      "id": "walker",
+      "x": 1248,
+      "y": 354,
+      "health": 50,
+      "maxHealth": 50,
+      "vx": -21.125035862046964,
+      "vy": -6.142707857877469
+    },
+    {
+      "uid": 22,
+      "id": "walker",
+      "x": 1247,
+      "y": 326,
+      "health": 50,
+      "maxHealth": 50,
+      "vx": -21.947047293456613,
+      "vy": -1.525488478743327
+    },
+    {
+      "uid": 23,
+      "id": "walker",
+      "x": 1254,
+      "y": 262,
+      "health": 50,
+      "maxHealth": 50,
+      "vx": -20.081951026467507,
+      "vy": -8.984166236805763
+    },
+    {
+      "uid": 24,
+      "id": "drifter",
+      "x": 1171,
+      "y": 424,
+      "health": 45,
+      "maxHealth": 45,
+      "vx": -37.27449909769013,
+      "vy": -4.397414003654804
+    },
+    {
+      "uid": 25,
+      "id": "walker",
+      "x": 1225,
+      "y": 392,
+      "health": 50,
+      "maxHealth": 50,
+      "vx": -20.71579328171859,
+      "vy": 7.4064774831969205
+    },
+    {
+      "uid": 26,
+      "id": "crawler",
+      "x": 1117,
+      "y": 338,
+      "health": 28,
+      "maxHealth": 28,
+      "vx": -58.99987458950855,
+      "vy": -0.12164876597322766
+    },
+    {
+      "uid": 27,
+      "id": "drifter",
+      "x": 1194,
+      "y": 307,
+      "health": 45,
+      "maxHealth": 45,
+      "vx": -37.97968149969438,
+      "vy": -1.2424947411447949
+    },
+    {
+      "uid": 28,
+      "id": "walker",
+      "x": 1236,
+      "y": 471,
+      "health": 50,
+      "maxHealth": 50,
+      "vx": -20.906186779221223,
+      "vy": 6.8506462726019945
+    },
+    {
+      "uid": 29,
+      "id": "walker",
+      "x": 1245,
+      "y": 425,
+      "health": 50,
+      "maxHealth": 50,
+      "vx": -18.72492379428911,
+      "vy": 11.548905961088504
+    },
+    {
+      "uid": 30,
+      "id": "walker",
+      "x": 1275,
+      "y": 339,
+      "health": 50,
+      "maxHealth": 50,
+      "vx": -21.95016130780659,
+      "vy": -1.4800062706861803
+    },
+    {
+      "uid": 31,
+      "id": "drifter",
+      "x": 1222,
+      "y": 300,
+      "health": 45,
+      "maxHealth": 45,
+      "vx": -34.73962662280694,
+      "vy": 14.577218559339219
+    },
+    {
+      "uid": 32,
+      "id": "walker",
+      "x": 1252,
+      "y": 445,
+      "health": 50,
+      "maxHealth": 50,
+      "vx": -19.999595908480526,
+      "vy": 9.166033138576854
+    },
+    {
+      "uid": 33,
+      "id": "bomber",
+      "x": 1241,
+      "y": 392,
+      "health": 40,
+      "maxHealth": 40,
+      "vx": -26.538329246215778,
+      "vy": 0.4165839724258301
+    },
+    {
+      "uid": 34,
+      "id": "runner",
+      "x": 1167,
+      "y": 356,
+      "health": 30,
+      "maxHealth": 30,
+      "vx": -51.99966850965785,
+      "vy": 0.18567413847353034
+    },
+    {
+      "uid": 35,
+      "id": "drifter",
+      "x": 1245,
+      "y": 293,
+      "health": 45,
+      "maxHealth": 45,
+      "vx": -35.397458975242024,
+      "vy": -13.820994830187077
+    },
+    {
+      "uid": 36,
+      "id": "walker",
+      "x": 1275,
+      "y": 455,
+      "health": 50,
+      "maxHealth": 50,
+      "vx": -17.183367433548238,
+      "vy": 13.73797232649979
+    },
+    {
+      "uid": 37,
+      "id": "bomber",
+      "x": 1262,
+      "y": 396,
+      "health": 40,
+      "maxHealth": 40,
+      "vx": -29.875680811401782,
+      "vy": -2.7283137750704474
+    },
+    {
+      "uid": 38,
+      "id": "runner",
+      "x": 1238,
+      "y": 371,
+      "health": 30,
+      "maxHealth": 30,
+      "vx": -51.43944057831818,
+      "vy": -7.61471949514064
+    },
+    {
+      "uid": 39,
+      "id": "drifter",
+      "x": 1267,
+      "y": 308,
+      "health": 45,
+      "maxHealth": 45,
+      "vx": -36.25593061587611,
+      "vy": -11.380135991137234
+    },
+    {
+      "uid": 40,
+      "id": "walker",
+      "x": 1312,
+      "y": 465,
+      "health": 50,
+      "maxHealth": 50,
+      "vx": 3.0092131447583212,
+      "vy": 21.793224549144025
+    },
+    {
+      "uid": 41,
+      "id": "crawler",
+      "x": 1254,
+      "y": 414,
+      "health": 28,
+      "maxHealth": 28,
+      "vx": -42.67027714616802,
+      "vy": -2.7462014705121427
+    },
+    {
+      "uid": 42,
+      "id": "drifter",
+      "x": 1268,
+      "y": 358,
+      "health": 45,
+      "maxHealth": 45,
+      "vx": -37.864981194571634,
+      "vy": -3.200499825767388
+    },
+    {
+      "uid": 43,
+      "id": "runner",
+      "x": 1272,
+      "y": 310,
+      "health": 30,
+      "maxHealth": 30,
+      "vx": -36.19644735141394,
+      "vy": 3.782465063843595
+    },
+    {
+      "uid": 44,
+      "id": "lurker",
+      "x": 1306,
+      "y": 254,
+      "health": 80,
+      "maxHealth": 80,
+      "vx": 15.5882025468625,
+      "vy": -22.045587797969674
+    },
+    {
+      "uid": 45,
+      "id": "bloodied",
+      "x": 1315,
+      "y": 406,
+      "health": 120,
+      "maxHealth": 120,
+      "vx": 21.181125397343685,
+      "vy": 13.280057488655778
+    },
+    {
+      "uid": 46,
+      "id": "drifter",
+      "x": 1296,
+      "y": 362,
+      "health": 45,
+      "maxHealth": 45,
+      "vx": -37.016837406950884,
+      "vy": 8.58800025543561
+    },
+    {
+      "uid": 47,
+      "id": "walker",
+      "x": 1297,
+      "y": 317,
+      "health": 50,
+      "maxHealth": 50,
+      "vx": -21.9988085159363,
+      "vy": -0.22896261522051067
+    },
+    {
+      "uid": 48,
+      "id": "lurker",
+      "x": 1287,
+      "y": 268,
+      "health": 80,
+      "maxHealth": 80,
+      "vx": -25.088585023473723,
+      "vy": -9.978121141774645
+    },
+    {
+      "uid": 49,
+      "id": "bloodied",
+      "x": 1288,
+      "y": 412,
+      "health": 120,
+      "maxHealth": 120,
+      "vx": -24.5768266263646,
+      "vy": -4.580348565078441
+    },
+    {
+      "uid": 50,
+      "id": "runner",
+      "x": 1267,
+      "y": 375,
+      "health": 30,
+      "maxHealth": 30,
+      "vx": -51.99553691676475,
+      "vy": 0.681278751579578
+    },
+    {
+      "uid": 51,
+      "id": "walker",
+      "x": 1316,
+      "y": 326,
+      "health": 50,
+      "maxHealth": 50,
+      "vx": 21.916314609535636,
+      "vy": -1.9170691004381886
+    },
+    {
+      "uid": 52,
+      "id": "walker",
+      "x": 1290,
+      "y": 282,
+      "health": 50,
+      "maxHealth": 50,
+      "vx": -21.87365890174237,
+      "vy": 2.3543674841083666
+    },
+    {
+      "uid": 53,
+      "id": "walker",
+      "x": 1291,
+      "y": 422,
+      "health": 50,
+      "maxHealth": 50,
+      "vx": -21.73757416815166,
+      "vy": 3.3879004241721216
+    },
+    {
+      "uid": 54,
+      "id": "walker",
+      "x": 1311,
+      "y": 370,
+      "health": 50,
+      "maxHealth": 50,
+      "vx": 21.812636763169337,
+      "vy": -2.8651138612685925
+    },
+    {
+      "uid": 55,
+      "id": "walker",
+      "x": 1294,
+      "y": 333,
+      "health": 50,
+      "maxHealth": 50,
+      "vx": -21.999096575519896,
+      "vy": 0.19937367165370445
+    },
+    {
+      "uid": 56,
+      "id": "walker",
+      "x": 1304,
+      "y": 279,
+      "health": 50,
+      "maxHealth": 50,
+      "vx": 5.032521413987599,
+      "vy": -21.416669400673772
+    },
+    {
+      "uid": 57,
+      "id": "walker",
+      "x": 1313,
+      "y": 427,
+      "health": 50,
+      "maxHealth": 50,
+      "vx": 20.516646533086192,
+      "vy": 7.941486953738723
+    },
+    {
+      "uid": 58,
+      "id": "walker",
+      "x": 1293,
+      "y": 379,
+      "health": 50,
+      "maxHealth": 50,
+      "vx": -21.998035623357882,
+      "vy": 0.2939876076935591
+    },
+    {
+      "uid": 59,
+      "id": "walker",
+      "x": 1312,
+      "y": 343,
+      "health": 50,
+      "maxHealth": 50,
+      "vx": 21.682793700469563,
+      "vy": 3.7224262709793923
+    },
+    {
+      "uid": 60,
+      "id": "walker",
+      "x": 1313,
+      "y": 297,
+      "health": 50,
+      "maxHealth": 50,
+      "vx": 21.582471716326534,
+      "vy": 4.265784173392397
+    },
+    {
+      "uid": 61,
+      "id": "drifter",
+      "x": 1289,
+      "y": 440,
+      "health": 45,
+      "maxHealth": 45,
+      "vx": -36.11299013116131,
+      "vy": 11.825901394255137
+    },
+    {
+      "uid": 62,
+      "id": "runner",
+      "x": 1280,
+      "y": 392,
+      "health": 30,
+      "maxHealth": 30,
+      "vx": -51.99698162470719,
+      "vy": -0.5602695064541734
+    },
+    {
+      "uid": 63,
+      "id": "lurker",
+      "x": 1300,
+      "y": 352,
+      "health": 80,
+      "maxHealth": 80,
+      "vx": -22.698216675694056,
+      "vy": -1.8398453902186767
+    },
+    {
+      "uid": 64,
+      "id": "bloodied",
+      "x": 1300,
+      "y": 305,
+      "health": 120,
+      "maxHealth": 120,
+      "vx": -23.988682399788424,
+      "vy": -7.038687144779285
+    },
+    {
+      "uid": 65,
+      "id": "walker",
+      "x": 1306,
+      "y": 445,
+      "health": 50,
+      "maxHealth": 50,
+      "vx": 5.679367052263848,
+      "vy": 21.25428874099672
+    },
+    {
+      "uid": 66,
+      "id": "walker",
+      "x": 1306,
+      "y": 392,
+      "health": 50,
+      "maxHealth": 50,
+      "vx": -11.346979194660861,
+      "vy": 2.3735270267467126
+    }
+  ],
+  "cards": [
+    {
+      "kind": "barrage",
+      "lane": "item",
+      "x": 1306,
+      "y": 120,
+      "vx": -46,
+      "vy": 0,
+      "hp": 3141,
+      "maxHp": 3141
+    },
+    {
+      "kind": "barrage",
+      "lane": "ally",
+      "x": 1306,
+      "y": 600,
+      "vx": -46,
+      "vy": 0,
+      "hp": 3141,
+      "maxHp": 3141
+    },
+    {
+      "kind": "barrage",
+      "lane": "item",
+      "x": 1306,
+      "y": 120,
+      "vx": -46,
+      "vy": 0,
+      "hp": 3388,
+      "maxHp": 3388
+    },
+    {
+      "kind": "supply",
+      "lane": "ally",
+      "x": 1303,
+      "y": 600,
+      "vx": -50,
+      "vy": 0,
+      "hp": 3127,
+      "maxHp": 3127
+    }
+  ],
+  "projectiles": [],
+  "warnings": [],
+  "allies": [
+    {
+      "characterId": "bastion",
+      "weaponId": "rifle",
+      "x": 126,
+      "y": 600,
+      "active": true,
+      "bodyTexture": "character-bastion",
+      "weaponTexture": "game-weapon-topdown-rifle",
+      "handTexture": null,
+      "muzzle": {
+        "x": 169.7086559309693,
+        "y": 584.716871337709,
+        "angle": -0.3239527090372185
+      },
+      "shotsFired": 3
+    },
+    {
+      "characterId": "runner",
+      "weaponId": "rifle",
+      "x": 234,
+      "y": 600,
+      "active": true,
+      "bodyTexture": "character-runner",
+      "weaponTexture": "game-weapon-topdown-rifle",
+      "handTexture": null,
+      "muzzle": {
+        "x": 275.17609645097116,
+        "y": 581.2565423131077,
+        "angle": -0.3635810296145401
+      },
+      "shotsFired": 3
+    },
+    {
+      "characterId": "watcher",
+      "weaponId": "rifle",
+      "x": 126,
+      "y": 658,
+      "active": true,
+      "bodyTexture": "character-watcher",
+      "weaponTexture": "game-weapon-topdown-rifle",
+      "handTexture": null,
+      "muzzle": {
+        "x": 169.64694451523917,
+        "y": 639.3514280846057,
+        "angle": -0.37955161662142345
+      },
+      "shotsFired": 3
+    },
+    {
+      "characterId": "breacher",
+      "weaponId": "rifle",
+      "x": 234,
+      "y": 658,
+      "active": true,
+      "bodyTexture": "character-breacher",
+      "weaponTexture": "game-weapon-topdown-rifle",
+      "handTexture": null,
+      "muzzle": {
+        "x": 277.9988562453643,
+        "y": 638.7430038920978,
+        "angle": -0.4245257983599373
+      },
+      "shotsFired": 3
+    }
+  ],
+  "lanes": {
+    "item": 120,
+    "main": 360,
+    "ally": 600,
+    "breach": 72
+  },
+  "allyBullets": 595,
+  "records": 12
+}

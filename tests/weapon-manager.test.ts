@@ -5,6 +5,8 @@ import type { Player } from '../src/entities/Player';
 import { WEAPONS } from '../src/config/weapons';
 import { createInitialState } from '../src/systems/GameState';
 import { createFrenzyRun } from '../src/systems/FrenzyRules';
+import { activateCorridorAssault, createCorridorRun } from '../src/systems/CorridorRules';
+import { CORRIDOR_ASSAULT, CORRIDOR_PROJECTILE_RANGE } from '../src/config/corridor';
 import { WeaponManager } from '../src/systems/WeaponManager';
 import type { ObjectPool } from '../src/utils/ObjectPool';
 
@@ -47,6 +49,80 @@ function createPlayer(): Player {
     getMuzzle: () => ({ x: 100, y: 100, angle: 0 }),
   } as unknown as Player;
 }
+
+describe('通道v2武器隔离', () => {
+  it('强化齐射真实扣额外弹匣，余下一发不会软锁或变负数', () => {
+    const fire = vi.fn();
+    const { manager, state } = createManager({ acquire: () => ({ fire }) } as unknown as ObjectPool<Bullet>);
+    state.mode = 'corridor';
+    state.corridor = createCorridorRun('rifle');
+    state.corridor.bonusProjectiles = 3;
+    state.player.currentWeaponId = 'rifle';
+    state.player.ownedWeapons.push('rifle');
+    state.player.ammoInMag.rifle = 5;
+    manager.update(1000, createPlayer(), true, true);
+    expect(fire).toHaveBeenCalledTimes(4);
+    expect(state.player.ammoInMag.rifle).toBe(1);
+    manager.update(2000, createPlayer(), true, true);
+    expect(fire).toHaveBeenCalledTimes(5);
+    expect(state.player.ammoInMag.rifle).toBe(0);
+    expect(manager.isReloading).toBe(true);
+  });
+  it.each(['pistol', 'shotgun', 'rifle'] as const)('%s 弹丸覆盖整条通道，其他模式射程不变', weaponId => {
+    const fire = vi.fn();
+    const { manager, state } = createManager({ acquire: () => ({ fire }) } as unknown as ObjectPool<Bullet>);
+    state.mode = 'corridor';
+    state.corridor = createCorridorRun(weaponId);
+    state.player.currentWeaponId = weaponId;
+    if (!state.player.ownedWeapons.includes(weaponId)) state.player.ownedWeapons.push(weaponId);
+    state.player.ammoInMag[weaponId] = WEAPONS[weaponId].magazineSize;
+    manager.update(1000, createPlayer(), true, true);
+    expect(fire).toHaveBeenCalled();
+    for (const [options] of fire.mock.calls) expect(options.range).toBeGreaterThanOrEqual(CORRIDOR_PROJECTILE_RANGE);
+    fire.mockClear();
+    state.mode = 'level';
+    state.corridor = undefined;
+    manager.update(10_000, createPlayer(), true, true);
+    for (const [options] of fire.mock.calls) expect(options.range).toBe(WEAPONS[weaponId].range);
+  });
+
+  it('零备弹仍可换弹，但击发消耗弹匣，切回关卡不继承无限备弹', () => {
+    const fire = vi.fn();
+    const { manager, state, timer } = createManager({ acquire: () => ({ fire }) } as unknown as ObjectPool<Bullet>);
+    state.mode = 'corridor';
+    state.player.currentWeaponId = 'rifle';
+    state.player.ownedWeapons.push('rifle');
+    state.player.ammoInMag.rifle = 0;
+    state.player.ammoReserve[WEAPONS.rifle.ammoType] = 0;
+    expect(manager.getWeaponStatus('rifle')).toMatchObject({ infiniteAmmo: true, usable: true, ammoReserve: Infinity });
+    manager.reload();
+    timer.callback();
+    expect(state.player.ammoInMag.rifle).toBe(WEAPONS.rifle.magazineSize);
+    expect(state.player.ammoReserve[WEAPONS.rifle.ammoType]).toBe(0);
+    manager.update(1000, createPlayer(), true, true);
+    expect(state.player.ammoInMag.rifle).toBe(WEAPONS.rifle.magazineSize - 1);
+    state.mode = 'level';
+    state.player.ammoInMag.rifle = 0;
+    expect(manager.getWeaponStatus('rifle')).toMatchObject({ infiniteAmmo: false, usable: false, ammoReserve: 0 });
+  });
+
+  it('齐射提高真实伤害和射速，但不变成免耗弹匣技能', () => {
+    const fire = vi.fn();
+    const { manager, state } = createManager({ acquire: () => ({ fire }) } as unknown as ObjectPool<Bullet>);
+    state.mode = 'corridor';
+    state.corridor = createCorridorRun('rifle');
+    state.player.currentWeaponId = 'rifle';
+    state.player.ownedWeapons.push('rifle');
+    state.player.ammoInMag.rifle = 5;
+    manager.update(1000, createPlayer(), true, true);
+    const damage = fire.mock.calls[0][0].damage;
+    activateCorridorAssault(state.corridor);
+    manager.update(1000 + WEAPONS.rifle.fireRate * CORRIDOR_ASSAULT.fireRateFactor + 1, createPlayer(), true, true);
+    expect(fire).toHaveBeenCalledTimes(2);
+    expect(fire.mock.calls[1][0].damage).toBeCloseTo(damage * CORRIDOR_ASSAULT.damageMultiplier);
+    expect(state.player.ammoInMag.rifle).toBe(3);
+  });
+});
 
 describe('武器姿态与真实出膛顺序', () => {
   it('发弹前归正，射速阻断与空弹不会伪造开火姿态', () => {

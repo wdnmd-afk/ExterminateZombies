@@ -1,0 +1,26 @@
+{
+  "baselineCommit": "6da0518bee388d06fe73dc685adac5d8cba2c6a1",
+  "scope": "本轮内容工作区；不是历史提交单独验证，也不是真人或发布批准",
+  "vitest": {
+    "command": "node node_modules/vitest/vitest.mjs run --reporter=default --reporter=json --outputFile=docs/execution/evidence/2026-11-09-content-first/vitest-r01.json",
+    "files": 65,
+    "tests": 1223,
+    "failed": 0,
+    "exitCode": 0
+  },
+  "nodeTests": {
+    "command": "node --test --test-reporter=spec <tests/*.test.mjs 全部文件>",
+    "files": 9,
+    "tests": 78,
+    "failed": 0,
+    "exitCode": 0
+  },
+  "finalRecheck": { "vitestReport": "vitest-r02.json", "files": 65, "tests": 1223, "exitCode": 0, "releaseTestsPassed": true },
+  "typecheck": { "command": "npm run typecheck", "exitCode": 0 },
+  "build": {
+    "command": "npm run build",
+    "exitCode": 0,
+    "entry": "assets/index-C3AkTfD-.js",
+    "warning": "主 JS 超过 500 kB 的现有大包警告保留；未调整阈值掩盖警告"
+  }
+}

@@ -12,7 +12,7 @@ import { startAcceptanceSession } from './cdp-acceptance-session.mjs';
 const runId = process.argv[2] ?? 'corridor-natural-r01';
 const port = Number(process.argv[3] ?? 9371);
 const maxSeconds = Number(process.argv[4] ?? 300);
-const session = await startAcceptanceSession(runId, port, { evidenceRoot: 'docs/execution/evidence/2026-10-28-corridor-scene' });
+const session = await startAcceptanceSession(runId, port, { evidenceRoot: process.env.EZ_EVIDENCE_ROOT ?? 'docs/execution/evidence/2026-10-28-corridor-scene' });
 const { browser, save } = session;
 
 const snap = () => browser.evaluate('window.__CORRIDOR_FIXTURE__.snapshot()');
@@ -34,7 +34,7 @@ async function setKey(code, down) {
 
 try {
   await save('scope.json', {
-    scope: '真实主菜单 → 通道挑战 → 预设 3 → Enter，全程零受控前置：不瞬移、不削血、不改状态。策略为真实键鼠输入（优先打漂移卡，其次打最近主通道僵尸，被贴脸时上下拉开）。',
+    scope: '真实主菜单 → 通道挑战 → 预设 3 → Enter，零受控前置：不瞬移、不削血、不注入构筑。优先拦即将突破的敌人，首领逼近时集火；危急时争夺补给或扫线卡。真实E齐射、上下躲避弹道/红圈、低血时按药品键。',
     natural: true,
     maxSeconds,
   });
@@ -51,6 +51,9 @@ try {
   let lastSampleAt = 0;
   let lastScreenshotSecond = 0;
   let firing = false;
+  let lastHealAt = -Infinity;
+  let observedBosses = 0;
+  let observedBossKills = 0;
   let unexpectedPause = null;
 
   while (Date.now() - startedAt < maxSeconds * 1000) {
@@ -74,25 +77,42 @@ try {
 
     // —— 目标选择：卡优先 ——
     const cards = state.cards.filter(card => card.x > 10 && card.x < 1300);
-    const zombies = state.zombies.filter(zombie => zombie.x > 150);
+    const zombies = state.zombies.filter(zombie => zombie.x > 72 && !zombie.id.includes('boss'));
     const nearestZombie = zombies.sort((first, second) => first.x - second.x)[0] ?? null;
+    const boss = state.zombies.find(zombie => zombie.id.includes('boss'));
+    const supportCard = cards.find(card => card.kind === 'supply' && card.x < 1100);
+    const barrageCard = cards.find(card => card.kind === 'barrage' && card.x < 1100);
     let aim = null;
-    if (cards.length > 0) {
+    if (nearestZombie?.x < 360) aim = nearestZombie;
+    else if (barrageCard && zombies.length >= 30) aim = barrageCard;
+    else if (supportCard && (state.player.health < state.player.maxHealth * 0.8 || (boss && state.status.shield === 0))) aim = supportCard;
+    else if (boss && boss.x < 1200) aim = boss;
+    else if (cards.length > 0) {
       // 卡片 x 越小越接近消失，优先打最左的（时间窗口最短）。
       aim = cards.sort((first, second) => first.x - second.x)[0];
     } else if (nearestZombie) aim = nearestZombie;
 
     // 提前量：主通道僵尸直线向左，按弹速粗略补偿。
     if (aim) {
-      const lead = aim.vx ? aim.x + aim.vx * 0.08 : aim.x;
-      await browser.move('GameScene', lead, aim.y);
+      const flight = distance(aim, state.player) / Math.max(1, state.weapon?.bulletSpeed ?? 1000);
+      const lead = Math.max(24, Math.min(1260, aim.x + (aim.vx ?? 0) * flight));
+      const targetY = Math.max(32, Math.min(688, aim.y + (aim.vy ?? 0) * flight));
+      await browser.move('GameScene', lead, targetY);
     }
 
     // —— 走位：被贴脸就上下拉开，否则回中线上半段避险 ——
     const threat = state.zombies.filter(zombie => distance({ x: zombie.x, y: zombie.y }, state.player) < 200)
       .sort((first, second) => distance(first, state.player) - distance(second, state.player))[0] ?? null;
-    if (threat) {
-      const away = threat.y < state.player.y ? 'KeyS' : 'KeyW';
+    const warning = state.warnings?.find(warning => distance(warning, state.player) < warning.radius + 36);
+    const incoming = state.projectiles?.find(projectile => {
+      const speedSq = projectile.vx ** 2 + projectile.vy ** 2;
+      if (speedSq === 0) return false;
+      const travel = Math.max(0, Math.min(0.9, -((projectile.x - state.player.x) * projectile.vx + (projectile.y - state.player.y) * projectile.vy) / speedSq));
+      return Math.hypot(projectile.x + projectile.vx * travel - state.player.x, projectile.y + projectile.vy * travel - state.player.y) < 50;
+    });
+    const danger = warning ?? incoming ?? threat ?? (boss && distance(boss, state.player) < 550 ? boss : null);
+    if (danger) {
+      const away = state.player.y < 64 ? 'KeyS' : state.player.y > 656 ? 'KeyW' : danger.y < state.player.y ? 'KeyS' : 'KeyW';
       await setKey(away === 'KeyW' ? 'KeyS' : 'KeyW', false);
       await setKey(away, true);
     } else {
@@ -102,6 +122,20 @@ try {
 
     if (aim && !firing) { await browser.fire(true); firing = true; }
     if (!aim && firing) { await browser.fire(false); firing = false; }
+    if (aim && state.weapon?.auto === false) { await sleep(90); await browser.fire(false); firing = false; }
+    if (state.skill?.ready && (boss || cards.length > 0 || state.zombies.length >= 12)) await browser.tap('KeyE');
+    if (Date.now() - lastHealAt > 6000 && state.player.health < state.player.maxHealth * 0.65) {
+      if (state.medicines?.medkit > 0) { await browser.tap('KeyX'); lastHealAt = Date.now(); }
+      else if (state.medicines?.bandage > 0) { await browser.tap('KeyZ'); lastHealAt = Date.now(); }
+    }
+    if (state.corridor.bossesSpawned > observedBosses) {
+      observedBosses = state.corridor.bossesSpawned;
+      await browser.screenshot(`natural-boss-entry-${observedBosses}`);
+    }
+    if (state.corridor.bossesDefeated > observedBossKills) {
+      observedBossKills = state.corridor.bossesDefeated;
+      await browser.screenshot(`natural-boss-defeated-${observedBossKills}`);
+    }
 
     const now = Date.now();
     if (now - lastSampleAt >= 1000) {
@@ -118,6 +152,13 @@ try {
         bonusProjectiles: state.corridor.bonusProjectiles,
         damageStacks: state.corridor.damageStacks,
         allies: state.corridor.alliesSummoned,
+        boss: state.boss,
+        shield: state.status.shield,
+        shieldAbsorbed: state.corridor.shieldAbsorbed,
+        barragesUsed: state.corridor.barragesUsed,
+        bossesDefeated: state.corridor.bossesDefeated,
+        weaponId: state.weapon?.id,
+        focus: aim?.kind ?? aim?.id ?? null,
         playerY: Math.round(state.player.y),
         nearestZombieX: nearestZombie ? nearestZombie.x : null,
       });
@@ -157,6 +198,11 @@ try {
     bonusProjectiles: last.corridor.bonusProjectiles,
     damageStacks: last.corridor.damageStacks,
     allies: last.corridor.alliesSummoned,
+    bossesSpawned: last.corridor.bossesSpawned,
+    bossesDefeated: last.corridor.bossesDefeated,
+    shieldAbsorbed: last.corridor.shieldAbsorbed,
+    suppliesCollected: last.corridor.suppliesCollected,
+    barragesUsed: last.corridor.barragesUsed,
     phases: phaseLog,
     cardMoments: cardLog,
     samples,

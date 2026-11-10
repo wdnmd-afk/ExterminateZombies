@@ -9,23 +9,6 @@
 /** 反馈强度档位。S 最强，C 最弱。 */
 export type FeedbackTier = 'S' | 'A' | 'B' | 'C';
 
-export interface ShakeSpec {
-  duration: number;
-  intensity: number;
-}
-
-/** 分级震屏参数。数值对齐既有 `cameras.main.shake` 的量级，避免高密度战斗晕眩。 */
-const SHAKE_BY_TIER: Record<FeedbackTier, ShakeSpec | null> = {
-  S: { duration: 420, intensity: 0.0085 },
-  A: { duration: 220, intensity: 0.0045 },
-  B: { duration: 90, intensity: 0.0016 },
-  C: null,
-};
-
-export function resolveShake(tier: FeedbackTier): ShakeSpec | null {
-  return SHAKE_BY_TIER[tier];
-}
-
 export function accessibilityFactor(level: 'off' | 'low' | 'medium' | 'high'): number {
   return level === 'off' ? 0 : level === 'low' ? 0.35 : level === 'medium' ? 0.65 : 1;
 }

@@ -10,7 +10,7 @@ import { degToRad, randRange } from '../utils/math';
 import { EVENTS } from '../constants';
 import { EnhancementManager } from './EnhancementManager';
 import { frenzyAmmoFree, frenzyDamageMultiplier } from './FrenzyRules';
-import { resolveCorridorVolleyBonus } from './CorridorRules';
+import { getCorridorFireRateFactor, resolveCorridorShotBudget, resolveCorridorVolleyBonus, resolveCorridorWeapon } from './CorridorRules';
 import { WEAPON_RELOAD_EVENTS } from '../config/audio';
 import { createEmptyAmmoAlert } from '../config/combatAlerts';
 import { SoundManager } from './SoundManager';
@@ -146,7 +146,8 @@ export class WeaponManager {
   }
 
   private getEffectiveWeaponDef(weaponId: WeaponId): WeaponDef {
-    return EnhancementManager.resolveWeaponDef(weaponId, this.state.player.activeEnhancements);
+    const weapon = EnhancementManager.resolveWeaponDef(weaponId, this.state.player.activeEnhancements);
+    return this.state.mode === 'corridor' ? resolveCorridorWeapon(weapon) : weapon;
   }
 
   private get current(): WeaponDef {
@@ -309,13 +310,15 @@ export class WeaponManager {
 
   private tryFire(now: number, player: Player): WeaponFireFeedback | null {
     const w = this.current;
+    const corridor = this.state.mode === 'corridor' ? this.state.corridor : undefined;
     const heldMs = this.triggerHeldSince === null ? 0 : now - this.triggerHeldSince;
     const character = getCharacterDef(this.state.player.characterId);
     const skillActive = isSkillActive(this.state.player.characterSkill, now);
     // 技能射速倍率乘在预热曲线之后：过载不该把加特林的预热过程一起跳过，
     // 它加速的是「已经转起来之后」的射速。
     const fireRate = resolveSpinUpFireRate(w.fireRate, w.spinUp, heldMs)
-      * skillFireRateFactor(character.active, skillActive);
+      * skillFireRateFactor(character.active, skillActive)
+      * getCorridorFireRateFactor(corridor);
     if (now - this.lastFireAt < fireRate) return null;
 
     const mag = this.state.player.ammoInMag[this.state.player.currentWeaponId] ?? 0;
@@ -351,7 +354,8 @@ export class WeaponManager {
     const shotNumber = w.ammoChain ? (this.shotCounters[weaponId] ?? 0) + 1 : 1;
     this.shotCounters[weaponId] = w.ammoChain ? shotNumber : 0;
     const volley = resolveWeaponVolley(w, shotNumber);
-    const burstSpread = effectiveSpread / volley.burstCount;
+    const shotBudget = resolveCorridorShotBudget(!w.coneAttack ? corridor : undefined, mag, ammoPerShot);
+    const burstSpread = effectiveSpread / (volley.burstCount + shotBudget.extraBursts);
     // 蓄力比例 0~1。松手即消费，无论这一发是否真的打出去（弹匣空了也要清），
     // 否则下一次按下会继承上一次没用掉的蓄力。
     const chargeRatio = w.chargeShot && this.chargeStartedAt !== null
@@ -368,7 +372,7 @@ export class WeaponManager {
     const playerDamageMultiplier = this.resolvePlayerDamageMultiplier(w, mag, now)
       * chargeDamageFactor
       // 通道模式火力强化叠层:与狂潮破阵强化同一条伤害入口,叠加次序无关(乘法)。
-      * resolveCorridorVolleyBonus(this.state.corridor).damageFactor;
+      * resolveCorridorVolleyBonus(corridor).damageFactor;
     const headshotChance = resolveHeadshotChance(
       this.state.player.headshotChance,
       character,
@@ -399,8 +403,7 @@ export class WeaponManager {
     // 伤害由 `getActiveCone()` 交给 FlameConeSystem 按每秒伤害连续结算。
     // 通道模式的弹道增幅以「额外 burst」进入同一循环,散射分布与既有 burst 完全一致。
     if (!w.coneAttack) {
-      const corridorBonus = resolveCorridorVolleyBonus(this.state.corridor);
-      const totalBursts = volley.burstCount + corridorBonus.extraBursts;
+      const totalBursts = volley.burstCount + shotBudget.extraBursts;
       const corridorFeedbackBursts = totalBursts;
       for (let burstIndex = 0; burstIndex < corridorFeedbackBursts; burstIndex++) {
         const burstCenter = totalBursts === 1
@@ -446,11 +449,11 @@ export class WeaponManager {
     const ammoFree = skillSuppressesAmmoCost(character.active, skillActive)
       || (this.state.mode === 'frenzy' && !w.infiniteAmmo && frenzyAmmoFree(this.state.frenzy));
     if (!ammoFree) {
-      this.state.player.ammoInMag[this.state.player.currentWeaponId] = mag - ammoPerShot;
+      this.state.player.ammoInMag[this.state.player.currentWeaponId] = mag - shotBudget.ammoCost;
     }
     this.emitAmmo();
 
-    if (!ammoFree && mag - ammoPerShot < ammoPerShot && this.reserveForWeapon(w) > 0) this.reload();
+    if (!ammoFree && mag - shotBudget.ammoCost < ammoPerShot && this.reserveForWeapon(w) > 0) this.reload();
 
     return {
       x: muzzle.x,
@@ -458,8 +461,8 @@ export class WeaponManager {
       angle: muzzle.angle,
       color: w.color,
       // 回报喷口反馈时要算上通道弹道增幅的额外弹,否则枪口焰粒子数与实际弹丸数不符。
-      pellets: volley.totalProjectiles + resolveCorridorVolleyBonus(this.state.corridor).extraBursts,
-      burstCount: volley.burstCount + resolveCorridorVolleyBonus(this.state.corridor).extraBursts,
+      pellets: volley.totalProjectiles + shotBudget.extraBursts * volley.pelletsPerBurst,
+      burstCount: volley.burstCount + shotBudget.extraBursts,
       ammoChainTriggered: volley.ammoChainTriggered,
       coneAttack: Boolean(w.coneAttack),
     };
@@ -577,7 +580,7 @@ export class WeaponManager {
   }
 
   private hasInfiniteReserve(weapon: WeaponDef): boolean {
-    return Boolean(weapon.infiniteAmmo || isDeveloperCheatEnabled());
+    return Boolean(weapon.infiniteAmmo || this.state.mode === 'corridor' || isDeveloperCheatEnabled());
   }
 
   private cancelReload(): void {
@@ -672,7 +675,7 @@ export class WeaponManager {
   refillCurrentMagazine(): void {
     const weaponId = this.state.player.currentWeaponId;
     const weapon = this.getEffectiveWeaponDef(weaponId);
-    if (weapon.infiniteAmmo) return;
+    if (weapon.infiniteAmmo && this.state.mode !== 'corridor') return;
     this.interruptReload();
     this.state.player.ammoInMag[weaponId] = weapon.magazineSize;
     this.emitAmmo();
@@ -704,7 +707,7 @@ export class WeaponManager {
   }
 
   isWeaponUsable(id: WeaponId): boolean {
-    if (this.state.player.ownedWeapons.includes(id) && isDeveloperCheatEnabled()) return true;
+    if (this.state.player.ownedWeapons.includes(id) && (this.state.mode === 'corridor' || isDeveloperCheatEnabled())) return true;
     return resolveWeaponUsable({
       currentWeaponId: this.state.player.currentWeaponId,
       ownedWeapons: this.state.player.ownedWeapons,

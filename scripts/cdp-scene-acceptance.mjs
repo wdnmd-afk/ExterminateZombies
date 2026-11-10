@@ -16,6 +16,7 @@ const startLevel = Number(process.argv[6] ?? 1);
 const tactical = process.env.EZ_ACCEPTANCE_TACTICAL === '1';
 const session = await startAcceptanceSession(runId, port, { resumeRunId: process.argv[7], tactical });
 const { browser, save, directory } = session;
+appendFileSync(join(directory, 'pickup-events.jsonl'), '');
 const results = [];
 const inspect = async () => {
   const data = await browser.evaluate(snapshotExpression);
@@ -115,7 +116,6 @@ async function initialPreparation(entry = '进入战前整备', weapons = ['M4A1
   await waitScene('PreparationScene');
   await save('initial-preparation-texts.json', await browser.texts('PreparationScene'));
   await browser.screenshot('initial-loadout-before');
-  // 通过首次整备的正式入口选武器，故意不选 MP5/SPAS-12 以覆盖满编队首次许可提示。
   for (const name of weapons) {
     await clickExact('PreparationScene', name, entry => entry.y < 475);
   }
@@ -124,8 +124,8 @@ async function initialPreparation(entry = '进入战前整备', weapons = ['M4A1
   const state = await readSaves();
   assert.equal(state.loadout.length, 6);
   assert.equal(state.loadout[0], 'pistol');
-  assert.equal(state.weapons.includes('smg'), false);
-  assert.equal(state.weapons.includes('shotgun'), false);
+  assert.equal(state.weapons.includes('smg'), weapons.includes('MP5'));
+  assert.equal(state.weapons.includes('shotgun'), weapons.includes('SPAS-12'));
   await save('initial-save-after-selection.json', state);
   await browser.tap('Digit1');
   await browser.tap('Enter');
@@ -481,7 +481,12 @@ async function runCombat(label, options = {}) {
 }
 
 async function campaign() {
-  if (startLevel === 1) await initialPreparation();
+  if (startLevel === 1) {
+    const loadout = process.env.EZ_ACCEPTANCE_LOADOUT ? JSON.parse(process.env.EZ_ACCEPTANCE_LOADOUT) : undefined;
+    if (loadout) assert.ok(Array.isArray(loadout) && loadout.length === 5 && loadout.every(name => typeof name === 'string') && new Set(loadout).size === 5, 'Expected five distinct preparation weapon names');
+    await save('campaign-scope.json', { inputOnly: true, overrides: false, startLevel, lastLevel, preparationWeapons: loadout ?? 'default', maximumAttemptsPerLevel: tactical ? 1 : 2, limit: '有限自然尝试，不改战斗数值或存档' });
+    await initialPreparation('进入战前整备', loadout);
+  }
   else {
     const prior = await readSaves();
     assert.ok(prior.levels.includes(`level_${startLevel}`), 'Resume requires a genuinely unlocked level');

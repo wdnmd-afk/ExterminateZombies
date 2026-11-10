@@ -1348,11 +1348,13 @@ export class HUDScene extends Phaser.Scene {
       stroke: '#fbc02d',
       strokeThickness: 3,
     }).setOrigin(0.5);
-    this.announcementSubtitle = this.add.text(GAME_WIDTH / 2, 150, '', {
+    this.announcementSubtitle = this.add.text(GAME_WIDTH / 2, 128, '', {
       fontFamily: UI_FONT_FAMILY,
       fontSize: '18px',
       color: '#39424b',
-    }).setOrigin(0.5);
+      align: 'center',
+      wordWrap: { width: 382, useAdvancedWrap: true },
+    }).setOrigin(0.5, 0);
 
     this.announcementContainer = this.add.container(0, -24, [
       this.announcementBg,
@@ -1851,7 +1853,7 @@ export class HUDScene extends Phaser.Scene {
       state.player.activeEnhancements,
     );
     const ammoInMag = state.player.ammoInMag[state.player.currentWeaponId] ?? 0;
-    const ammoReserve = weapon.infiniteAmmo || isDeveloperCheatEnabled()
+    const ammoReserve = weapon.infiniteAmmo || state.mode === 'corridor' || isDeveloperCheatEnabled()
       ? '∞'
       : state.player.ammoReserve[weapon.ammoType] ?? 0;
     const reload = this.gameScene.getWeaponReloadStatus();
@@ -2028,6 +2030,11 @@ export class HUDScene extends Phaser.Scene {
     this.activeAnnouncement = { ...payload };
     this.announcementTitle.setText(payload.title);
     this.announcementSubtitle.setText(payload.subtitle);
+    const announcementTop = Math.min(72, this.announcementTitle.y - this.announcementTitle.height / 2 - 10);
+    this.announcementSubtitle.y = Math.max(128, this.announcementTitle.y + this.announcementTitle.height / 2 + 12);
+    const announcementHeight = Math.max(108, this.announcementSubtitle.y + this.announcementSubtitle.height + 12 - announcementTop);
+    this.announcementBg.setSize(430, announcementHeight);
+    this.announcementBg.y = announcementTop + announcementHeight / 2;
     this.announcementBg.fillColor = payload.accent === 0xff6f4a ? 0x24130f : 0xf4eedd;
     this.announcementTitle.setColor(payload.accent === 0xff6f4a ? '#fff0e6' : '#0f0e13');
     this.announcementTitle.setStroke(payload.accent === 0xff6f4a ? '#ff9f76' : '#fbc02d', 3);

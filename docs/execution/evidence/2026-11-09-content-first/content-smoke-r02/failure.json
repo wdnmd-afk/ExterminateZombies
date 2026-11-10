@@ -1,0 +1,93 @@
+{
+  "message": "未找到文字按钮：MainMenuScene / 无尽模式",
+  "stack": "Error: 未找到文字按钮：MainMenuScene / 无尽模式\n    at CampaignBrowser.clickText (file:///G:/github/ExterminateZombies/scripts/cdp-campaign-browser.mjs:137:23)\n    at async file:///G:/github/ExterminateZombies/scripts/cdp-content-smoke.mjs:153:3",
+  "results": {
+    "corridor": {
+      "passed": true,
+      "landings": [
+        {
+          "target": -500,
+          "x": 96,
+          "bodyX": 96
+        },
+        {
+          "target": 5000,
+          "x": 240,
+          "bodyX": 240
+        }
+      ],
+      "conversion": {
+        "handled": true,
+        "before": {
+          "light": 0,
+          "heavy": 150,
+          "shell": 0,
+          "explosive": 0,
+          "belt": 0,
+          "fuel": 0,
+          "energy": 0
+        },
+        "after": {
+          "light": 0,
+          "heavy": 210,
+          "shell": 0,
+          "explosive": 0,
+          "belt": 0,
+          "fuel": 0,
+          "energy": 0
+        },
+        "expected": {
+          "light": 0,
+          "heavy": 60,
+          "shell": 0,
+          "explosive": 0,
+          "belt": 0,
+          "fuel": 0,
+          "energy": 0
+        },
+        "gained": {
+          "light": 0,
+          "heavy": 60,
+          "shell": 0,
+          "explosive": 0,
+          "belt": 0,
+          "fuel": 0,
+          "energy": 0
+        },
+        "paused": null,
+        "cardScene": false
+      },
+      "movementCases": 4
+    },
+    "overdrive": {
+      "passed": true,
+      "baseline": {
+        "damage": [
+          50
+        ],
+        "overdrive": null,
+        "health": 105
+      },
+      "boosted": {
+        "damage": [
+          62.5
+        ],
+        "overdrive": {
+          "multiplier": 1.25,
+          "remaining": 4550.100000000002,
+          "milestone": 10,
+          "label": "火力过载 I",
+          "color": 16757565
+        },
+        "health": 105
+      },
+      "expired": {
+        "damage": [
+          50
+        ],
+        "overdrive": null,
+        "health": 105
+      }
+    }
+  }
+}

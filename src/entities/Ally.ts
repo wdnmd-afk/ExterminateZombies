@@ -1,87 +1,126 @@
 import Phaser from 'phaser';
 import { CORRIDOR_ALLY, CORRIDOR_MAX_ALLIES } from '../config/corridor';
+import { getCharacterDef, type CharacterId } from '../config/characters';
+import { DEPTH } from '../constants';
+import { advanceCorridorAlly, getCorridorAllyTarget } from '../systems/CorridorRules';
+import { getWeaponGameplayVisual, resolveWeaponMount, type WeaponGameplayVisual, type WeaponMountOffsets } from '../systems/WeaponAssetManager';
+import { WeaponPoseController, resolveWeaponPoseTransform } from '../systems/WeaponPoseRules';
 import type { Zombie } from './Zombie';
 import type { ObjectPool } from '../utils/ObjectPool';
 import type { Bullet } from './Bullet';
 
-const ALLY_VISUAL_RADIUS = 11;
-
-/**
- * 通道模式队友:站在玩家柱位的自动火炮手。
- *
- * 刻意不做物理体:它不与任何东西碰撞,僵尸也永远不进队友通道,
- * 唯一的交互是每帧往主通道开火。子弹借用玩家的 `bulletPool`,
- * 命中结算、击杀归因、连杀与得分全部复用既有 bullet↔zombie overlap。
- */
 export class Ally extends Phaser.GameObjects.Container {
-  private core: Phaser.GameObjects.Arc;
-  private ring: Phaser.GameObjects.Arc;
-  private muzzleFlash: Phaser.GameObjects.Arc;
-  private barrel: Phaser.GameObjects.Rectangle;
+  readonly weaponId = CORRIDOR_ALLY.weaponId;
+  private readonly bodySprite: Phaser.GameObjects.Image;
+  private readonly handSprite: Phaser.GameObjects.Image | null;
+  private readonly weaponSprite: Phaser.GameObjects.Image;
+  private readonly muzzleFlash: Phaser.GameObjects.Arc;
+  private readonly visual: WeaponGameplayVisual;
+  private readonly mount: WeaponMountOffsets;
+  private readonly pose = new WeaponPoseController();
+  private readonly motionPreference = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  private aimAngle = 0;
+  private walkingOffset = 0;
+  private flashRemainingMs = 0;
   private nextFireAt = 0;
+  private shotsFired = 0;
 
-  constructor(scene: Phaser.Scene, accentColor: number) {
+  constructor(scene: Phaser.Scene, readonly characterId: CharacterId) {
     super(scene, 0, 0);
-
-    this.core = scene.add.circle(0, 0, ALLY_VISUAL_RADIUS, accentColor, 0.85);
-    this.ring = scene.add.circle(0, 0, ALLY_VISUAL_RADIUS + 5).setStrokeStyle(2, accentColor, 0.55);
-    this.barrel = scene.add.rectangle(ALLY_VISUAL_RADIUS + 6, 0, 16, 3, accentColor, 0.9);
-    this.muzzleFlash = scene.add.circle(ALLY_VISUAL_RADIUS + 16, 0, 5, 0xfff3c2, 0.9).setVisible(false);
-
-    this.add([this.ring, this.core, this.barrel, this.muzzleFlash]);
+    const character = getCharacterDef(characterId);
+    this.visual = getWeaponGameplayVisual(this.weaponId);
+    this.mount = resolveWeaponMount(this.visual, character.gripAnchor, character.spriteScale);
+    this.pose.setWeapon(this.weaponId);
+    const shadow = scene.add.ellipse(0, 14, 28, 11, 0x000000, 0.28);
+    const marker = scene.add.ellipse(0, 14, 34, 15, 0x000000, 0).setStrokeStyle(1.5, CORRIDOR_ALLY.color, 0.65);
+    this.weaponSprite = scene.add.image(0, 0, this.visual.textureKey, this.visual.frame).setScale(this.visual.scale);
+    this.weaponSprite.setDisplayOrigin(this.visual.gripX, this.visual.boreY);
+    this.bodySprite = scene.add.image(0, 0, character.textureKey).setScale(character.spriteScale);
+    this.handSprite = character.handTextureKey ? scene.add.image(0, 0, character.handTextureKey).setScale(character.spriteScale) : null;
+    this.muzzleFlash = scene.add.circle(0, 0, 4, 0xffefbc, 0.9).setVisible(false);
+    this.add([shadow, marker, this.weaponSprite, this.bodySprite, ...(this.handSprite ? [this.handSprite] : []), this.muzzleFlash]);
     scene.add.existing(this);
-
-    this.setActive(false);
-    this.setVisible(false);
+    this.setDepth(DEPTH.player - 1);
+    this.setActive(false).setVisible(false);
+    this.applyPose();
   }
 
-  spawn(x: number, y: number): void {
-    this.barrel.rotation = 0;
+  spawn(positionX: number, positionY: number): void {
     this.nextFireAt = 0;
-    this.setPosition(x, y);
-    this.setActive(true);
-    this.setVisible(true);
+    this.setPosition(positionX, positionY).setActive(true).setVisible(true);
   }
 
-  despawn(): void {
-    this.setActive(false);
-    this.setVisible(false);
+  private getMuzzle(): { x: number; y: number; angle: number } {
+    const barrelLength = (this.visual.muzzleX - this.visual.gripX) * this.weaponSprite.scaleX;
+    const angle = this.weaponSprite.rotation;
+    return {
+      x: this.x + this.weaponSprite.x + Math.cos(angle) * barrelLength,
+      y: this.y + this.weaponSprite.y + Math.sin(angle) * barrelLength,
+      angle,
+    };
   }
 
-  /**
-   * 索敌与开火。
-   * `fire(angle, x, y)` 由持有方提供(封装 bulletPool 取用与 fire 参数),
-   * 本类只负责选目标与旋转炮管,保证同一套射击口径不分叉。
-   */
+  private applyPose(): void {
+    const transform = resolveWeaponPoseTransform(this.pose.getPose(), this.aimAngle, this.walkingOffset, this.mount);
+    this.weaponSprite.setPosition(transform.weapon.x, transform.weapon.y).setRotation(transform.weapon.angle);
+    for (const layer of this.handSprite ? [this.bodySprite, this.handSprite] : [this.bodySprite]) {
+      layer.setPosition(transform.body.x, transform.body.y).setRotation(transform.body.angle);
+    }
+    const muzzle = this.getMuzzle();
+    this.muzzleFlash.setPosition(muzzle.x - this.x, muzzle.y - this.y);
+  }
+
+  getDiagnostics() {
+    return {
+      characterId: this.characterId, weaponId: this.weaponId,
+      x: this.x, y: this.y, active: this.active,
+      bodyTexture: this.bodySprite.texture.key, weaponTexture: this.weaponSprite.texture.key,
+      handTexture: this.handSprite?.texture.key ?? null,
+      muzzle: this.getMuzzle(), shotsFired: this.shotsFired,
+    };
+  }
+
   update(
-    now: number,
     elapsedMs: number,
+    deltaMs: number,
+    formationTarget: { x: number; y: number },
+    leaderAngle: number,
     zombies: readonly Zombie[],
-    fire: (angle: number, x: number, y: number) => void,
+    fireRateFactor: number,
+    fire: (angle: number, positionX: number, positionY: number) => boolean,
   ): void {
     if (!this.active) return;
-    void now;
+    const moving = Math.hypot(formationTarget.x - this.x, formationTarget.y - this.y) > 2;
+    const next = advanceCorridorAlly(this, formationTarget, deltaMs);
+    this.setPosition(next.x, next.y);
+    this.pose.setReducedMotion(this.motionPreference?.matches ?? false);
+    this.pose.advance(deltaMs, null);
+    this.walkingOffset = moving && !this.motionPreference?.matches ? Math.sin(elapsedMs / 75) * 1.2 : 0;
+    this.flashRemainingMs = Math.max(0, this.flashRemainingMs - deltaMs);
+    this.muzzleFlash.setVisible(this.flashRemainingMs > 0);
     let target: Zombie | null = null;
-    let bestDistanceSq = CORRIDOR_ALLY.range * CORRIDOR_ALLY.range;
+    let bestDistanceSq = CORRIDOR_ALLY.range ** 2;
     for (const zombie of zombies) {
-      if (!zombie.active) continue;
-      const dx = zombie.x - this.x;
-      const dy = zombie.y - this.y;
-      const distanceSq = dx * dx + dy * dy;
+      if (!zombie.isCombatActive()) continue;
+      const distanceSq = (zombie.x - this.x) ** 2 + (zombie.y - this.y) ** 2;
       if (distanceSq > bestDistanceSq) continue;
       bestDistanceSq = distanceSq;
       target = zombie;
     }
-    if (!target) return;
-    const angle = Math.atan2(target.y - this.y, target.x - this.x);
-    this.barrel.rotation = angle;
-    if (elapsedMs < this.nextFireAt) return;
-    this.nextFireAt = elapsedMs + CORRIDOR_ALLY.fireIntervalMs;
-    const muzzleX = this.x + Math.cos(angle) * (ALLY_VISUAL_RADIUS + 16);
-    const muzzleY = this.y + Math.sin(angle) * (ALLY_VISUAL_RADIUS + 16);
-    this.muzzleFlash.setPosition(muzzleX - this.x, muzzleY - this.y).setVisible(true);
-    this.scene.time.delayedCall(60, () => this.muzzleFlash.setVisible(false));
-    fire(angle, muzzleX, muzzleY);
+    this.aimAngle = target ? Math.atan2(target.y - this.y, target.x - this.x) : leaderAngle;
+    this.applyPose();
+    if (!target || elapsedMs < this.nextFireAt) return;
+    this.pose.prepareForShot();
+    this.applyPose();
+    const muzzle = this.getMuzzle();
+    if (!fire(muzzle.angle, muzzle.x, muzzle.y)) return;
+    this.nextFireAt = elapsedMs + CORRIDOR_ALLY.fireIntervalMs * fireRateFactor;
+    this.shotsFired += 1;
+    this.pose.fire();
+    this.flashRemainingMs = 60;
+    this.muzzleFlash.setVisible(true);
+    this.applyPose();
   }
 }
 
@@ -89,63 +128,60 @@ export interface AllySquadHooks {
   scene: Phaser.Scene;
   bulletPool: ObjectPool<Bullet>;
   getZombies: () => readonly Zombie[];
-  /** 战场是否仍在推进(未终局且未冻结);false 时全队停手。 */
+  getLeader: () => { x: number; y: number; angle: number };
   isAdvancing: () => boolean;
-  /** 当前已推进的 run 时钟(elapsedMs 域),冷却挂在它上面暂停即冻结。 */
   getElapsedMs: () => number;
+  getFireRateFactor: () => number;
+  getDamageFactor: () => number;
 }
 
-/** 队友管理:上限内依次落位;全部成员共用同一条 fire 管线。 */
 export class AllySquad {
   private readonly members: Ally[] = [];
+  private lastElapsedMs = 0;
 
   constructor(private readonly hooks: AllySquadHooks) {}
 
-  /** 满编返回 false(调用方转成补给补偿)。 */
   trySpawnAlly(): boolean {
     if (this.members.length >= CORRIDOR_MAX_ALLIES) return false;
     const index = this.members.length;
-    const ally = new Ally(this.hooks.scene, CORRIDOR_ALLY.color);
-    ally.spawn(108 + index * 30, 600);
-    ally.setDepth(15);
+    const position = getCorridorAllyTarget(index, this.hooks.getLeader());
+    const ally = new Ally(this.hooks.scene, CORRIDOR_ALLY.characters[index]);
+    ally.spawn(position.x, position.y);
     this.members.push(ally);
     return true;
   }
 
-  get count(): number {
-    return this.members.length;
-  }
+  get count(): number { return this.members.length; }
+
+  getDiagnostics() { return this.members.map(member => member.getDiagnostics()); }
 
   update(): void {
     if (!this.hooks.isAdvancing()) return;
     const zombies = this.hooks.getZombies();
     const elapsedMs = this.hooks.getElapsedMs();
-    const fire = (angle: number, x: number, y: number) => this.fireBullet(angle, x, y);
-    for (const ally of this.members) {
-      ally.update(this.hooks.scene.time.now, elapsedMs, zombies, fire);
-    }
+    const deltaMs = Math.max(0, elapsedMs - this.lastElapsedMs);
+    this.lastElapsedMs = elapsedMs;
+    const leader = this.hooks.getLeader();
+    const fire = (angle: number, positionX: number, positionY: number) => this.fireBullet(angle, positionX, positionY);
+    this.members.forEach((ally, index) => ally.update(elapsedMs, deltaMs, getCorridorAllyTarget(index, leader), leader.angle, zombies, this.hooks.getFireRateFactor(), fire));
   }
 
   destroy(): void {
-    for (const ally of this.members) ally.despawn();
+    for (const ally of this.members) ally.destroy();
     this.members.length = 0;
   }
 
-  private fireBullet(angle: number, x: number, y: number): void {
+  private fireBullet(angle: number, positionX: number, positionY: number): boolean {
     const bullet = this.hooks.bulletPool.tryAcquire();
-    if (!bullet) return;
+    if (!bullet) return false;
     bullet.fire({
-      x,
-      y,
-      angle,
+      x: positionX, y: positionY, angle,
       speed: CORRIDOR_ALLY.bulletSpeed,
-      damage: CORRIDOR_ALLY.damage,
-      penetration: 0,
-      range: CORRIDOR_ALLY.range,
-      color: CORRIDOR_ALLY.color,
-      radius: CORRIDOR_ALLY.bulletRadius,
-      headshotChance: 0,
-      headshotMultiplier: 1,
+      damage: CORRIDOR_ALLY.damage * this.hooks.getDamageFactor(),
+      penetration: 0, range: CORRIDOR_ALLY.range,
+      color: CORRIDOR_ALLY.color, radius: CORRIDOR_ALLY.bulletRadius,
+      headshotChance: 0, headshotMultiplier: 1, owner: 'ally',
     });
+    return true;
   }
 }

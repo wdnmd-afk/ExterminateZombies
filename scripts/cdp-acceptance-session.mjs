@@ -42,7 +42,7 @@ export async function startAcceptanceSession(runId, port, options = {}) {
   const workspace = resolve('.');
   // 证据根目录默认沿用 2026-10-08 批次；新批次可用 options.evidenceRoot 指定，
   // 避免把通道模式等新用例混进历史目录。默认值保持原状，已有驱动不受影响。
-  const evidenceRoot = options.evidenceRoot ?? 'docs/execution/evidence/2026-10-08-scene-acceptance';
+  const evidenceRoot = options.evidenceRoot ?? process.env.EZ_EVIDENCE_ROOT ?? 'docs/execution/evidence/2026-10-08-scene-acceptance';
   const directory = join(workspace, evidenceRoot, runId);
   const profile = join(workspace, `.debug-scene-${options.resumeRunId ?? runId}`);
   if (existsSync(directory) || (!options.resumeRunId && existsSync(profile))) throw new Error('Run directory already exists; preserve it and choose a new id');
@@ -58,6 +58,9 @@ export async function startAcceptanceSession(runId, port, options = {}) {
   let closing = false;
   const save = async (name, value) => writeFile(join(directory, name), JSON.stringify(value, null, 2) + '\n', { flag: 'wx' });
   metadata.sourceHashes['src/systems/DisplayManager.ts'] = createHash('sha256').update(readFileSync(join(workspace, 'src/systems/DisplayManager.ts'))).digest('hex');
+  metadata.sourceHashes['src/config/lateCampaignMoments.ts'] = createHash('sha256').update(readFileSync(join(workspace, 'src/config/lateCampaignMoments.ts'))).digest('hex');
+  metadata.sourceHashes['src/scenes/HUDScene.ts'] = createHash('sha256').update(readFileSync(join(workspace, 'src/scenes/HUDScene.ts'))).digest('hex');
+  metadata.sourceHashes['src/entities/Bullet.ts'] = createHash('sha256').update(readFileSync(join(workspace, 'src/entities/Bullet.ts'))).digest('hex');
   // 通道模式用例单独留存其源码指纹，便于回溯本批读数对应的代码。
   for (const path of ['src/config/corridor.ts', 'src/systems/CorridorRules.ts', 'src/systems/CorridorDirector.ts', 'src/entities/CorridorCard.ts', 'src/entities/Ally.ts', 'src/scenes/CorridorPreparationScene.ts', 'src/scenes/CorridorResultScene.ts']) {
     if (existsSync(join(workspace, path))) metadata.sourceHashes[path] = createHash('sha256').update(readFileSync(join(workspace, path))).digest('hex');
@@ -188,9 +191,10 @@ export const snapshotExpression = `(() => {
   result.state = { mode: state.mode, levelId: state.levelId, wave: state.waveIndex, stats: state.stats, player: { characterId: state.player.characterId, health: state.player.health, maxHealth: state.player.maxHealth, weapon: state.player.currentWeaponId, owned: state.player.ownedWeapons, magazines: state.player.ammoInMag, reserve: state.player.ammoReserve, medicines: state.player.medicines, medicineUse: state.player.medicineUse, items: state.player.items, currentItemId: state.player.currentItemId, enhancements: [...state.player.activeEnhancements] }, frenzy: state.frenzy };
   result.state.player.endlessOverdrive = state.player.endlessOverdrive;
   result.scriptedMoments = scene.getScriptedMomentDiagnostics();
+  result.events = meta.queue.splice(0);
   if (!scene.physics.world || diagnostics?.gameEnded || !active.includes('GameScene')) return result;
   if (!scene.events.listeners(meta.EVENTS.pickupCollected).includes(meta.listener)) {
-    meta.listener = payload => { meta.queue.push({ at: game.loop.time, type: 'pickup', payload }); if (meta.queue.length > 300) meta.queue.shift(); };
+    meta.listener = payload => { meta.queue.push({ at: game.loop.time, levelId: scene.getState().levelId, waveIndex: scene.getState().waveIndex, type: 'pickup', payload }); if (meta.queue.length > 300) meta.queue.shift(); };
     scene.events.on(meta.EVENTS.pickupCollected, meta.listener);
   }
   if (meta.tactical && !scene.events.listeners(meta.EVENTS.combatAlert).includes(meta.alertListener)) {
@@ -205,7 +209,6 @@ export const snapshotExpression = `(() => {
     meta.phaseListener = payload => { if (payload.title.startsWith('PHASE ')) meta.queue.push({ at: game.loop.time, combatAt: scene.getState().stats.elapsedMs, type: 'boss-phase', payload }); };
     scene.events.on(meta.EVENTS.waveAnnounced, meta.phaseListener);
   }
-  result.events = meta.queue.splice(0);
   result.weapon = meta.tactical ? meta.EnhancementManager.resolveWeaponDef(state.player.currentWeaponId, state.player.activeEnhancements) : meta.WEAPONS[state.player.currentWeaponId];
   result.weaponStatuses = scene.getWeaponStatuses();
   result.weaponPose = scene.getWeaponPoseDiagnostics();

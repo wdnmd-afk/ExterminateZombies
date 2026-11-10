@@ -139,7 +139,14 @@ describe('柱位钳制', () => {
 });
 
 describe('通道模式不得被抽卡界面暂停', () => {
-  it('强化包在通道模式转为弹药补给，并给出提示', () => {
+  it('无限备弹模式不再增加库存或弹出无意义的弹药奖励', () => {
+    const applyDrop = sceneMethod('applyDrop', {});
+    const subject = { mode: 'corridor', weaponManager: { addAmmo: vi.fn() }, events: { emit: vi.fn() } };
+    expect(applyDrop.call(subject, { type: 'ammo', ammoMode: 'fixed', ammoType: 'heavy', amount: 12 })).toBe(true);
+    expect(subject.weaponManager.addAmmo).not.toHaveBeenCalled();
+    expect(subject.events.emit).not.toHaveBeenCalled();
+  });
+  it('强化包在通道模式转为战地整补，并给出提示', () => {
     const applyDrop = sceneMethod('applyDrop', {
       EVENTS: { pickupCollected: 'pickupCollected' },
       SoundManager: { play: vi.fn() },
@@ -150,7 +157,7 @@ describe('通道模式不得被抽卡界面暂停', () => {
       mode: 'corridor',
       pauseReason: null,
       pendingEnhancementPacks: 0,
-      weaponManager: { resupplyOwnedWeapons: resupply },
+      grantCorridorSupply: resupply,
       events: { emit },
       handleEnhancementPickup: vi.fn(() => true),
     };
@@ -158,8 +165,8 @@ describe('通道模式不得被抽卡界面暂停', () => {
     expect(handled).toBe(true);
     expect(subject.handleEnhancementPickup).not.toHaveBeenCalled();
     expect(subject.pendingEnhancementPacks).toBe(0);
-    expect(resupply).toHaveBeenCalledWith(2);
-    expect(emit).toHaveBeenCalledWith('pickupCollected', expect.objectContaining({ title: expect.stringContaining('转为弹药补给') }));
+    expect(resupply).toHaveBeenCalledOnce();
+    expect(emit).toHaveBeenCalledWith('pickupCollected', expect.objectContaining({ title: expect.stringContaining('战地整补') }));
   });
 
   it('通道模式即使处于暂停也不再排队强化包（避免恢复后补弹一次抽卡）', () => {
@@ -171,7 +178,7 @@ describe('通道模式不得被抽卡界面暂停', () => {
       mode: 'corridor',
       pauseReason: 'menu',
       pendingEnhancementPacks: 0,
-      weaponManager: { resupplyOwnedWeapons: vi.fn() },
+      grantCorridorSupply: vi.fn(),
       events: { emit: vi.fn() },
       handleEnhancementPickup: vi.fn(() => true),
     };

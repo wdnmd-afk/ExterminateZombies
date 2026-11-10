@@ -24,6 +24,7 @@ import {
  * 而调用点只有 `WeaponManager.tryFire` 一处，改造成本很低。
  */
 export interface BulletFireOptions {
+  owner?: 'player' | 'ally';
   x: number;
   y: number;
   angle: number;
@@ -59,6 +60,7 @@ export interface BulletFireOptions {
 
 export class Bullet extends Phaser.GameObjects.Image {
   declare body: Phaser.Physics.Arcade.Body;
+  owner: 'player' | 'ally' = 'player';
 
   /** 基础伤害（已含角色伤害倍率）。实际结算走 `resolveHitDamage`。 */
   damage = 0;
@@ -99,6 +101,7 @@ export class Bullet extends Phaser.GameObjects.Image {
   }
 
   fire(options: BulletFireOptions): void {
+    this.owner = options.owner ?? 'player';
     const { x, y, angle, radius } = options;
     this.setPosition(x, y);
     this.setRotation(angle);

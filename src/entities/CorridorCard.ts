@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { DEPTH } from '../constants';
-import { CORRIDOR_CARDS, CORRIDOR_CARD_CULL_X, type CorridorCardDef, type CorridorCardKind } from '../config/corridor';
+import { CORRIDOR_CARDS, CORRIDOR_CARD_CULL_X, type CorridorCardDef, type CorridorCardKind, type CorridorRewardLane } from '../config/corridor';
 import { UI_FONT_FAMILY } from '../ui/fonts';
 
 const CARD_WIDTH = 96;
@@ -20,6 +20,7 @@ export class CorridorCard extends Phaser.GameObjects.Container {
 
   def!: CorridorCardDef;
   kind!: CorridorCardKind;
+  lane: CorridorRewardLane = 'item';
   hp = 0;
   maxHp = 0;
 
@@ -28,6 +29,7 @@ export class CorridorCard extends Phaser.GameObjects.Container {
   private subtitleText: Phaser.GameObjects.Text;
   private hpBack: Phaser.GameObjects.Rectangle;
   private hpFill: Phaser.GameObjects.Rectangle;
+  private hpText: Phaser.GameObjects.Text;
 
   constructor(scene: Phaser.Scene) {
     super(scene, 0, 0);
@@ -43,10 +45,14 @@ export class CorridorCard extends Phaser.GameObjects.Container {
     this.hpBack = scene.add.rectangle(0, -CARD_HEIGHT / 2 - 9, HP_BAR_WIDTH, HP_BAR_HEIGHT, 0x111116, 0.9);
     this.hpFill = scene.add.rectangle(0, -CARD_HEIGHT / 2 - 9, HP_BAR_WIDTH, HP_BAR_HEIGHT, 0xfbc02d);
     this.hpFill.setOrigin(0, 0.5).setPosition(-HP_BAR_WIDTH / 2, -CARD_HEIGHT / 2 - 9);
+    this.hpText = scene.add.text(0, -CARD_HEIGHT / 2 - 25, '', {
+      fontFamily: UI_FONT_FAMILY, fontSize: '11px', color: '#f4eedd',
+    }).setOrigin(0.5);
 
     this.add([
       this.hpBack,
       this.hpFill,
+      this.hpText,
       this.frame,
       this.titleText,
       this.subtitleText,
@@ -60,14 +66,16 @@ export class CorridorCard extends Phaser.GameObjects.Container {
     this.body.enable = false;
   }
 
-  spawn(x: number, y: number, kind: CorridorCardKind): void {
+  spawn(x: number, y: number, kind: CorridorCardKind, health = CORRIDOR_CARDS[kind].hp, lane: CorridorRewardLane = kind === 'ally' ? 'ally' : 'item'): void {
     this.kind = kind;
+    this.lane = lane;
     const def = CORRIDOR_CARDS[kind] as CorridorCardDef;
     this.def = def;
-    this.hp = def.hp;
-    this.maxHp = def.hp;
+    this.maxHp = Number.isFinite(health) && health > 0 ? health : def.hp;
+    this.hp = this.maxHp;
 
     this.setPosition(x, y);
+    this.frame.setAlpha(1);
     this.paint();
 
     this.setActive(true);
@@ -81,10 +89,21 @@ export class CorridorCard extends Phaser.GameObjects.Container {
     this.body.setVelocityX(-def.driftSpeed);
   }
 
+  replaceReward(kind: CorridorCardKind, health: number): void {
+    if (!this.active || this.kind === kind || this.hp <= 0) return;
+    const ratio = this.maxHp > 0 ? this.hp / this.maxHp : 1;
+    this.kind = kind;
+    this.def = CORRIDOR_CARDS[kind];
+    this.maxHp = health;
+    this.hp = Math.max(1, Math.ceil(health * ratio));
+    this.body.setVelocityX(-this.def.driftSpeed);
+    this.paint();
+  }
+
   /** 被子弹命中。返回 true 表示 HP 耗尽,应立即结算内容。 */
   applyDamage(amount: number): boolean {
-    if (!this.active) return false;
-    this.hp -= amount;
+    if (!this.active || this.hp <= 0 || !Number.isFinite(amount) || amount <= 0) return false;
+    this.hp = Math.max(0, this.hp - amount);
     this.scene.tweens.killTweensOf(this.frame);
     this.scene.tweens.add({ targets: this.frame, alpha: 0.35, duration: 40, yoyo: true });
     this.paintHp();
@@ -121,6 +140,7 @@ export class CorridorCard extends Phaser.GameObjects.Container {
 
   private paintHp(): void {
     const ratio = this.maxHp > 0 ? Phaser.Math.Clamp(this.hp / this.maxHp, 0, 1) : 0;
+    this.hpText.setText(`${Math.ceil(this.hp)} / ${Math.ceil(this.maxHp)}`);
     this.hpFill.setFillStyle(this.def?.accent ?? 0xfbc02d);
     this.hpFill.setOrigin(0, 0.5);
     this.hpFill.width = Math.max(0, HP_BAR_WIDTH * ratio);

@@ -260,7 +260,7 @@ CC0 资源不强制署名，但仍保留作者和来源记录，便于追溯。
 ## 10.2 来源追溯与剩余归档
 
 1. 角色 / 感染体 / 九张效果帧条的原图已在 `src/assets/generated/` 受版本控制，处理链见各节。
-2. 三张 AI 重火力侧视图仍缺采用原图，需原工作副本或备份，不以重新生图替代。四张 AI 战术道具已于 2026-09-30 原样归档至 `src/assets/generated/tactical-devices/`，候选与归档输入均逐字节复现既有成品，详见该目录 `SOURCE.md` 和 `docs/execution/evidence/2026-09-30-prop-source-archive/`；运行时 PNG 与清单指纹未改变。四张采用原图与证据随本提交纳入版本控制，其他工作副本需取得本提交后复现。
+2. 三张 AI 重火力侧视采用原图于 2026-11-09 从本机现存 v01 候选核验并原样归档至 `src/assets/generated/heavy-weapons/`。候选及归档副本均逐字节复现现有成品，见该目录 `SOURCE.md`、`REPRODUCTION.json`；未重新生图、未改运行时 PNG 或素材许可。四张 AI 战术道具已于 2026-09-30 归档至 `src/assets/generated/tactical-devices/`，不重复列为缺料。归档关闭来源链缺口，不代替生成视觉对外许可决策。
 3. 两张静态粒子、两张 UI 与环境调色派生不依赖新外部服务；本轮只核对脚本与文件元数据，没有运行生成脚本。
 4. `prop-lure-station.png` 与 `prop-countershot.png` 已于 2026-09-28 补入清单和预加载；采用原图及逐字节指纹见 `src/assets/generated/tactical-devices/SOURCE.md`。均为 46×38 项目生成资产，不自动标为 CC0；`LureSystem` 和 `CountershotProjectile` 分别消费。新增 5,604 字节运行时产物，浏览器显示与玩法仍待验。
 

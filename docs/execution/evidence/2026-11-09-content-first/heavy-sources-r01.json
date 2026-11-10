@@ -1,0 +1,113 @@
+{
+  "passed": true,
+  "python": "3.11.15",
+  "pillow": "12.3.0",
+  "scope": "仅验证现存 v01 候选与运行时侧视 PNG 的采用关系；不重新生图、不覆盖成品、不声明对外许可。",
+  "sources": [
+    {
+      "weapon": "gatling",
+      "source": "TmpGenerate/weapon-gatling-icon-v01.png",
+      "sourceBytes": 1177519,
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "sourceSha256": "e38050371bf47c7f3269c21a675d36fd1fef6d9ceb7fbb780491898dbeaf8816",
+      "product": "src/assets/processed/weapons/gatling.png",
+      "productBytes": 8132,
+      "productSha256": "e43e7714f1f3ba207d2d9f04fea1cac643463b5cb262d87494ebbe2092406f55",
+      "reproducedSha256": "e43e7714f1f3ba207d2d9f04fea1cac643463b5cb262d87494ebbe2092406f55",
+      "byteIdentical": true,
+      "runtimeUnchanged": true
+    },
+    {
+      "weapon": "golden_m249",
+      "source": "TmpGenerate/weapon-golden-m249-icon-v01.png",
+      "sourceBytes": 528766,
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "sourceSha256": "30f16eb6a2345fee636a3d2aa987d07b42d54633659af0547500941a92da8eb8",
+      "product": "src/assets/processed/weapons/golden_m249.png",
+      "productBytes": 9037,
+      "productSha256": "80ebf354e4096e4704d3927834de3971bb344399c2fb0e28f173eab2c0a133e8",
+      "reproducedSha256": "80ebf354e4096e4704d3927834de3971bb344399c2fb0e28f173eab2c0a133e8",
+      "byteIdentical": true,
+      "runtimeUnchanged": true
+    },
+    {
+      "weapon": "flamethrower",
+      "source": "TmpGenerate/weapon-flamethrower-icon-v01.png",
+      "sourceBytes": 1131384,
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "sourceSha256": "bc027a948d154ef321cb99f254fe793b766cd920e02f4b9be17676e76c52c231",
+      "product": "src/assets/processed/weapons/flamethrower.png",
+      "productBytes": 8456,
+      "productSha256": "03b9c4c9f197c0cae39547e4de26ca9623b179bf146e889350dec887372b8f10",
+      "reproducedSha256": "03b9c4c9f197c0cae39547e4de26ca9623b179bf146e889350dec887372b8f10",
+      "byteIdentical": true,
+      "runtimeUnchanged": true
+    }
+  ],
+  "archivedSources": [
+    {
+      "weapon": "gatling",
+      "source": "src/assets/generated/heavy-weapons/weapon-gatling-icon-v01.png",
+      "sourceBytes": 1177519,
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "sourceSha256": "e38050371bf47c7f3269c21a675d36fd1fef6d9ceb7fbb780491898dbeaf8816",
+      "product": "src/assets/processed/weapons/gatling.png",
+      "productBytes": 8132,
+      "productSha256": "e43e7714f1f3ba207d2d9f04fea1cac643463b5cb262d87494ebbe2092406f55",
+      "reproducedSha256": "e43e7714f1f3ba207d2d9f04fea1cac643463b5cb262d87494ebbe2092406f55",
+      "byteIdentical": true,
+      "runtimeUnchanged": true
+    },
+    {
+      "weapon": "golden_m249",
+      "source": "src/assets/generated/heavy-weapons/weapon-golden-m249-icon-v01.png",
+      "sourceBytes": 528766,
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "sourceSha256": "30f16eb6a2345fee636a3d2aa987d07b42d54633659af0547500941a92da8eb8",
+      "product": "src/assets/processed/weapons/golden_m249.png",
+      "productBytes": 9037,
+      "productSha256": "80ebf354e4096e4704d3927834de3971bb344399c2fb0e28f173eab2c0a133e8",
+      "reproducedSha256": "80ebf354e4096e4704d3927834de3971bb344399c2fb0e28f173eab2c0a133e8",
+      "byteIdentical": true,
+      "runtimeUnchanged": true
+    },
+    {
+      "weapon": "flamethrower",
+      "source": "src/assets/generated/heavy-weapons/weapon-flamethrower-icon-v01.png",
+      "sourceBytes": 1131384,
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "sourceSha256": "bc027a948d154ef321cb99f254fe793b766cd920e02f4b9be17676e76c52c231",
+      "product": "src/assets/processed/weapons/flamethrower.png",
+      "productBytes": 8456,
+      "productSha256": "03b9c4c9f197c0cae39547e4de26ca9623b179bf146e889350dec887372b8f10",
+      "reproducedSha256": "03b9c4c9f197c0cae39547e4de26ca9623b179bf146e889350dec887372b8f10",
+      "byteIdentical": true,
+      "runtimeUnchanged": true
+    }
+  ],
+  "pipelineHashes": {
+    "scripts/audit-heavy-weapon-sources.py": "c09cd29e37d0c5d7058722906b7fdab9aa8127123360bd7f825c9f6003c325cc",
+    "scripts/process_weapon_side_assets.py": "c63f507fae1f7e4e2c8e7fababb64ed53abfc59c8e1bcca1273225d17e3bd208",
+    "scripts/inspect_weapon_side_candidates.py": "889fb4611615a8a4986ac33b1c1ec92ec4dfadc3411f1fb0e9932ca31eeaa221",
+    "scripts/process_zombie_sprites.py": "abd2067338465baff1e4e675deb60c72b61dfc9073ca5d63f5d54b79e51cc62e",
+    "scripts/weapon_side_specs.json": "729874b7f119ec6ba26ffc4ba7f4b94db0506fdc77ee3689aa87cd59b678c8bb"
+  }
+}

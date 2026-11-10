@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { DEPTH } from '../constants';
 import type { InputManager } from '../systems/InputManager';
 import { angleBetween } from '../utils/math';
+import { UI_FONT_FAMILY } from '../ui/fonts';
 import type { CharacterGripAnchor } from '../config/characters';
 import type { WeaponId } from '../config/weapons';
 import { WeaponPoseController, resolveWeaponPoseTransform } from '../systems/WeaponPoseRules';
@@ -63,6 +64,8 @@ export class Player extends Phaser.GameObjects.Container {
   private skillRing: Phaser.GameObjects.Ellipse;
   private skillRingActive = false;
   private skillRingColor = -1;
+  private shieldRing: Phaser.GameObjects.Ellipse;
+  private shieldText: Phaser.GameObjects.Text;
   /** 瞄准角(弧度)。容器本体不旋转，由此角驱动人物、枪身与枪口。 */
   private aimAngle = 0;
   private weaponId: WeaponId = 'pistol';
@@ -97,6 +100,8 @@ export class Player extends Phaser.GameObjects.Container {
       .setVisible(false);
     this.skillRing = scene.add.ellipse(0, 14, PLAYER_SIZE + 26, 24, 0x000000, 0)
       .setVisible(false);
+    this.shieldRing = scene.add.ellipse(0, 14, PLAYER_SIZE + 34, 30, 0x000000, 0).setVisible(false);
+    this.shieldText = scene.add.text(0, -36, '', { fontFamily: UI_FONT_FAMILY, fontSize: '12px', color: '#aeefff', stroke: '#102026', strokeThickness: 3 }).setOrigin(0.5).setVisible(false);
     this.sprite = scene.add.image(0, 0, character.textureKey);
     this.sprite.setScale(this.spriteScale);
     this.weaponSprite = scene.add.image(0, 0, this.weaponVisual.textureKey, this.weaponVisual.frame);
@@ -110,9 +115,11 @@ export class Player extends Phaser.GameObjects.Container {
       shadow,
       this.passiveRing,
       this.skillRing,
+      this.shieldRing,
       this.weaponSprite,
       this.sprite,
       ...(this.handSprite ? [this.handSprite] : []),
+      this.shieldText,
     ]);
 
     scene.add.existing(this);
@@ -202,6 +209,13 @@ export class Player extends Phaser.GameObjects.Container {
       repeat: -1,
       ease: 'Sine.InOut',
     });
+  }
+
+  setShieldCharge(ratio: number, label = ''): void {
+    const charge = Number.isFinite(ratio) ? Math.max(0, Math.min(1, ratio)) : 0;
+    this.shieldRing.setVisible(charge > 0);
+    this.shieldText.setVisible(charge > 0).setText(label).setY(this.y < 60 ? 34 : -36);
+    if (charge > 0) this.shieldRing.setStrokeStyle(3, 0x8fe8ff, 0.4 + charge * 0.5);
   }
 
   /** 枪口世界坐标。落在人物持枪中线上、沿瞄准方向前移一段枪管长度。 */

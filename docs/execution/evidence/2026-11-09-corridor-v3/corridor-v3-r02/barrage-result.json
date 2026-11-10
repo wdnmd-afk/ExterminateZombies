@@ -1,0 +1,316 @@
+{
+  "before": {
+    "kills": 2,
+    "health": 85,
+    "barrages": 0
+  },
+  "after": {
+    "active": [
+      "GameScene",
+      "HUDScene"
+    ],
+    "frame": 557,
+    "fps": 58.838762283325195,
+    "score": 1539,
+    "stats": {
+      "kills": 91,
+      "elapsedMs": 128566.23000000008
+    },
+    "mode": "corridor",
+    "corridor": {
+      "presetId": "rifle",
+      "phase": "running",
+      "elapsedMs": 128566.23000000008,
+      "assaultUntilMs": 65916.63000000002,
+      "assaultReadyAtMs": 127016.33000000007,
+      "shield": 60,
+      "shieldUntilMs": 142016.33000000007,
+      "shieldAbsorbed": 24,
+      "suppliesCollected": 2,
+      "barragesUsed": 1,
+      "bossesSpawned": 1,
+      "bossesDefeated": 1,
+      "bonusProjectiles": 3,
+      "damageStacks": 2,
+      "alliesSummoned": 4,
+      "cardKills": 1,
+      "cardScore": 150,
+      "recordEligible": false
+    },
+    "status": {
+      "elapsedMs": 128566.23000000008,
+      "phaseIndex": 3,
+      "phaseName": "压制",
+      "bonusProjectiles": 3,
+      "damageStacks": 2,
+      "allies": 4,
+      "maxAllies": 4,
+      "cardKills": 1,
+      "shield": 60,
+      "shieldRemainingMs": 13450.099999999991,
+      "bossesDefeated": 1
+    },
+    "skill": {
+      "name": "齐射指令",
+      "description": "全队集火 5.5 秒：射击间隔缩短 35%，伤害提高 25%。",
+      "ready": true,
+      "active": false,
+      "cooldownRemaining": 0,
+      "cooldownProgress": 1,
+      "activeRemaining": 0,
+      "activeDuration": 5500,
+      "accentColor": 16760153
+    },
+    "boss": null,
+    "weapon": {
+      "id": "rifle",
+      "name": "M4A1",
+      "damage": 26.099999999999998,
+      "fireRate": 172.5,
+      "magazineSize": 30,
+      "reloadTime": 2000,
+      "bulletSpeed": 1500,
+      "spread": 3,
+      "pellets": 1,
+      "penetration": 6,
+      "auto": true,
+      "ammoType": "heavy",
+      "range": 1200,
+      "color": 8969727,
+      "infiniteAmmo": false,
+      "canHeadshot": true,
+      "headshotChanceBonus": 0,
+      "headshotMultiplier": 2,
+      "mobility": {
+        "carry": 0.95,
+        "reload": 0.75
+      },
+      "chainBonus": 1.2,
+      "burstCount": 2
+    },
+    "medicines": {
+      "bandage": 4,
+      "medkit": 1,
+      "energy_drink": 2
+    },
+    "player": {
+      "x": 180,
+      "y": 600,
+      "health": 85,
+      "maxHealth": 85,
+      "bodyX": 180,
+      "velocityX": 0
+    },
+    "diagnostics": {
+      "capturedAt": 24699.7,
+      "mode": "corridor",
+      "waveNumber": 0,
+      "gameEnded": false,
+      "pauseReason": null,
+      "player": {
+        "characterId": "eagle_eye",
+        "health": 85,
+        "maxHealth": 85,
+        "x": 180,
+        "y": 600,
+        "currentWeaponId": "rifle",
+        "ownedWeapons": [
+          "pistol",
+          "rifle",
+          "ak47",
+          "smg",
+          "shotgun",
+          "rpg"
+        ],
+        "ammoInMag": 30,
+        "ammoReserve": {
+          "light": 0,
+          "heavy": 30,
+          "shell": 0,
+          "explosive": 0,
+          "belt": 0,
+          "fuel": 0,
+          "energy": 0
+        }
+      },
+      "wave": {
+        "waveIndex": -1,
+        "segmentIndex": -1,
+        "segmentCount": 0,
+        "concurrentCap": null,
+        "pendingInSegment": 0,
+        "state": "complete",
+        "endless": null
+      },
+      "overdrive": null,
+      "objects": {
+        "zombies": 6,
+        "bullets": 4,
+        "enemyProjectiles": 0,
+        "props": 0,
+        "damageNumbers": 1,
+        "corpses": 24,
+        "lingerZones": 0,
+        "enemyBlasts": 0
+      },
+      "activeEnemies": {
+        "lurker": 2,
+        "bloodied": 2,
+        "drifter": 1,
+        "runner": 1
+      },
+      "damageEvents": [
+        {
+          "at": 21566.6,
+          "wave": 0,
+          "source": "enemyBlast",
+          "incomingAmount": 24,
+          "amount": 0,
+          "healthBefore": 85,
+          "healthAfter": 85,
+          "x": 180,
+          "y": 600
+        }
+      ]
+    },
+    "zombies": [
+      {
+        "uid": 1,
+        "id": "lurker",
+        "x": 1297,
+        "y": 275,
+        "health": 80,
+        "maxHealth": 80,
+        "vx": -19.794740929711228,
+        "vy": -18.362141256553254
+      },
+      {
+        "uid": 2,
+        "id": "bloodied",
+        "x": 1299,
+        "y": 412,
+        "health": 120,
+        "maxHealth": 120,
+        "vx": -16.46007272184919,
+        "vy": -18.81664172990059
+      },
+      {
+        "uid": 3,
+        "id": "drifter",
+        "x": 1288,
+        "y": 376,
+        "health": 7.5,
+        "maxHealth": 45,
+        "vx": -37.542159680837855,
+        "vy": -5.881007269037538
+      },
+      {
+        "uid": 4,
+        "id": "runner",
+        "x": 1282,
+        "y": 333,
+        "health": 30,
+        "maxHealth": 30,
+        "vx": -51.9875168826368,
+        "vy": 1.1393368147980716
+      },
+      {
+        "uid": 5,
+        "id": "lurker",
+        "x": 1298,
+        "y": 298,
+        "health": 80,
+        "maxHealth": 80,
+        "vx": -18.292656734367963,
+        "vy": 19.858970507017286
+      },
+      {
+        "uid": 6,
+        "id": "bloodied",
+        "x": 1299,
+        "y": 435,
+        "health": 120,
+        "maxHealth": 120,
+        "vx": -16.159087914441283,
+        "vy": 19.075740556354756
+      }
+    ],
+    "cards": [],
+    "projectiles": [],
+    "warnings": [],
+    "allies": [
+      {
+        "characterId": "bastion",
+        "weaponId": "rifle",
+        "x": 126,
+        "y": 600,
+        "active": true,
+        "bodyTexture": "character-bastion",
+        "weaponTexture": "game-weapon-topdown-rifle",
+        "handTexture": null,
+        "muzzle": {
+          "x": 171.3548442639419,
+          "y": 590.6748336854738,
+          "angle": -0.19036041214308774
+        },
+        "shotsFired": 5
+      },
+      {
+        "characterId": "runner",
+        "weaponId": "rifle",
+        "x": 234,
+        "y": 600,
+        "active": true,
+        "bodyTexture": "character-runner",
+        "weaponTexture": "game-weapon-topdown-rifle",
+        "handTexture": null,
+        "muzzle": {
+          "x": 278.1728747209727,
+          "y": 590.2252742296648,
+          "angle": -0.15418338738330206
+        },
+        "shotsFired": 5
+      },
+      {
+        "characterId": "watcher",
+        "weaponId": "rifle",
+        "x": 126,
+        "y": 658,
+        "active": true,
+        "bodyTexture": "character-watcher",
+        "weaponTexture": "game-weapon-topdown-rifle",
+        "handTexture": null,
+        "muzzle": {
+          "x": 172.39598345564596,
+          "y": 647.9881210962465,
+          "angle": -0.1883016846766168
+        },
+        "shotsFired": 5
+      },
+      {
+        "characterId": "breacher",
+        "weaponId": "rifle",
+        "x": 234,
+        "y": 658,
+        "active": true,
+        "bodyTexture": "character-breacher",
+        "weaponTexture": "game-weapon-topdown-rifle",
+        "handTexture": null,
+        "muzzle": {
+          "x": 281.11901149814577,
+          "y": 648.697849418677,
+          "angle": -0.20688419346099884
+        },
+        "shotsFired": 5
+      }
+    ],
+    "lanes": {
+      "item": 120,
+      "main": 360,
+      "ally": 600,
+      "breach": 72
+    },
+    "allyBullets": 1000,
+    "records": 25
+  }
+}

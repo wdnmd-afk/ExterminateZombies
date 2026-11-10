@@ -44,8 +44,8 @@ export class CorridorPreparationScene extends Phaser.Scene {
     this.add.rectangle(0, GAME_HEIGHT / 2, 8, GAME_HEIGHT, 0x8fe8ff).setOrigin(0, 0.5);
     this.add.text(64, 42, 'CORRIDOR  //  LANE PROTOCOL', { fontFamily: UI_FONT_FAMILY, fontSize: '16px', color: '#8fe8ff' });
     this.add.text(64, 84, '通道模式', { fontFamily: UI_FONT_FAMILY, fontSize: '52px', color: '#f4eedd', fontStyle: 'bold' });
-    this.add.text(64, 160, '左边是墙，右边是尸潮。', { fontFamily: UI_FONT_FAMILY, fontSize: '24px', color: '#f4eedd' });
-    this.add.text(64, 210, '三条横道:上门漂道具卡,中门是主通道,下门飘队友卡。\n击穿漂移卡立即生效;主通道漏一只僵尸即失败,冲最高分。', {
+    this.add.text(64, 160, '清尸潮、打首领，抢补给反击。', { fontFamily: UI_FONT_FAMILY, fontSize: '24px', color: '#f4eedd' });
+    this.add.text(64, 210, '60秒首领进场并跨道追击，侧道不再是安全区。\n无限备弹但齐射会耗弹匣；满编下路改发战术支援。\n护盾补给接续爆发，火力扫线清掉中远道尸潮。', {
       fontFamily: UI_FONT_FAMILY, fontSize: '17px', color: '#a9a5ad', lineSpacing: 10,
     });
     CORRIDOR_PRESET_IDS.forEach((id, index) => {
@@ -57,11 +57,11 @@ export class CorridorPreparationScene extends Phaser.Scene {
     });
     this.portrait = this.add.image(1060, 370, CHARACTER_PORTRAIT_TEXTURE_KEYS.watcher);
     this.detail = this.add.text(520, 326, '', {
-      fontFamily: UI_FONT_FAMILY, fontSize: '21px', color: '#f4eedd', lineSpacing: 18,
+      fontFamily: UI_FONT_FAMILY, fontSize: '18px', color: '#f4eedd', lineSpacing: 10,
       wordWrap: { width: 380, useAdvancedWrap: true },
     });
     this.record = this.add.text(520, 495, '', { fontFamily: UI_FONT_FAMILY, fontSize: '17px', color: '#8fe8ff' });
-    this.add.text(64, 561, '固定预设全开放 · 不修改原编队与解锁 · 卡片击破即时生效 · 漏怪即失败', {
+    this.add.text(64, 561, '全局无震屏 · 首领追击 · 反击补给 · 满编换支援 · lane-v3 独立纪录', {
       fontFamily: UI_FONT_FAMILY, fontSize: '16px', color: '#8e8b92',
     });
     createActionButton(this, { x: 390, y: 634, width: 330, height: 58, label: '返回主页', primary: false, onSelect: () => this.back() });
@@ -76,7 +76,7 @@ export class CorridorPreparationScene extends Phaser.Scene {
     for (const [presetId, row] of this.rows) row.setSelected(presetId === id);
     const preset = CORRIDOR_PRESETS[id];
     const character = getCharacterDef(preset.characterId);
-    this.detail.setText(`${character.codename}  /  ${WEAPONS[preset.weaponId].name}\n${preset.description}\n手枪备用 · 技能与战术道具可用`);
+    this.detail.setText(`${character.codename}  /  ${WEAPONS[preset.weaponId].name}\n${preset.description}\n无限备弹 · 保留换弹\n齐射指令 · 全队增伤提速`);
     this.portrait.setTexture(CHARACTER_PORTRAIT_TEXTURE_KEYS[preset.characterId]);
     this.portrait.setScale(Math.min(220 / this.portrait.width, 260 / this.portrait.height));
     const records = normalizeCorridorRecords(SaveManager.load<unknown>(SAVE_KEYS.corridorRecords, {}));

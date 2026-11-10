@@ -180,6 +180,7 @@ describe('第二关剧本时刻编排', () => {
 
   it('无尽模式与未配置关卡拿到空列表', () => {
     expect(getScriptedMoments(null)).toEqual([]);
-    expect(getScriptedMoments('level_9')).toEqual([]);
+    expect(getScriptedMoments('level_1')).toEqual([]);
+    expect(getScriptedMoments('level_31')).toEqual([]);
   });
 });

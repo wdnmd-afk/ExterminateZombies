@@ -88,6 +88,7 @@ export class Zombie extends Phaser.GameObjects.Container {
    */
   private slowUntil = -Infinity;
   private slowMultiplier = 1;
+  private movementScale = 1;
   private knockbackVelocityX = 0;
   private knockbackVelocityY = 0;
   private lifecycleToken = 0;
@@ -136,6 +137,8 @@ export class Zombie extends Phaser.GameObjects.Container {
     this.maxHealth = Math.max(1, Math.round(def.health * (scaling?.healthMultiplier ?? 1)));
     this.health = this.maxHealth;
     this.damageScale = scaling?.damageMultiplier ?? 1;
+    const movementScale = scaling?.movementMultiplier ?? 1;
+    this.movementScale = Number.isFinite(movementScale) && movementScale > 0 ? movementScale : 1;
     this.lastAttackAt = -Infinity;
     this.blocked = false;
     // 对象池复用：不清掉的话上一波的检阅展品会把锁定带给下一波的正常敌人。
@@ -251,6 +254,7 @@ export class Zombie extends Phaser.GameObjects.Container {
       return;
     }
     const moveSpeed = this.def.speed
+      * this.movementScale
       * (this.getActiveBossPhase()?.speedMultiplier ?? 1)
       * this.resolveSlowMultiplier(now);
     const ang = angleBetween(this.x, this.y, targetX, targetY);

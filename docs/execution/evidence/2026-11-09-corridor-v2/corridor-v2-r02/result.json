@@ -1,0 +1,74 @@
+{
+  "passed": true,
+  "fixtureOnly": true,
+  "config": {
+    "version": "lane-v2",
+    "enemyCap": 120,
+    "maxAllies": 4,
+    "projectileRange": 1597
+  },
+  "results": {
+    "rangeAndReload": [
+      {
+        "preset": 1,
+        "passed": true,
+        "maximumX": 1305.94977267803,
+        "loaded": 7
+      },
+      {
+        "preset": 2,
+        "passed": true,
+        "maximumX": 1311.5763176030168,
+        "loaded": 9
+      },
+      {
+        "preset": 3,
+        "passed": true,
+        "maximumX": 1316.873625162994,
+        "loaded": 30
+      }
+    ],
+    "density": {
+      "passed": true,
+      "enemies": 42,
+      "elapsedMs": 16065.679999999982
+    },
+    "hardCard": {
+      "passed": true,
+      "initialHp": 740,
+      "partialHp": 690.4100000000001,
+      "realProjectileReward": true
+    },
+    "allyCardProtection": {
+      "passed": true,
+      "overlaps": 11
+    },
+    "bulletOwnership": {
+      "passed": true
+    },
+    "squad": {
+      "passed": true,
+      "members": 4,
+      "movements": 3,
+      "actualModels": true,
+      "pauseVerified": true,
+      "assaultVerified": true
+    },
+    "growthAndCap": {
+      "passed": true,
+      "durability": {
+        "hp": 12000,
+        "expected": 12000
+      },
+      "stress": {
+        "count": 120,
+        "cap": 120
+      }
+    },
+    "isolation": {
+      "passed": true
+    }
+  },
+  "errors": [],
+  "failures": []
+}

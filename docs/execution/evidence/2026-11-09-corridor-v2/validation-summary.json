@@ -1,0 +1,171 @@
+{
+  "version": "lane-v2",
+  "cachedTests": {
+    "runner": "node_modules/.ignored/vitest/vitest.mjs",
+    "version": "4.1.10",
+    "files": 66,
+    "passed": 1246,
+    "failed": 0,
+    "success": true
+  },
+  "nodeTests": {
+    "files": 9,
+    "passed": 78,
+    "exitCode": 0
+  },
+  "standardVitest": {
+    "version": "4.1.12",
+    "vite": "5.4.2",
+    "status": "blocked",
+    "error": "ERR_PACKAGE_PATH_NOT_EXPORTED: vite/module-runner"
+  },
+  "viteBundle": {
+    "command": "pnpm exec vite build",
+    "exitCode": 0,
+    "typecheckingIncluded": false
+  },
+  "controlled": {
+    "passed": true,
+    "results": {
+      "rangeAndReload": [
+        {
+          "preset": 1,
+          "passed": true,
+          "maximumX": 1305.94977267803,
+          "loaded": 7
+        },
+        {
+          "preset": 2,
+          "passed": true,
+          "maximumX": 1311.5763176030168,
+          "loaded": 9
+        },
+        {
+          "preset": 3,
+          "passed": true,
+          "maximumX": 1316.873625162994,
+          "loaded": 30
+        }
+      ],
+      "density": {
+        "passed": true,
+        "enemies": 42,
+        "elapsedMs": 16065.679999999982
+      },
+      "hardCard": {
+        "passed": true,
+        "initialHp": 740,
+        "partialHp": 690.4100000000001,
+        "realProjectileReward": true
+      },
+      "allyCardProtection": {
+        "passed": true,
+        "overlaps": 11
+      },
+      "bulletOwnership": {
+        "passed": true
+      },
+      "squad": {
+        "passed": true,
+        "members": 4,
+        "movements": 3,
+        "actualModels": true,
+        "pauseVerified": true,
+        "assaultVerified": true
+      },
+      "growthAndCap": {
+        "passed": true,
+        "durability": {
+          "hp": 12000,
+          "expected": 12000
+        },
+        "stress": {
+          "count": 120,
+          "cap": 120
+        }
+      },
+      "isolation": {
+        "passed": true
+      }
+    }
+  },
+  "natural": {
+    "seconds": 180.788,
+    "ended": false,
+    "endReason": "time-cap",
+    "kills": 1160,
+    "cardKills": 13,
+    "allies": 4,
+    "health": 85,
+    "score": 23329,
+    "records": {}
+  },
+  "compatibility": {
+    "passed": true
+  },
+  "sessions": [
+    {
+      "run": "corridor-v2-r01",
+      "browserClosed": true,
+      "serverClosed": true,
+      "cleanupErrors": [],
+      "runtimeErrors": [],
+      "failedRequests": []
+    },
+    {
+      "run": "corridor-v2-r02",
+      "browserClosed": true,
+      "serverClosed": true,
+      "cleanupErrors": [],
+      "runtimeErrors": [],
+      "failedRequests": []
+    },
+    {
+      "run": "corridor-v2-natural-r01",
+      "browserClosed": true,
+      "serverClosed": true,
+      "cleanupErrors": [],
+      "runtimeErrors": [],
+      "failedRequests": []
+    },
+    {
+      "run": "compatibility-smoke-r01",
+      "browserClosed": true,
+      "serverClosed": true,
+      "cleanupErrors": [],
+      "runtimeErrors": [],
+      "failedRequests": []
+    }
+  ],
+  "limits": [
+    "???????????V5???????????",
+    "???????????pnpm?????",
+    "????????????????"
+  ],
+  "typecheck": {
+    "exitCode": 2,
+    "existingErrorCount": 19,
+    "passed": false,
+    "diagnostics": [
+      "src/scenes/MainMenuScene.ts(177,9): error TS2353: Object literal may only specify known properties, and 'letterSpacing' does not exist in type 'TextStyle'.",
+      "src/scenes/MainMenuScene.ts(199,9): error TS2353: Object literal may only specify known properties, and 'letterSpacing' does not exist in type 'TextStyle'.",
+      "src/scenes/MainMenuScene.ts(214,7): error TS2353: Object literal may only specify known properties, and 'letterSpacing' does not exist in type 'TextStyle'.",
+      "src/scenes/MainMenuScene.ts(220,7): error TS2353: Object literal may only specify known properties, and 'letterSpacing' does not exist in type 'TextStyle'.",
+      "src/scenes/MainMenuScene.ts(236,9): error TS2353: Object literal may only specify known properties, and 'letterSpacing' does not exist in type 'TextStyle'.",
+      "src/scenes/MainMenuScene.ts(292,7): error TS2353: Object literal may only specify known properties, and 'letterSpacing' does not exist in type 'TextStyle'.",
+      "src/scenes/MainMenuScene.ts(442,7): error TS2353: Object literal may only specify known properties, and 'letterSpacing' does not exist in type 'TextStyle'.",
+      "src/scenes/MainMenuScene.ts(561,9): error TS2353: Object literal may only specify known properties, and 'letterSpacing' does not exist in type 'TextStyle'.",
+      "src/scenes/PreparationScene.ts(179,7): error TS2353: Object literal may only specify known properties, and 'letterSpacing' does not exist in type 'TextStyle'.",
+      "src/scenes/WeaponLibraryScene.ts(209,7): error TS2353: Object literal may only specify known properties, and 'letterSpacing' does not exist in type 'TextStyle'.",
+      "src/scenes/WeaponLibraryScene.ts(228,7): error TS2353: Object literal may only specify known properties, and 'letterSpacing' does not exist in type 'TextStyle'.",
+      "src/ui/archiveComponents.ts(111,5): error TS2353: Object literal may only specify known properties, and 'letterSpacing' does not exist in type 'TextStyle'.",
+      "src/ui/archiveComponents.ts(120,5): error TS2353: Object literal may only specify known properties, and 'letterSpacing' does not exist in type 'TextStyle'.",
+      "src/ui/archiveComponents.ts(181,5): error TS2353: Object literal may only specify known properties, and 'letterSpacing' does not exist in type 'TextStyle'.",
+      "src/ui/archiveComponents.ts(248,5): error TS2353: Object literal may only specify known properties, and 'letterSpacing' does not exist in type 'TextStyle'.",
+      "src/ui/archiveComponents.ts(260,5): error TS2353: Object literal may only specify known properties, and 'letterSpacing' does not exist in type 'TextStyle'.",
+      "src/ui/archiveComponents.ts(266,5): error TS2353: Object literal may only specify known properties, and 'letterSpacing' does not exist in type 'TextStyle'.",
+      "src/ui/archiveComponents.ts(273,5): error TS2353: Object literal may only specify known properties, and 'letterSpacing' does not exist in type 'TextStyle'.",
+      "src/ui/components.ts(69,5): error TS2353: Object literal may only specify known properties, and 'letterSpacing' does not exist in type 'TextStyle'."
+    ]
+  }
+}

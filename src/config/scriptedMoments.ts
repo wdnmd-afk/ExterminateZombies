@@ -1,4 +1,5 @@
 import type { ItemId } from './items';
+import { LATE_CAMPAIGN_MOMENTS } from './lateCampaignMoments';
 import type { NormalZombieId } from './zombies';
 
 /**
@@ -77,6 +78,7 @@ const PIERCE_LINE_POINTS = Array.from({ length: 8 }, (_, index) => ({
 }));
 
 export const SCRIPTED_MOMENTS: readonly ScriptedMomentDef[] = [
+  ...LATE_CAMPAIGN_MOMENTS,
   ...[
     { levelId: 'level_3', name: 'wall_fuses', title: '拆墙引信', subtitle: '两侧危墙旁有油桶 · 拉开距离后手动引爆', itemId: 'barrel_oil', points: [{ x: 290, y: 300 }, { x: 990, y: 300 }] },
     { levelId: 'level_3', name: 'dust_exit', title: '断线撤离', subtitle: '南侧与东侧面粉桶 · 引爆粉尘阻断追兵', itemId: 'barrel_flour', points: [{ x: 260, y: 530 }, { x: 980, y: 420 }] },

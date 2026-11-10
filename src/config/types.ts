@@ -452,6 +452,7 @@ export interface ZombieDef {
 export interface ZombieScaling {
   healthMultiplier: number;
   damageMultiplier: number;
+  movementMultiplier?: number;
 }
 
 // ——— 道具 / 场景物 ———

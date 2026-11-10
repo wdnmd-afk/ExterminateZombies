@@ -42,11 +42,12 @@ function createSubject() {
 }
 
 describe('血液辅助选项真实设置入口', () => {
-  it('默认选中开启，第四行不覆盖底部返回按钮', () => {
+  it('移除震屏后默认选中血液开启，第三行不覆盖底部返回按钮', () => {
     const { subject, labels } = createSubject();
     expect(subject.accessibilityBoxes.get('blood')?.map(box => box.fillColor)).toEqual([0x1f2a34, 0xfbc02d]);
     const label = labels.find(entry => entry.text === '血液');
-    expect(label?.y).toBe(SETTINGS_DETAIL_ROW_TOP + 3 * SETTINGS_DETAIL_ROW_GAP);
+    expect(subject.accessibilityBoxes.has('shake')).toBe(false);
+    expect(label?.y).toBe(SETTINGS_DETAIL_ROW_TOP + 2 * SETTINGS_DETAIL_ROW_GAP);
     expect((label?.y ?? Infinity) + 10).toBeLessThan(643);
   });
 

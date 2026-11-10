@@ -1,6 +1,6 @@
 import type { CharacterId } from './characters';
 import type { WeaponId } from './weapons';
-import type { ZombieId } from './zombies';
+import type { BossZombieId, ZombieId } from './zombies';
 import { GAME_HEIGHT, GAME_WIDTH } from '../constants';
 
 /**
@@ -9,13 +9,31 @@ import { GAME_HEIGHT, GAME_WIDTH } from '../constants';
  * 与狂潮（`config/frenzy.ts`）同一套「配置 + 纯规则 + 战场编排」结构。
  * 全部调参旋钮集中在这里：真人验收时觉得难度不对，只需要改这一份文件。
  */
-export const CORRIDOR_VERSION = 'lane-v1';
+export const CORRIDOR_VERSION = 'lane-v3';
 
-/**
- * 单通道同屏上限。主通道是唯一的行军走廊,40 只已经能把 240px 的通道带
- * 排成连续尸墙;取狂潮 80 的一半,因为达成突破只需要一只漏网。
- */
-export const CORRIDOR_ENEMY_CAP = 40;
+export const CORRIDOR_ENEMY_CAP = 120;
+export const CORRIDOR_FIRST_SPAWN_MS = 650;
+export const CORRIDOR_PROJECTILE_RANGE = Math.ceil(Math.hypot(GAME_WIDTH, GAME_HEIGHT)) + 128;
+export const CORRIDOR_AK = { damageFactor: 0.82, fireRateFactor: 1.15, penetration: 1 } as const;
+export const CORRIDOR_FIRST_BOSS_MS = 60_000;
+export const CORRIDOR_BOSS_INTERVAL_MS = 75_000;
+export const CORRIDOR_BOSS_WARNING_MS = 3500;
+export const CORRIDOR_BOSS_BREATHER_MS = 20_000;
+export const CORRIDOR_BOSS_ESCORT_FACTOR = 0.65;
+export const CORRIDOR_BOSSES: readonly { id: BossZombieId; healthMultiplier: number; damageMultiplier: number; movementMultiplier: number }[] = [
+  { id: 'tank_boss', healthMultiplier: 1.8, damageMultiplier: 1, movementMultiplier: 4 },
+  { id: 'hunter_boss', healthMultiplier: 2.8, damageMultiplier: 1, movementMultiplier: 2 },
+  { id: 'bomber_boss', healthMultiplier: 4.4, damageMultiplier: 1.1, movementMultiplier: 2 },
+];
+export const CORRIDOR_ASSAULT = {
+  name: '齐射指令',
+  description: '全队集火 5.5 秒：射击间隔缩短 35%，伤害提高 25%。',
+  durationMs: 5500,
+  cooldownMs: 22000,
+  fireRateFactor: 0.65,
+  damageMultiplier: 1.25,
+  accentColor: 0xffbd59,
+} as const;
 
 export const CORRIDOR_PRESET_IDS = ['pistol', 'shotgun', 'rifle'] as const;
 export type CorridorPresetId = typeof CORRIDOR_PRESET_IDS[number];
@@ -31,17 +49,17 @@ export interface CorridorPreset {
 
 export const CORRIDOR_PRESETS: Record<CorridorPresetId, CorridorPreset> = {
   pistol: {
-    id: 'pistol', name: '精准守门', description: '沙漠之鹰 · 单发高爆头 · 无限弹药',
+    id: 'pistol', name: '精准守门', description: '沙漠之鹰 · 高爆头 · 全通道射程',
     characterId: 'watcher', weaponId: 'pistol',
     enhancements: ['pistol_magnum'],
   },
   shotgun: {
-    id: 'shotgun', name: '霰弹封廊', description: 'SPAS-12 · 十二弹丸封住通道 · 逐发装填',
+    id: 'shotgun', name: '霰弹封廊', description: 'SPAS-12 · 十二弹丸封线 · 逐发装填',
     characterId: 'breacher', weaponId: 'shotgun',
     enhancements: ['shotgun_drum_mag'],
   },
   rifle: {
-    id: 'rifle', name: '穿透封锁', description: 'M4A1 · 穿透弹道打穿纵队 · 技能回复能量',
+    id: 'rifle', name: '穿透封锁', description: 'M4A1 · 穿透纵队 · 全通道射程',
     characterId: 'eagle_eye', weaponId: 'rifle',
     enhancements: ['rifle_heavy_barrel'],
   },
@@ -81,20 +99,20 @@ export const CORRIDOR_BREACH_X = 72;
 /** 主通道刷怪位:右缘画布外。 */
 export const CORRIDOR_SPAWN_X = GAME_WIDTH + 24;
 /** 刷怪 y 相对通道中心的抖动半径。 */
-export const CORRIDOR_BAND_JITTER = 70;
+export const CORRIDOR_BAND_JITTER = 90;
 /** 漂移卡片飘出画布左侧多少像素后判定失踪。 */
 export const CORRIDOR_CARD_CULL_X = -70;
 
 // ——— 漂移卡片 ———
 
-export type CorridorCardKind = 'projectile' | 'weapon' | 'damage' | 'supply' | 'ally';
+export type CorridorCardKind = 'projectile' | 'weapon' | 'damage' | 'supply' | 'ally' | 'barrage';
+export type CorridorRewardLane = 'item' | 'ally';
 
 export interface CorridorCardDef {
   kind: CorridorCardKind;
   /** 卡面标题与一句话效果说明。 */
   title: string;
   subtitle: string;
-  /** 打死需要的伤害。手枪单发 50,2-3 枪击破是设计节奏。 */
   hp: number;
   /** 右→左漂移速度(px/s)。 */
   driftSpeed: number;
@@ -105,24 +123,28 @@ export interface CorridorCardDef {
 
 export const CORRIDOR_CARDS: Record<CorridorCardKind, CorridorCardDef> = {
   projectile: {
-    kind: 'projectile', title: '弹道增幅', subtitle: '每轮齐射 +1 弹',
-    hp: 110, driftSpeed: 46, scoreBonus: 150, accent: 0xffb74d,
+    kind: 'projectile', title: '弹道增幅', subtitle: '齐射 +1组\n每组多耗1发',
+    hp: 720, driftSpeed: 46, scoreBonus: 150, accent: 0xffb74d,
   },
   weapon: {
-    kind: 'weapon', title: '武器补给', subtitle: '随机编入一把新武器',
-    hp: 140, driftSpeed: 42, scoreBonus: 200, accent: 0xfbc02d,
+    kind: 'weapon', title: '武器补给', subtitle: '编入一把新武器',
+    hp: 1080, driftSpeed: 42, scoreBonus: 200, accent: 0xfbc02d,
   },
   damage: {
     kind: 'damage', title: '火力强化', subtitle: '伤害 ×1.25 · 可叠两层',
-    hp: 120, driftSpeed: 46, scoreBonus: 150, accent: 0xef725f,
+    hp: 900, driftSpeed: 46, scoreBonus: 150, accent: 0xef725f,
   },
   supply: {
-    kind: 'supply', title: '应急补给', subtitle: '补给 3 弹匣 · 绷带',
-    hp: 90, driftSpeed: 50, scoreBonus: 100, accent: 0x65c694,
+    kind: 'supply', title: '反击补给', subtitle: '护盾 · 装满弹匣\n齐射冷却 -8秒',
+    hp: 600, driftSpeed: 50, scoreBonus: 100, accent: 0x65c694,
   },
   ally: {
-    kind: 'ally', title: '队友支援', subtitle: '叫一名队友上场',
-    hp: 90, driftSpeed: 56, scoreBonus: 250, accent: 0x8fe8ff,
+    kind: 'ally', title: '队友支援', subtitle: '左右编队 · 跟随开火',
+    hp: 1200, driftSpeed: 48, scoreBonus: 250, accent: 0x8fe8ff,
+  },
+  barrage: {
+    kind: 'barrage', title: '火力扫线', subtitle: '中远道三段轰击',
+    hp: 650, driftSpeed: 46, scoreBonus: 150, accent: 0xff9759,
   },
 };
 
@@ -136,22 +158,20 @@ export const CORRIDOR_WEAPON_REWARD_POOL: readonly WeaponId[] = [
 
 export const CORRIDOR_MAX_BONUS_PROJECTILES = 3;
 export const CORRIDOR_MAX_DAMAGE_STACKS = 2;
-export const CORRIDOR_MAX_ALLIES = 3;
+export const CORRIDOR_MAX_ALLIES = 4;
+export const CORRIDOR_SUPPLY_HEAL_RATIO = 0.2;
+export const CORRIDOR_SUPPORT = { shield: 60, durationMs: 15_000, cooldownRefundMs: 8000 } as const;
+export const CORRIDOR_BARRAGE = { centers: [560, 860, 1160], radius: 230, damage: 340, intervalMs: 140 } as const;
 
 // ——— 漂移卡片投放节奏(elapsedMs 域) ———
 
-export const CORRIDOR_ITEM_CARD_FIRST_AT_MS = 15_000;
+export const CORRIDOR_ITEM_CARD_FIRST_AT_MS = 8000;
 export const CORRIDOR_ITEM_CARD_INTERVAL_MS = 22_000;
-export const CORRIDOR_ALLY_CARD_FIRST_AT_MS = 25_000;
+export const CORRIDOR_ALLY_CARD_FIRST_AT_MS = 16_000;
 export const CORRIDOR_ALLY_CARD_INTERVAL_MS = 31_000;
 
 // ——— 主通道僵尸阶段表 ———
 
-/**
- * 尸潮压力随时间升级。早期刻意宽松:第三阶段(90 秒)之前没有冲刺型,
- * 玩家有完整的一分半钟熟悉「守主通道 / 拦漂移卡」的双线节奏。
- * 权重和必须为 1(测试钉死)。
- */
 export interface CorridorPhase {
   name: string;
   fromMs: number;
@@ -162,39 +182,38 @@ export interface CorridorPhase {
 
 export const CORRIDOR_PHASES: readonly CorridorPhase[] = [
   {
-    name: '行军', fromMs: 0, intervalMs: 3200, batchSize: 1,
-    weights: { walker: 1 },
+    name: '压境', fromMs: 0, intervalMs: 1100, batchSize: 3,
+    weights: { walker: 0.75, drifter: 0.25 },
   },
   {
-    name: '渗透', fromMs: 30_000, intervalMs: 2500, batchSize: 2,
-    weights: { walker: 0.65, drifter: 0.35 },
+    name: '渗透', fromMs: 20_000, intervalMs: 1000, batchSize: 4,
+    weights: { walker: 0.55, drifter: 0.3, runner: 0.15 },
   },
   {
-    name: '快袭', fromMs: 90_000, intervalMs: 2100, batchSize: 2,
-    weights: { walker: 0.4, drifter: 0.25, runner: 0.2, bomber: 0.15 },
+    name: '快袭', fromMs: 45_000, intervalMs: 850, batchSize: 5,
+    weights: { walker: 0.3, drifter: 0.25, runner: 0.2, crawler: 0.1, bomber: 0.1, lurker: 0.05 },
   },
   {
-    name: '压制', fromMs: 150_000, intervalMs: 1800, batchSize: 3,
-    weights: { walker: 0.2, runner: 0.25, drifter: 0.2, bloodied: 0.2, bomber: 0.15 },
+    name: '压制', fromMs: 90_000, intervalMs: 800, batchSize: 6,
+    weights: { walker: 0.15, runner: 0.25, drifter: 0.2, bloodied: 0.15, bomber: 0.15, lurker: 0.1 },
   },
   {
-    name: '精锐', fromMs: 240_000, intervalMs: 1600, batchSize: 3,
-    weights: { runner: 0.2, bloodied: 0.2, headless: 0.2, drifter: 0.15, tank: 0.1, bloater: 0.05, bomber: 0.1 },
+    name: '精锐', fromMs: 150_000, intervalMs: 760, batchSize: 7,
+    weights: { runner: 0.2, bloodied: 0.15, headless: 0.15, drifter: 0.15, tank: 0.1, bloater: 0.05, bomber: 0.1, lurker: 0.1 },
   },
   {
-    name: '狂潮', fromMs: 360_000, intervalMs: 1400, batchSize: 4,
+    name: '狂潮', fromMs: 240_000, intervalMs: 700, batchSize: 8,
     weights: {
       runner: 0.25, crawler: 0.15, stalker: 0.2, walker: 0.15,
-      bloodied: 0.1, headless: 0.05, tank: 0.05, bloater: 0.05,
+      bloodied: 0.05, headless: 0.05, tank: 0.05, bloater: 0.05, lurker: 0.05,
     },
   },
 ];
 
-/** 涌浪:第 120 秒起每 60 秒一波密集行军,给冲分的玩家制造高风险收割窗口。 */
-export const CORRIDOR_SURGE_START_MS = 120_000;
-export const CORRIDOR_SURGE_INTERVAL_MS = 60_000;
-export const CORRIDOR_SURGE_COUNT = 8;
-export const CORRIDOR_SURGE_GAP_MS = 180;
+export const CORRIDOR_SURGE_START_MS = 30_000;
+export const CORRIDOR_SURGE_INTERVAL_MS = 30_000;
+export const CORRIDOR_SURGE_COUNT = 16;
+export const CORRIDOR_SURGE_GAP_MS = 90;
 
 /** 血量随时间上涨:每 180 秒 +20%,上限 2 倍,只作用于新刷出的实例。 */
 export function getCorridorHealthScaling(elapsedMs: number): number {
@@ -209,11 +228,17 @@ export const CORRIDOR_SURVIVAL_SCORE_PER_SECOND = 2;
 /** 队友属性(集中在这里,调难度不必翻 Ally 实现)。 */
 export const CORRIDOR_ALLY = {
   damage: 24,
-  fireIntervalMs: 800,
-  range: 1050,
-  bulletSpeed: 950,
+  fireIntervalMs: 520,
+  range: CORRIDOR_PROJECTILE_RANGE,
+  bulletSpeed: 1200,
   bulletRadius: 4,
   color: 0x8fe8ff,
+  lateralSpacing: 54,
+  rowSpacing: 58,
+  followSpeed: 280,
+  edgeMargin: 24,
+  characters: ['bastion', 'runner', 'watcher', 'breacher'] as readonly CharacterId[],
+  weaponId: 'rifle' as WeaponId,
 } as const;
 
 export function isCorridorZombieKind(value: string): value is ZombieId {
@@ -223,6 +248,7 @@ export function isCorridorZombieKind(value: string): value is ZombieId {
 const ZOMBIE_KIND_SET: Record<string, true> = {
   walker: true, runner: true, tank: true, bomber: true, drifter: true,
   bloodied: true, headless: true, bloater: true, crawler: true, stalker: true,
+  lurker: true,
 };
 
 /** 结算画布内可能出现的目标 y 上限,供测试与校验避免越界配置。 */

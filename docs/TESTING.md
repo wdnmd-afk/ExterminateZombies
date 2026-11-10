@@ -1,5 +1,28 @@
 # 消灭僵尸 · 实测与可玩性验证说明
 
+## 通道 v3 与全局无震屏（2026-11-10 收尾）
+
+最新以 `docs/execution/2026-11-09-corridor-v3.md` 为准。`node scripts/cdp-corridor-v3-acceptance.mjs <新编号> <端口>` 检查真实首领技能、护盾、满编换卡、扫线、零震屏及设置入口；它有明确受控前置，不冒称自然通关。自然试玩沿用 `cdp-corridor-natural.mjs` 并记录 Boss／护盾／扫线和截图。旧 v1/v2 验证报告不覆盖新平衡。
+
+## 通道 v2 复验（2026-11-09 同日后续）
+
+- 当前通道以 `lane-v2` 为准。`scripts/cdp-corridor-v2-acceptance.mjs <新runId> <端口>` 覆盖三预设全射程／零备弹换弹、自然初始密度、耐久卡、实体队友跟随／齐射／暂停、上限与隔离；受控前置全部在 scope 中明示。
+- `scripts/cdp-corridor-natural.mjs <新runId> <端口> 180` 运行有限自然短局；可设置 `EZ_EVIDENCE_ROOT` 单独归档。到时仍存活只记短局，不冒称通道已结算或新纪录。
+- 原 `cdp-corridor-acceptance.mjs` 的固定 y=600 炮台与旧刷怪带断言属于 v1，不用于验 v2。较早通道报告及旧候选包不能覆盖当前平衡与模型变化。
+- 当前 pnpm 组合导致 Vitest 缺少 Vite module-runner、Phaser 类型不识别已有 letterSpacing。本机使用 pnpm 保留的原测试工具补验只是临时验证方式，不是可移植的正式安装方案；不得把标准命令阻断改写为通过。
+
+## 2026-11-09 内容批次复核入口
+
+本批结果统一见 `main-goal.md` 与 `docs/execution/2026-11-09-content-first.md`，历史计数不作为当前基线。新增 8—30 关首批 46 时刻；3—30 关共 56 个受控用例与 1—4 自然复验分开记录。目标设备、完整后期自然链与真人评价不由这些短路径检查替代。
+
+- `npm test -- tests/campaign-moments.test.ts tests/wave-announcement-layout.test.ts`：关卡段落、几何、避让、四向路线、重复触发、重开与提示布局。
+- `node scripts/cdp-scripted-moment-acceptance.mjs <新runId> <端口> 8-12`：真实生产实体的受控五关批次；最后参数支持 3—30 内任意连续范围，各批用新 runId。不是自然通关。
+- `node scripts/cdp-content-smoke.mjs <新runId> <端口>`：通道逐帧边界／补给、过载真实弹丸伤害、固定关卡经菜单进入无尽的状态隔离；受控前置在 scope 中明示。
+- `node --test tests/cdp-event-recording.test.mjs tests/weapon-reward-followup.test.mjs`：终局最后一帧奖励不漏记，补证严格绑定关卡／阶段与已持有分支。
+- 可用环境变量 `EZ_EVIDENCE_ROOT` 指定本轮新证据根目录、`EZ_CHROME_RENDERER=auto` 选择本机渲染器。测试只使用自己的独立浏览器，结束时关闭，不删除历史证据或用户资料。
+
+以下为既有通用流程。
+
 > 目的:提供一套可重复执行的测试流程,覆盖「游戏逻辑正确性」与「可玩性手感」两个层面。
 > 每一轮改动(尤其是数值、系统、地形)后按本文档跑一遍,确保没有回归。
 

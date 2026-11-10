@@ -1,4 +1,7 @@
 import {
+  CORRIDOR_ALLY,
+  CORRIDOR_ASSAULT,
+  CORRIDOR_SUPPORT,
   CORRIDOR_CARDS,
   CORRIDOR_LANE,
   CORRIDOR_MAX_ALLIES,
@@ -10,6 +13,9 @@ import {
   type CorridorCardKind,
   type CorridorPresetId,
 } from '../config/corridor';
+import { GAME_HEIGHT, GAME_WIDTH } from '../constants';
+import type { WeaponDef } from '../config/types';
+import { CORRIDOR_AK, CORRIDOR_PROJECTILE_RANGE } from '../config/corridor';
 
 /**
  * 通道模式纯规则。与 `FrenzyRules` 同一纪律:不 import Phaser、不碰场景,
@@ -22,6 +28,15 @@ export interface CorridorRun {
   presetId: CorridorPresetId;
   phase: CorridorPhase;
   elapsedMs: number;
+  assaultUntilMs: number;
+  assaultReadyAtMs: number;
+  shield: number;
+  shieldUntilMs: number;
+  shieldAbsorbed: number;
+  suppliesCollected: number;
+  barragesUsed: number;
+  bossesSpawned: number;
+  bossesDefeated: number;
   /** 弹道增幅已叠层数(每层 +1 弹)。 */
   bonusProjectiles: number;
   /** 火力强化已叠层数(每层伤害 ×1.25)。 */
@@ -38,6 +53,15 @@ export function createCorridorRun(presetId: CorridorPresetId): CorridorRun {
     presetId,
     phase: 'running',
     elapsedMs: 0,
+    assaultUntilMs: 0,
+    assaultReadyAtMs: 0,
+    shield: 0,
+    shieldUntilMs: 0,
+    shieldAbsorbed: 0,
+    suppliesCollected: 0,
+    barragesUsed: 0,
+    bossesSpawned: 0,
+    bossesDefeated: 0,
     bonusProjectiles: 0,
     damageStacks: 0,
     alliesSummoned: 0,
@@ -49,6 +73,112 @@ export function createCorridorRun(presetId: CorridorPresetId): CorridorRun {
 
 export function isCorridorRunning(run: CorridorRun | null | undefined): boolean {
   return run?.phase === 'running';
+}
+
+export function isCorridorAssaultActive(run: CorridorRun | null | undefined): boolean {
+  return Boolean(run && isCorridorRunning(run) && run.elapsedMs < (run.assaultUntilMs ?? 0));
+}
+
+export function activateCorridorAssault(run: CorridorRun | null | undefined): boolean {
+  if (!run || !isCorridorRunning(run) || run.elapsedMs < (run.assaultReadyAtMs ?? 0)) return false;
+  run.assaultUntilMs = run.elapsedMs + CORRIDOR_ASSAULT.durationMs;
+  run.assaultReadyAtMs = run.elapsedMs + CORRIDOR_ASSAULT.cooldownMs;
+  return true;
+}
+
+export function getCorridorAssaultStatus(run: CorridorRun) {
+  const cooldownRemaining = Math.max(0, (run.assaultReadyAtMs ?? 0) - run.elapsedMs);
+  const active = isCorridorAssaultActive(run);
+  return {
+    name: CORRIDOR_ASSAULT.name,
+    description: CORRIDOR_ASSAULT.description,
+    ready: isCorridorRunning(run) && cooldownRemaining === 0,
+    active,
+    cooldownRemaining,
+    cooldownProgress: 1 - cooldownRemaining / CORRIDOR_ASSAULT.cooldownMs,
+    activeRemaining: active ? run.assaultUntilMs - run.elapsedMs : 0,
+    activeDuration: CORRIDOR_ASSAULT.durationMs,
+    accentColor: CORRIDOR_ASSAULT.accentColor,
+  };
+}
+
+export function getCorridorFireRateFactor(run: CorridorRun | null | undefined): number {
+  return isCorridorAssaultActive(run) ? CORRIDOR_ASSAULT.fireRateFactor : 1;
+}
+
+export function getCorridorCardHealth(kind: CorridorCardKind, run: CorridorRun): number {
+  const elapsed = Number.isFinite(run.elapsedMs) ? Math.max(0, run.elapsedMs) : 0;
+  const projectiles = Number.isFinite(run.bonusProjectiles) ? Math.max(0, Math.min(CORRIDOR_MAX_BONUS_PROJECTILES, run.bonusProjectiles)) : 0;
+  const damageStacks = Number.isFinite(run.damageStacks) ? Math.max(0, Math.min(CORRIDOR_MAX_DAMAGE_STACKS, run.damageStacks)) : 0;
+  const timeFactor = Math.min(1.5, 1 + elapsed / 300_000);
+  return Math.ceil(CORRIDOR_CARDS[kind].hp * (1 + projectiles * 0.45) * 1.25 ** damageStacks * timeFactor);
+}
+
+export function resolveCorridorWeapon(weapon: WeaponDef): WeaponDef {
+  return {
+    ...weapon,
+    range: Math.max(weapon.range, CORRIDOR_PROJECTILE_RANGE),
+    ...(weapon.id === 'ak47' ? {
+      damage: weapon.damage * CORRIDOR_AK.damageFactor,
+      fireRate: weapon.fireRate * CORRIDOR_AK.fireRateFactor,
+      penetration: Math.min(weapon.penetration, CORRIDOR_AK.penetration),
+    } : {}),
+  };
+}
+
+export function resolveCorridorShotBudget(run: CorridorRun | undefined, magazine: number, baseCost: number) {
+  const requested = isCorridorRunning(run) && Number.isFinite(run!.bonusProjectiles) ? Math.max(0, Math.min(CORRIDOR_MAX_BONUS_PROJECTILES, run!.bonusProjectiles)) : 0;
+  const extraBursts = Math.max(0, Math.min(requested, Math.floor(magazine - baseCost)));
+  return { extraBursts, ammoCost: baseCost + extraBursts };
+}
+
+export function resolveCorridorRewardKind(kind: CorridorCardKind, run: CorridorRun, weaponAvailable = true, fallback: 'barrage' | 'supply' = 'barrage'): CorridorCardKind {
+  if ((kind === 'ally' && run.alliesSummoned >= CORRIDOR_MAX_ALLIES)
+    || (kind === 'projectile' && run.bonusProjectiles >= CORRIDOR_MAX_BONUS_PROJECTILES)
+    || (kind === 'damage' && run.damageStacks >= CORRIDOR_MAX_DAMAGE_STACKS)
+    || (kind === 'weapon' && !weaponAvailable)) return fallback;
+  return kind;
+}
+
+export function grantCorridorSupport(run: CorridorRun): boolean {
+  if (!isCorridorRunning(run)) return false;
+  run.shield = CORRIDOR_SUPPORT.shield;
+  run.shieldUntilMs = run.elapsedMs + CORRIDOR_SUPPORT.durationMs;
+  run.assaultReadyAtMs = Math.max(run.elapsedMs, run.assaultUntilMs, run.assaultReadyAtMs - CORRIDOR_SUPPORT.cooldownRefundMs);
+  run.suppliesCollected += 1;
+  return true;
+}
+
+export function getCorridorShield(run: CorridorRun | undefined): number {
+  return run && isCorridorRunning(run) && run.elapsedMs < run.shieldUntilMs ? Math.max(0, run.shield) : 0;
+}
+
+export function absorbCorridorDamage(run: CorridorRun | undefined, amount: number): number {
+  if (!Number.isFinite(amount) || amount <= 0) return 0;
+  const absorbed = Math.min(getCorridorShield(run), amount);
+  if (run && absorbed > 0) {
+    run.shield -= absorbed;
+    run.shieldAbsorbed += absorbed;
+  }
+  return amount - absorbed;
+}
+
+export function getCorridorAllyTarget(index: number, leader: { x: number; y: number }): { x: number; y: number } {
+  const slot = Number.isFinite(index) ? Math.max(0, Math.min(CORRIDOR_MAX_ALLIES - 1, Math.floor(index))) : 0;
+  const margin = CORRIDOR_ALLY.edgeMargin;
+  const rowDirection = leader.y + CORRIDOR_ALLY.rowSpacing > GAME_HEIGHT - margin ? -1 : 1;
+  return {
+    x: Math.max(margin, Math.min(GAME_WIDTH - margin, leader.x + (slot % 2 === 0 ? -1 : 1) * CORRIDOR_ALLY.lateralSpacing)),
+    y: Math.max(margin, Math.min(GAME_HEIGHT - margin, leader.y + Math.floor(slot / 2) * CORRIDOR_ALLY.rowSpacing * rowDirection)),
+  };
+}
+
+export function advanceCorridorAlly(position: { x: number; y: number }, target: { x: number; y: number }, deltaMs: number): { x: number; y: number } {
+  if (!Number.isFinite(deltaMs) || deltaMs <= 0) return { ...position };
+  const distance = Math.hypot(target.x - position.x, target.y - position.y);
+  if (distance === 0) return { ...target };
+  const ratio = Math.min(1, CORRIDOR_ALLY.followSpeed * deltaMs / 1000 / distance);
+  return { x: position.x + (target.x - position.x) * ratio, y: position.y + (target.y - position.y) * ratio };
 }
 
 /** 无上限计时:通道模式是一局多长冲多高的得分制,不设时长封顶。 */
@@ -100,7 +230,7 @@ export function resolveCorridorVolleyBonus(run: CorridorRun | null | undefined):
   if (!run || !isCorridorRunning(run)) return { extraBursts: 0, damageFactor: 1 };
   return {
     extraBursts: run.bonusProjectiles,
-    damageFactor: 1.25 ** run.damageStacks,
+    damageFactor: 1.25 ** run.damageStacks * (isCorridorAssaultActive(run) ? CORRIDOR_ASSAULT.damageMultiplier : 1),
   };
 }
 

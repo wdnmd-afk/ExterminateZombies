@@ -35,14 +35,23 @@ const objects = spawnSync('git', ['count-objects', '-v'], { cwd: workspace, enco
 if (objects.status !== 0) throw new Error(objects.stderr);
 const specs = JSON.parse(readFileSync('scripts/weapon_side_specs.json', 'utf8'));
 const candidates = existsSync('TmpGenerate') ? readdirSync('TmpGenerate') : [];
+const adoptionPath = 'src/assets/generated/heavy-weapons/REPRODUCTION.json';
+const adoptionReport = existsSync(adoptionPath) ? JSON.parse(readFileSync(adoptionPath, 'utf8')) : null;
+const matchesFingerprint = (path, expected) => existsSync(path) && createHash('sha256').update(readFileSync(path)).digest('hex') === expected;
+const reproductionPipelineMatches = adoptionReport?.passed === true && Object.entries(adoptionReport.pipelineHashes).every(([path, hash]) => matchesFingerprint(path, hash));
 const heavyWeapons = Object.entries(specs.weapons).map(([id, spec]) => {
   const path = `src/assets/processed/weapons/${spec.outputName}`;
   const bytes = readFileSync(path);
+  const adoption = adoptionReport?.archivedSources.find(entry => entry.weapon === id);
   return {
     id, output: { path, bytes: bytes.length, width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20), sha256: createHash('sha256').update(bytes).digest('hex') },
     candidatePattern: `TmpGenerate/${spec.candidateSlug}-icon-<采用版本>.png`,
     candidatesPresent: candidates.filter(name => name.startsWith(`${spec.candidateSlug}-icon-`) && name.endsWith('.png')),
-    adoptedOriginalVerified: false,
+    adoptedOriginalVerified: reproductionPipelineMatches && adoption?.byteIdentical === true
+      && adoption.runtimeUnchanged === true && adoption.product === path
+      && matchesFingerprint(adoption.source, adoption.sourceSha256)
+      && matchesFingerprint(path, adoption.productSha256),
+    adoptionEvidence: adoption ? adoptionPath : null,
   };
 });
 const report = {
@@ -58,4 +67,4 @@ const output = resolve(process.argv[2]);
 if (!relative(workspace, output).startsWith('docs' + (process.platform === 'win32' ? '\\' : '/') + 'execution')) throw new Error('证据应写入当前仓库 docs/execution 下');
 mkdirSync(dirname(output), { recursive: true });
 writeFileSync(output, JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });
-console.log(JSON.stringify({ head: report.head, tracked: { files: report.tracked.files, bytes: report.tracked.bytes }, untracked: { files: report.untracked.files, bytes: report.untracked.bytes, pngFiles: report.untracked.pngFiles }, heavyOriginalsVerified: 0, directories: report.directories, gitObjects: report.gitObjects }, null, 2));
+console.log(JSON.stringify({ head: report.head, tracked: { files: report.tracked.files, bytes: report.tracked.bytes }, untracked: { files: report.untracked.files, bytes: report.untracked.bytes, pngFiles: report.untracked.pngFiles }, heavyOriginalsVerified: heavyWeapons.filter(weapon => weapon.adoptedOriginalVerified).length, directories: report.directories, gitObjects: report.gitObjects }, null, 2));

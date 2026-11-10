@@ -4,6 +4,9 @@ import { Bullet } from '../src/entities/Bullet.ts';
 import { CorridorCard } from '../src/entities/CorridorCard.ts';
 import { Player } from '../src/entities/Player.ts';
 import { Zombie } from '../src/entities/Zombie.ts';
+import { EnemyProjectile } from '../src/entities/EnemyProjectile.ts';
+import { CountershotProjectile } from '../src/entities/CountershotProjectile.ts';
+import { EnhancementManager } from '../src/systems/EnhancementManager.ts';
 
 /**
  * 通道模式实景夹具。
@@ -28,9 +31,7 @@ export function attachCorridorFixture(game) {
     if (!uidMap.has(object)) uidMap.set(object, ++uidSequence);
     return uidMap.get(object);
   };
-  const allyPositions = () => scene.children.list
-    .filter(object => object.type === 'Container' && object.list?.some?.(child => child.type === 'Arc' && child.radius === 11))
-    .map(object => ({ x: Math.round(object.x), y: Math.round(object.y) }));
+  const allyPositions = () => scene.getCorridorSquadSnapshots();
 
   const records = [];
   const allyBullets = [];
@@ -38,8 +39,7 @@ export function attachCorridorFixture(game) {
   const observe = () => {
     for (const object of entities()) {
       if (!(object instanceof Bullet) || !object.active) continue;
-      // 队友站在 y=600，向主通道（y≈360）仰射；玩家在本夹具里只会被放到 y≤600 的固定点。
-      if (object.y > 530 && allyBullets.length < 1000) allyBullets.push({ x: Math.round(object.x), y: Math.round(object.y), frame: game.loop.frame });
+      if (object.owner === 'ally' && allyBullets.length < 1000) allyBullets.push({ x: Math.round(object.x), y: Math.round(object.y), frame: game.loop.frame });
     }
   };
   const onPickup = payload => record('pickup', payload);
@@ -65,6 +65,10 @@ export function attachCorridorFixture(game) {
       mode: current?.mode ?? null,
       corridor: corridor ? { ...corridor } : null,
       status: scene.getCorridorStatus ? scene.getCorridorStatus() : null,
+      skill: scene.getSkillStatus ? scene.getSkillStatus() : null,
+      boss: scene.getBossStatus ? scene.getBossStatus() : null,
+      weapon: current ? EnhancementManager.resolveWeaponDef(current.player.currentWeaponId, current.player.activeEnhancements) : null,
+      medicines: current?.player.medicines ?? null,
       player: current ? {
         x: player?.x ?? null,
         y: player?.y ?? null,
@@ -82,8 +86,12 @@ export function attachCorridorFixture(game) {
         y: Math.round(zombie.y),
         health: zombie.health,
         maxHealth: zombie.maxHealth,
+        vx: zombie.body?.velocity.x ?? 0,
+        vy: zombie.body?.velocity.y ?? 0,
       })),
-      cards: cards().map(card => ({ kind: card.kind, x: Math.round(card.x), y: Math.round(card.y), hp: card.hp, maxHp: card.maxHp })),
+      cards: cards().map(card => ({ kind: card.kind, lane: card.lane, x: Math.round(card.x), y: Math.round(card.y), vx: card.body.velocity.x, vy: card.body.velocity.y, hp: card.hp, maxHp: card.maxHp })),
+      projectiles: entities().filter(object => object.active && (object instanceof EnemyProjectile || (object instanceof CountershotProjectile && object.flight.side === 'hostile'))).map(object => ({ x: object.x, y: object.y, vx: object.body.velocity.x, vy: object.body.velocity.y })),
+      warnings: scene.children.list.filter(object => object.type === 'Arc' && object.visible && object.fillColor === 0xe75b45 && object.fillAlpha === 0.16).map(object => ({ x: object.x, y: object.y, radius: object.radius })),
       allies: allyPositions(),
       lanes: { item: CORRIDOR_LANE.item.centerY, main: CORRIDOR_LANE.main.centerY, ally: CORRIDOR_LANE.ally.centerY, breach: CORRIDOR_BREACH_X },
       allyBullets: allyBullets.length,

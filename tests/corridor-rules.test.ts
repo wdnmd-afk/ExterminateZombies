@@ -8,6 +8,7 @@ import {
   CORRIDOR_ITEM_CARD_POOL,
   CORRIDOR_LANE,
   CORRIDOR_MAX_BONUS_PROJECTILES,
+  CORRIDOR_MAX_ALLIES,
   CORRIDOR_PHASES,
   CORRIDOR_PRESETS,
   CORRIDOR_PRESET_IDS,
@@ -100,9 +101,7 @@ describe('通道配置与预设', () => {
       for (const kind of Object.keys(phase.weights)) {
         expect(isCorridorZombieKind(kind)).toBe(true);
         expect(isNormalZombieId(kind as NormalZombieId)).toBe(true);
-        // 远程型会朝玩家发射越通道弹道,通道模式禁用(lurker/rotting/oddity 不在表里)。
-        const def = ZOMBIES[kind as keyof typeof ZOMBIES] as { ability?: { kind: string } };
-        expect(def.ability?.kind ?? null).not.toBe('ranged');
+        expect(ZOMBIES[kind as keyof typeof ZOMBIES]).toBeDefined();
       }
     }
   });
@@ -139,7 +138,7 @@ describe('通道规则状态机', () => {
     expect(run.phase).toBe('breached');
   });
 
-  it('叠加上限:弹道 3 层、火力 2 层、队友 3 名,终态后一律拒绝', () => {
+  it('叠加上限:弹道 3 层、火力 2 层、队友 4 名,终态后一律拒绝', () => {
     const run = createCorridorRun('rifle');
     for (let index = 0; index < CORRIDOR_MAX_BONUS_PROJECTILES; index += 1) {
       expect(addCorridorBonusProjectile(run)).toBe(true);
@@ -149,7 +148,7 @@ describe('通道规则状态机', () => {
       expect(addCorridorDamageStack(run)).toBe(true);
     }
     expect(addCorridorDamageStack(run)).toBe(false);
-    for (let index = 0; index < 3; index += 1) expect(addCorridorAlly(run)).toBe(true);
+    for (let index = 0; index < CORRIDOR_MAX_ALLIES; index += 1) expect(addCorridorAlly(run)).toBe(true);
     expect(addCorridorAlly(run)).toBe(false);
     finishCorridor(run, 'dead');
     expect(addCorridorBonusProjectile(run)).toBe(false);
@@ -185,8 +184,8 @@ describe('通道规则状态机', () => {
 describe('阶段解析与纪录', () => {
   it('阶段按时间解析,早期归第 0 阶段', () => {
     expect(resolveCorridorPhase(0).index).toBe(0);
-    expect(resolveCorridorPhase(29_999).index).toBe(0);
-    expect(resolveCorridorPhase(30_000).name).toBe('渗透');
+    expect(resolveCorridorPhase(19_999).index).toBe(0);
+    expect(resolveCorridorPhase(20_000).name).toBe('渗透');
     expect(resolveCorridorPhase(400_000).name).toBe('狂潮');
     expect(resolveCorridorPhase(400_000).index).toBe(CORRIDOR_PHASES.length - 1);
   });

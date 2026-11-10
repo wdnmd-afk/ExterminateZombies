@@ -264,8 +264,8 @@ export class SettingsScene extends Phaser.Scene {
       fontSize: '18px',
       color: '#f4eedd',
     });
-    const rows: Array<{ key: 'shake' | 'flash' | 'slowMotion'; label: string }> = [
-      { key: 'shake', label: '震屏' }, { key: 'flash', label: '闪光' }, { key: 'slowMotion', label: '慢动作' },
+    const rows: Array<{ key: 'flash' | 'slowMotion'; label: string }> = [
+      { key: 'flash', label: '闪光' }, { key: 'slowMotion', label: '慢动作' },
     ];
     const levels: AccessibilityLevel[] = ['off', 'low', 'medium', 'high'];
     rows.forEach((row, index) => {

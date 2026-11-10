@@ -1,0 +1,137 @@
+{
+  "passed": true,
+  "fixtureOnly": true,
+  "results": {
+    "corridor": {
+      "passed": true,
+      "landings": [
+        {
+          "target": -500,
+          "x": 96,
+          "bodyX": 96
+        },
+        {
+          "target": 5000,
+          "x": 240,
+          "bodyX": 240
+        }
+      ],
+      "conversion": {
+        "handled": true,
+        "before": {
+          "reserve": {
+            "light": 0,
+            "heavy": 30,
+            "shell": 0,
+            "explosive": 0,
+            "belt": 0,
+            "fuel": 0,
+            "energy": 0
+          },
+          "health": 65,
+          "magazine": 0
+        },
+        "after": {
+          "reserve": {
+            "light": 0,
+            "heavy": 30,
+            "shell": 0,
+            "explosive": 0,
+            "belt": 0,
+            "fuel": 0,
+            "energy": 0
+          },
+          "health": 82,
+          "magazine": 30
+        },
+        "magazineSize": 30,
+        "paused": null,
+        "cardScene": false
+      },
+      "movementCases": 4
+    },
+    "overdrive": {
+      "passed": true,
+      "baseline": {
+        "damage": [
+          50
+        ],
+        "overdrive": null,
+        "health": 105
+      },
+      "boosted": {
+        "damage": [
+          62.5
+        ],
+        "overdrive": {
+          "multiplier": 1.25,
+          "remaining": 4550.199999999997,
+          "milestone": 10,
+          "label": "火力过载 I",
+          "color": 16757565
+        },
+        "health": 105
+      },
+      "expired": {
+        "damage": [
+          50
+        ],
+        "overdrive": null,
+        "health": 105
+      }
+    },
+    "reverseIsolation": {
+      "passed": true,
+      "refund": {
+        "before": {
+          "name": "压制脉冲",
+          "description": "向四周释放冲击波：230 伤害、推开周围感染体，并获得 1.2 秒无敌。",
+          "ready": false,
+          "active": false,
+          "cooldownRemaining": 13933.299999999996,
+          "cooldownProgress": 0.0047642857142859985,
+          "activeRemaining": 0,
+          "activeDuration": 0,
+          "accentColor": 16498733
+        },
+        "after": {
+          "name": "压制脉冲",
+          "description": "向四周释放冲击波：230 伤害、推开周围感染体，并获得 1.2 秒无敌。",
+          "ready": false,
+          "active": false,
+          "cooldownRemaining": 11433.299999999996,
+          "cooldownProgress": 0.1833357142857146,
+          "activeRemaining": 0,
+          "activeDuration": 0,
+          "accentColor": 16498733
+        },
+        "streak": 20
+      },
+      "fresh": {
+        "mode": "endless",
+        "streak": 0,
+        "overdrive": null,
+        "skill": {
+          "name": "压制脉冲",
+          "description": "向四周释放冲击波：230 伤害、推开周围感染体，并获得 1.2 秒无敌。",
+          "ready": true,
+          "active": false,
+          "cooldownRemaining": 0,
+          "cooldownProgress": 1,
+          "activeRemaining": 0,
+          "activeDuration": 0,
+          "accentColor": 16498733
+        },
+        "kills": 0,
+        "moments": {
+          "configured": [],
+          "fired": [],
+          "props": []
+        },
+        "enhancements": []
+      }
+    }
+  },
+  "errors": [],
+  "failures": []
+}

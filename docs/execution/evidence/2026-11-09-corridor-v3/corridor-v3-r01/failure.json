@@ -1,0 +1,414 @@
+{
+  "message": "{\"exceptionId\":1,\"text\":\"Uncaught\",\"lineNumber\":34,\"columnNumber\":24,\"scriptId\":\"83\",\"stackTrace\":{\"callFrames\":[{\"functionName\":\"show\",\"scriptId\":\"83\",\"url\":\"http://127.0.0.1:10461/src/systems/DamageNumberManager.ts\",\"lineNumber\":34,\"columnNumber\":24},{\"functionName\":\"damageZombie\",\"scriptId\":\"16\",\"url\":\"http://127.0.0.1:10461/src/scenes/GameScene.ts\",\"lineNumber\":1896,\"columnNumber\":23},{\"functionName\":\"\",\"scriptId\":\"375\",\"url\":\"\",\"lineNumber\":5,\"columnNumber\":10},{\"functionName\":\"\",\"scriptId\":\"375\",\"url\":\"\",\"lineNumber\":6,\"columnNumber\":4}]},\"exception\":{\"type\":\"object\",\"subtype\":\"error\",\"className\":\"TypeError\",\"description\":\"TypeError: Cannot read properties of undefined (reading 'color')\\n    at DamageNumberManager.show (http://127.0.0.1:10461/src/systems/DamageNumberManager.ts:35:25)\\n    at GameScene.damageZombie (http://127.0.0.1:10461/src/scenes/GameScene.ts:1897:24)\\n    at <anonymous>:6:11\\n    at <anonymous>:7:5\",\"objectId\":\"4984664513190022015.2.2\"}}",
+  "stack": "Error: {\"exceptionId\":1,\"text\":\"Uncaught\",\"lineNumber\":34,\"columnNumber\":24,\"scriptId\":\"83\",\"stackTrace\":{\"callFrames\":[{\"functionName\":\"show\",\"scriptId\":\"83\",\"url\":\"http://127.0.0.1:10461/src/systems/DamageNumberManager.ts\",\"lineNumber\":34,\"columnNumber\":24},{\"functionName\":\"damageZombie\",\"scriptId\":\"16\",\"url\":\"http://127.0.0.1:10461/src/scenes/GameScene.ts\",\"lineNumber\":1896,\"columnNumber\":23},{\"functionName\":\"\",\"scriptId\":\"375\",\"url\":\"\",\"lineNumber\":5,\"columnNumber\":10},{\"functionName\":\"\",\"scriptId\":\"375\",\"url\":\"\",\"lineNumber\":6,\"columnNumber\":4}]},\"exception\":{\"type\":\"object\",\"subtype\":\"error\",\"className\":\"TypeError\",\"description\":\"TypeError: Cannot read properties of undefined (reading 'color')\\n    at DamageNumberManager.show (http://127.0.0.1:10461/src/systems/DamageNumberManager.ts:35:25)\\n    at GameScene.damageZombie (http://127.0.0.1:10461/src/scenes/GameScene.ts:1897:24)\\n    at <anonymous>:6:11\\n    at <anonymous>:7:5\",\"objectId\":\"4984664513190022015.2.2\"}}\n    at CampaignBrowser.evaluate (file:///G:/github/ExterminateZombies/scripts/cdp-campaign-browser.mjs:67:40)\n    at async file:///G:/github/ExterminateZombies/scripts/cdp-corridor-v3-acceptance.mjs:77:3",
+  "results": {},
+  "state": {
+    "active": [
+      "GameScene",
+      "HUDScene"
+    ],
+    "frame": 191,
+    "fps": 51.765625,
+    "score": 0,
+    "stats": {
+      "kills": 0,
+      "elapsedMs": 60499.94
+    },
+    "mode": "corridor",
+    "corridor": {
+      "presetId": "rifle",
+      "phase": "running",
+      "elapsedMs": 60499.94,
+      "assaultUntilMs": 65916.64,
+      "assaultReadyAtMs": 74416.64,
+      "shield": 60,
+      "shieldUntilMs": 75483.28,
+      "shieldAbsorbed": 0,
+      "suppliesCollected": 1,
+      "barragesUsed": 0,
+      "bossesSpawned": 1,
+      "bossesDefeated": 0,
+      "bonusProjectiles": 0,
+      "damageStacks": 0,
+      "alliesSummoned": 0,
+      "cardKills": 0,
+      "cardScore": 0,
+      "recordEligible": false
+    },
+    "status": {
+      "elapsedMs": 60499.94,
+      "phaseIndex": 2,
+      "phaseName": "快袭",
+      "bonusProjectiles": 0,
+      "damageStacks": 0,
+      "allies": 0,
+      "maxAllies": 4,
+      "cardKills": 0,
+      "shield": 60,
+      "shieldRemainingMs": 14983.339999999997,
+      "bossesDefeated": 0
+    },
+    "skill": {
+      "name": "齐射指令",
+      "description": "全队集火 5.5 秒：射击间隔缩短 35%，伤害提高 25%。",
+      "ready": false,
+      "active": true,
+      "cooldownRemaining": 13916.699999999997,
+      "cooldownProgress": 0.3674227272727274,
+      "activeRemaining": 5416.699999999997,
+      "activeDuration": 5500,
+      "accentColor": 16760153
+    },
+    "boss": {
+      "name": "巨型坦克",
+      "health": 3060,
+      "maxHealth": 6120,
+      "phase": 2,
+      "totalPhases": 3,
+      "phaseLabel": "装甲过载",
+      "recovery": {
+        "active": false,
+        "remaining": 0,
+        "damageMultiplier": 1
+      }
+    },
+    "weapon": {
+      "id": "rifle",
+      "name": "M4A1",
+      "damage": 26.099999999999998,
+      "fireRate": 172.5,
+      "magazineSize": 30,
+      "reloadTime": 2000,
+      "bulletSpeed": 1500,
+      "spread": 3,
+      "pellets": 1,
+      "penetration": 6,
+      "auto": true,
+      "ammoType": "heavy",
+      "range": 1200,
+      "color": 8969727,
+      "infiniteAmmo": false,
+      "canHeadshot": true,
+      "headshotChanceBonus": 0,
+      "headshotMultiplier": 2,
+      "mobility": {
+        "carry": 0.95,
+        "reload": 0.75
+      },
+      "chainBonus": 1.2,
+      "burstCount": 2
+    },
+    "medicines": {
+      "bandage": 2,
+      "medkit": 1,
+      "energy_drink": 1
+    },
+    "player": {
+      "x": 180,
+      "y": 600,
+      "health": 85,
+      "maxHealth": 85,
+      "bodyX": 180,
+      "velocityX": 0
+    },
+    "diagnostics": {
+      "capturedAt": 20483,
+      "mode": "corridor",
+      "waveNumber": 0,
+      "gameEnded": false,
+      "pauseReason": null,
+      "player": {
+        "characterId": "eagle_eye",
+        "health": 85,
+        "maxHealth": 85,
+        "x": 180,
+        "y": 600,
+        "currentWeaponId": "rifle",
+        "ownedWeapons": [
+          "pistol",
+          "rifle"
+        ],
+        "ammoInMag": 30,
+        "ammoReserve": {
+          "light": 0,
+          "heavy": 30,
+          "shell": 0,
+          "explosive": 0,
+          "belt": 0,
+          "fuel": 0,
+          "energy": 0
+        }
+      },
+      "wave": {
+        "waveIndex": -1,
+        "segmentIndex": -1,
+        "segmentCount": 0,
+        "concurrentCap": null,
+        "pendingInSegment": 0,
+        "state": "complete",
+        "endless": null
+      },
+      "overdrive": null,
+      "objects": {
+        "zombies": 21,
+        "bullets": 0,
+        "enemyProjectiles": 0,
+        "props": 0,
+        "damageNumbers": 0,
+        "corpses": 0,
+        "lingerZones": 0,
+        "enemyBlasts": 0
+      },
+      "activeEnemies": {
+        "walker": 14,
+        "bomber": 1,
+        "runner": 2,
+        "drifter": 2,
+        "tank_boss": 1,
+        "crawler": 1
+      },
+      "damageEvents": []
+    },
+    "zombies": [
+      {
+        "uid": 1,
+        "id": "walker",
+        "x": 1292,
+        "y": 301,
+        "health": 50,
+        "maxHealth": 50,
+        "vx": -21.893466204834464,
+        "vy": 2.1624378691123454
+      },
+      {
+        "uid": 2,
+        "id": "bomber",
+        "x": 1281,
+        "y": 452,
+        "health": 40,
+        "maxHealth": 40,
+        "vx": -29.2347897355892,
+        "vy": 6.7325380887068285
+      },
+      {
+        "uid": 3,
+        "id": "runner",
+        "x": 1264,
+        "y": 397,
+        "health": 30,
+        "maxHealth": 30,
+        "vx": -51.26234501870046,
+        "vy": -8.7276562251109
+      },
+      {
+        "uid": 4,
+        "id": "drifter",
+        "x": 1275,
+        "y": 360,
+        "health": 45,
+        "maxHealth": 45,
+        "vx": -37.59521624851673,
+        "vy": -5.53170093436577
+      },
+      {
+        "uid": 5,
+        "id": "walker",
+        "x": 1291,
+        "y": 320,
+        "health": 50,
+        "maxHealth": 50,
+        "vx": -21.778812190413035,
+        "vy": 3.111806480923369
+      },
+      {
+        "uid": 6,
+        "id": "walker",
+        "x": 1291,
+        "y": 263,
+        "health": 50,
+        "maxHealth": 50,
+        "vx": -5.158407817614065,
+        "vy": -21.386697472662252
+      },
+      {
+        "uid": 7,
+        "id": "walker",
+        "x": 1313,
+        "y": 406,
+        "health": 50,
+        "maxHealth": 50,
+        "vx": 17.052866855111905,
+        "vy": -13.899630643359764
+      },
+      {
+        "uid": 8,
+        "id": "walker",
+        "x": 1315,
+        "y": 365,
+        "health": 50,
+        "maxHealth": 50,
+        "vx": 16.803033159757103,
+        "vy": -14.200636486865765
+      },
+      {
+        "uid": 9,
+        "id": "walker",
+        "x": 1312,
+        "y": 314,
+        "health": 50,
+        "maxHealth": 50,
+        "vx": 17.379168591988886,
+        "vy": -13.48942174636211
+      },
+      {
+        "uid": 10,
+        "id": "tank_boss",
+        "x": 480,
+        "y": 600,
+        "health": 3060,
+        "maxHealth": 6120,
+        "vx": 0,
+        "vy": 0
+      },
+      {
+        "uid": 11,
+        "id": "crawler",
+        "x": 1289,
+        "y": 271,
+        "health": 28,
+        "maxHealth": 28,
+        "vx": -58.90373786383372,
+        "vy": 3.368926486102341
+      },
+      {
+        "uid": 12,
+        "id": "drifter",
+        "x": 1286,
+        "y": 412,
+        "health": 45,
+        "maxHealth": 45,
+        "vx": -37.60201935668505,
+        "vy": -5.48526574556632
+      },
+      {
+        "uid": 13,
+        "id": "walker",
+        "x": 1296,
+        "y": 376,
+        "health": 50,
+        "maxHealth": 50,
+        "vx": -21.74212130176369,
+        "vy": -3.358595137761267
+      },
+      {
+        "uid": 14,
+        "id": "walker",
+        "x": 1311,
+        "y": 331,
+        "health": 50,
+        "maxHealth": 50,
+        "vx": 19.330424431514334,
+        "vy": 10.50403214472965
+      },
+      {
+        "uid": 15,
+        "id": "runner",
+        "x": 1282,
+        "y": 290,
+        "health": 30,
+        "maxHealth": 30,
+        "vx": -51.901107314505296,
+        "vy": 3.205473370378285
+      },
+      {
+        "uid": 16,
+        "id": "walker",
+        "x": 1303,
+        "y": 430,
+        "health": 50,
+        "maxHealth": 50,
+        "vx": -3.403400688417379,
+        "vy": 21.73515271982417
+      },
+      {
+        "uid": 17,
+        "id": "walker",
+        "x": 1305,
+        "y": 383,
+        "health": 50,
+        "maxHealth": 50,
+        "vx": -4.449458913919747,
+        "vy": 21.54535484445174
+      },
+      {
+        "uid": 18,
+        "id": "walker",
+        "x": 1302,
+        "y": 337,
+        "health": 50,
+        "maxHealth": 50,
+        "vx": -14.71485265589353,
+        "vy": 16.35460520206291
+      },
+      {
+        "uid": 19,
+        "id": "walker",
+        "x": 1308,
+        "y": 286,
+        "health": 50,
+        "maxHealth": 50,
+        "vx": 20.822024449045767,
+        "vy": -7.102344531444566
+      },
+      {
+        "uid": 20,
+        "id": "walker",
+        "x": 1304,
+        "y": 423,
+        "health": 50,
+        "maxHealth": 50,
+        "vx": -4.231887639349608,
+        "vy": -12.282523016772114
+      },
+      {
+        "uid": 21,
+        "id": "walker",
+        "x": 1304,
+        "y": 380,
+        "health": 50,
+        "maxHealth": 50,
+        "vx": 0,
+        "vy": 0
+      }
+    ],
+    "cards": [
+      {
+        "kind": "projectile",
+        "lane": "item",
+        "x": 1303,
+        "y": 120,
+        "hp": 856,
+        "maxHp": 856
+      },
+      {
+        "kind": "ally",
+        "lane": "ally",
+        "x": 1302,
+        "y": 600,
+        "hp": 1426,
+        "maxHp": 1426
+      }
+    ],
+    "projectiles": [],
+    "warnings": [],
+    "allies": [],
+    "lanes": {
+      "item": 120,
+      "main": 360,
+      "ally": 600,
+      "breach": 72
+    },
+    "allyBullets": 0,
+    "records": 7
+  }
+}
