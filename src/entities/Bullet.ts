@@ -198,6 +198,10 @@ export class Bullet extends Phaser.GameObjects.Image {
     return this.impact.consume();
   }
 
+  getImpactDamage(): number {
+    return this.impact.getDamage();
+  }
+
   /**
    * 爆炸弹命中障碍时的反弹。
    * Arcade 静态体不提供可靠的碰撞法线，这里用上一物理步到当前刚体圆心的扫掠线段判断入口面。

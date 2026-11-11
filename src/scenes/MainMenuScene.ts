@@ -30,7 +30,6 @@ export class MainMenuScene extends Phaser.Scene {
   private levelRows = new Map<string, LevelRowRefs>();
   private levelPage = 0;
   private levelPageText!: Phaser.GameObjects.Text;
-  /** 有挂起战局时主行动行要塞两个按钮，开始按钮改用不带关卡名的短文案。 */
   private compactStartLabel = false;
   private requestedLevelId: string | null = null;
   private developerCheatBuffer = "";
@@ -77,10 +76,11 @@ export class MainMenuScene extends Phaser.Scene {
       unlocked.has(id),
     );
     const bestWave = SaveManager.load<number>(SAVE_KEYS.endlessBestWave, 0);
+    const savedLevel = SaveManager.load<string>(SAVE_KEYS.lastCampaignLevel, orderedUnlocked[orderedUnlocked.length - 1] ?? firstLevelId);
     this.selectedLevelId =
       this.requestedLevelId && unlocked.has(this.requestedLevelId)
         ? this.requestedLevelId
-        : (orderedUnlocked[orderedUnlocked.length - 1] ?? firstLevelId);
+        : unlocked.has(savedLevel) ? savedLevel : (orderedUnlocked[orderedUnlocked.length - 1] ?? firstLevelId);
     this.levelRows.clear();
     this.levelPage = campaignPageForIndex(LEVELS.findIndex((level) => level.id === this.selectedLevelId));
 
@@ -434,14 +434,25 @@ export class MainMenuScene extends Phaser.Scene {
 
   private createMissionPanel(canResume: boolean): Phaser.GameObjects.Container {
     const objects: Phaser.GameObjects.GameObject[] = [];
-    const divider = this.add.rectangle(772, 445, 2, 330, 0xf4eedd, 0.12);
-    const eyebrow = this.add.text(814, 280, "MISSION BRIEF", {
+    const panelLeft = 814;
+    const panelWidth = 398;
+    const columnGap = 14;
+    const cellWidth = (panelWidth - columnGap) / 2;
+    const leftX = panelLeft + cellWidth / 2;
+    const rightX = panelLeft + panelWidth - cellWidth / 2;
+    const primaryY = 392;
+    const primaryHeight = 64;
+    const cellHeight = 40;
+    const rowGap = cellHeight + 8;
+    const gridTop = primaryY + primaryHeight / 2 + 8 + cellHeight / 2;
+    const divider = this.add.rectangle(772, 448, 2, 336, 0xf4eedd, 0.12);
+    const eyebrow = this.add.text(panelLeft, 280, "MISSION BRIEF", {
       fontFamily: UI_FONT_FAMILY,
       fontSize: "14px",
       color: "#fbc02d",
       letterSpacing: 2,
     });
-    this.missionNameText = this.add.text(812, 310, "", {
+    this.missionNameText = this.add.text(panelLeft, 310, "", {
       fontFamily: UI_FONT_FAMILY,
       fontStyle: "bold",
       fontSize: "30px",
@@ -449,23 +460,21 @@ export class MainMenuScene extends Phaser.Scene {
     });
     objects.push(divider, eyebrow, this.missionNameText);
 
-    // 开始按钮独占整行（814..1212）。有挂起战局时「继续游戏」另起一行叠在上面，
-    // 两行都保持满宽，功能按钮整体下移。
     if (canResume) {
       const resume = this.createActionButton(
-        1013,
-        372,
-        398,
-        56,
+        leftX,
+        primaryY,
+        cellWidth,
+        primaryHeight,
         "继续游戏",
         true,
         this.resumeSuspendedRun,
       );
       const primary = this.createActionButton(
-        1013,
-        438,
-        398,
-        56,
+        rightX,
+        primaryY,
+        cellWidth,
+        primaryHeight,
         "进入整备  →",
         true,
         this.startSelectedLevel,
@@ -474,10 +483,10 @@ export class MainMenuScene extends Phaser.Scene {
       objects.push(...resume.objects, ...primary.objects);
     } else {
       const primary = this.createActionButton(
-        1013,
-        404,
-        398,
-        66,
+        panelLeft + panelWidth / 2,
+        primaryY,
+        panelWidth,
+        primaryHeight,
         "进入战前整备  →",
         true,
         this.startSelectedLevel,
@@ -486,13 +495,6 @@ export class MainMenuScene extends Phaser.Scene {
       objects.push(...primary.objects);
     }
 
-    // 功能按钮一排两个，占满面板宽度。有挂起战局时整体下压 8px 让出第二个主按钮。
-    const gridTop = canResume ? 466 : 450;
-    const cellWidth = 192;
-    const cellHeight = 42;
-    const leftX = 913;
-    const rightX = 1113;
-    const rowGap = 46;
     const grid: Array<[string, () => void, number, number]> = [
       ["无尽模式", this.startEndlessMode, leftX, gridTop],
       ["狂潮挑战", this.startFrenzyMode, rightX, gridTop],
@@ -534,7 +536,7 @@ export class MainMenuScene extends Phaser.Scene {
       651,
       canResume
         ? "战局已挂起  按 ESC 或点击「继续游戏」回到战场"
-        : `档案状态  ${LEVELS.length} 个战区配置已同步`,
+        : `${SaveManager.getStorageStatus() === 'indexeddb' ? '本地进度已保存' : '本地备用存档'} · 已开放 ${SaveManager.load<string[]>(SAVE_KEYS.unlockedLevels, ['level_1']).length || 1}/${LEVELS.length} 关`,
       {
         fontFamily: UI_FONT_FAMILY,
         fontSize: "14px",

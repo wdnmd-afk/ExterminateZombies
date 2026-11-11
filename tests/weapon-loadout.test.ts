@@ -53,8 +53,8 @@ describe('正式武器经济', () => {
     });
   });
 
-  it('第二关起携带已选编队，并给偏好主武器一个备用弹匣', () => {
-    const state = createInitialState('level', 'level_2', 'shotgun', ['pistol', 'shotgun', 'rifle']);
+  it('第二章携带已选编队，并给偏好主武器一个备用弹匣', () => {
+    const state = createInitialState('level', 'level_6', 'shotgun', ['pistol', 'shotgun', 'rifle']);
     expect(state.player.ownedWeapons).toEqual(['pistol', 'shotgun', 'rifle']);
     expect(state.player.currentWeaponId).toBe('shotgun');
     expect(state.player.ammoInMag).toEqual({
@@ -65,9 +65,9 @@ describe('正式武器经济', () => {
     expect(state.player.ammoReserve.shell).toBe(WEAPONS.shotgun.magazineSize);
   });
 
-  it('第一关仍以手枪开始，但保留武器库选择的出战编队', () => {
+  it('第一关只有手枪，不能通过请求的旧编队带入高级武器', () => {
     const state = createInitialState('level', 'level_1', 'rpg', ['pistol', 'rpg', 'smg']);
-    expect(state.player.ownedWeapons).toEqual(['pistol', 'rpg', 'smg']);
+    expect(state.player.ownedWeapons).toEqual(['pistol']);
     expect(state.player.currentWeaponId).toBe('pistol');
   });
 
@@ -104,7 +104,10 @@ describe('正式武器经济', () => {
     const impact = new ProjectileImpact();
     const effect = { kind: 'explosion' as const, damage: 120, radius: 90 };
     impact.reset(effect);
+    expect(impact.getDamage()).toBe(120);
+    expect(impact.getDamage()).toBe(120);
     expect(impact.consume()).toEqual(effect);
+    expect(impact.getDamage()).toBe(0);
     expect(impact.consume()).toBeNull();
   });
 });

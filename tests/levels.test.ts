@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { LEVELS } from '../src/config/levels';
 import { ZOMBIES, isBossZombie, type ZombieId } from '../src/config/zombies';
 import { P2_VERTICAL_SLICE } from '../src/config/verticalSlice';
+import { getCampaignWeaponRewards } from '../src/config/campaignProgression';
 import {
   getWaveEnemyCount,
   getWaveEnemyEntries,
@@ -16,7 +17,7 @@ const NORMAL_ZOMBIE_IDS = (Object.keys(ZOMBIES) as ZombieId[])
 function healthBudget(level: typeof LEVELS[number]): number {
   return level.waves.reduce(
     (total, wave) => total + getWaveEnemyEntries(wave).reduce(
-      (sum, enemy) => sum + enemy.count * ZOMBIES[enemy.type].health,
+      (sum, enemy) => sum + enemy.count * ZOMBIES[enemy.type].health * (enemy.scaling?.healthMultiplier ?? 1),
       0,
     ),
     0,
@@ -126,7 +127,7 @@ describe('关卡 Boss 编排', () => {
 });
 
 describe('关卡内容覆盖', () => {
-  it('P2 废车站只使用冻结内容，并提供确定性的四武器与两次强化流程', () => {
+  it('废车站保留广播战斗与两次强化，霰弹枪改为通关许可', () => {
     const level = LEVELS.find((entry) => entry.id === 'level_2');
     expect(level).toBeDefined();
     if (!level) return;
@@ -138,7 +139,8 @@ describe('关卡内容覆盖', () => {
     const rewards = level.waves.flatMap((wave) => wave.rewards ?? []);
     expect(rewards.filter((reward) => reward.type === 'enhancement')).toHaveLength(2);
     expect(rewards.flatMap((reward) => reward.type === 'weapon' ? [reward.weaponId] : []))
-      .toEqual(['smg', 'shotgun', 'rifle']);
+      .toEqual([]);
+    expect(getCampaignWeaponRewards('level_2')).toEqual(['shotgun']);
   });
 
   it('P2 每个阶段都拆成多个段落，形成阶段内节奏而不是一次性放完', () => {

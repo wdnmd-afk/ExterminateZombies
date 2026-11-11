@@ -14,7 +14,7 @@ import {
 } from '../ui/debrief';
 import { createKillSourceLedger, type KillSource } from '../systems/KillStreakRules';
 import { DEFAULT_CHARACTER_ID, getCharacterDef, type CharacterId } from '../config/characters';
-import type { WeaponId } from '../config/weapons';
+import { WEAPONS, type WeaponId } from '../config/weapons';
 
 interface LevelClearData {
   levelId: string | null;
@@ -26,6 +26,7 @@ interface LevelClearData {
   bossDefeated: boolean;
   enhancements: number;
   unlockedLevelId: string | null;
+  unlockedWeaponIds?: WeaponId[];
   bestKillStreak: number;
   characterId: CharacterId;
   starterWeaponId: WeaponId;
@@ -61,6 +62,7 @@ export class LevelClearScene extends Phaser.Scene {
       bossDefeated: data.bossDefeated ?? false,
       enhancements: data.enhancements ?? 0,
       unlockedLevelId: data.unlockedLevelId ?? null,
+      unlockedWeaponIds: data.unlockedWeaponIds ?? [],
       bestKillStreak: data.bestKillStreak ?? 0,
       characterId: data.characterId ?? DEFAULT_CHARACTER_ID,
       starterWeaponId: data.starterWeaponId ?? 'pistol',
@@ -142,7 +144,7 @@ export class LevelClearScene extends Phaser.Scene {
       eyebrow: 'MISSION DEBRIEF  //  战区已肃清',
       title: 'LEVEL CLEAR',
       meta: currentLevel?.name ?? data.levelId ?? '未知战区',
-      metaSub: progress,
+      metaSub: data.unlockedWeaponIds?.length ? `${progress} · 新军械 ${data.unlockedWeaponIds.map(id => WEAPONS[id].name).join(' / ')}` : progress,
       watermark: 'SECURED',
       cards,
       footerRows: [

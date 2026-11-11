@@ -20,7 +20,8 @@ function pressure(level: typeof LEVELS[number]) {
     return sum + ZOMBIES[action.type].health * (action.kind === 'ring' ? action.count : action.points.length);
   }, 0);
   const boss = level.boss ? Math.round(ZOMBIES[level.boss.type].health * (level.boss.scaling?.healthMultiplier ?? 1)) : 0;
-  return { regular, total: regular + scripted + boss, cap: Math.max(...segments.map((segment) => segment.concurrentCap!)), interval: Math.min(...segments.map((segment) => segment.spawnInterval)) };
+  const eliteExtra = level.waves.flatMap(getWaveEnemyEntries).reduce((sum, enemy) => sum + ZOMBIES[enemy.type].health * enemy.count * ((enemy.scaling?.healthMultiplier ?? 1) - 1), 0);
+  return { regular, total: regular + eliteExtra + scripted + boss, cap: Math.max(...segments.map((segment) => segment.concurrentCap!)), interval: Math.min(...segments.map((segment) => segment.spawnInterval)) };
 }
 
 describe('三十关压力与经济门禁', () => {
@@ -32,7 +33,7 @@ describe('三十关压力与经济门禁', () => {
       expect(after.total, LEVELS[index].id).toBeGreaterThan(before.total);
       expect(after.total / before.total, LEVELS[index].id).toBeLessThan(index === 1 ? 1.8 : 1.55);
       expect(after.cap).toBeGreaterThanOrEqual(before.cap);
-      expect(after.cap).toBeLessThanOrEqual(40);
+      expect(after.cap).toBeLessThanOrEqual(64);
       expect(after.interval).toBeLessThanOrEqual(before.interval);
       expect(after.interval).toBeGreaterThanOrEqual(350);
     }

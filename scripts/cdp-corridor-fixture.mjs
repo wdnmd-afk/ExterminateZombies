@@ -7,6 +7,7 @@ import { Zombie } from '../src/entities/Zombie.ts';
 import { EnemyProjectile } from '../src/entities/EnemyProjectile.ts';
 import { CountershotProjectile } from '../src/entities/CountershotProjectile.ts';
 import { EnhancementManager } from '../src/systems/EnhancementManager.ts';
+import { resolveCorridorWeapon } from '../src/systems/CorridorRules.ts';
 
 /**
  * 通道模式实景夹具。
@@ -67,8 +68,14 @@ export function attachCorridorFixture(game) {
       status: scene.getCorridorStatus ? scene.getCorridorStatus() : null,
       skill: scene.getSkillStatus ? scene.getSkillStatus() : null,
       boss: scene.getBossStatus ? scene.getBossStatus() : null,
-      weapon: current ? EnhancementManager.resolveWeaponDef(current.player.currentWeaponId, current.player.activeEnhancements) : null,
+      weapon: current ? resolveCorridorWeapon(EnhancementManager.resolveWeaponDef(current.player.currentWeaponId, current.player.activeEnhancements), corridor) : null,
       medicines: current?.player.medicines ?? null,
+      ownedWeapons: current?.player.ownedWeapons ?? [],
+      enhancements: current ? [...current.player.activeEnhancements] : [],
+      selection: game.scene.isActive('CardSelectionScene') ? {
+        weapon: game.scene.getScene('CardSelectionScene').weaponSelection,
+        offers: game.scene.getScene('CardSelectionScene').cards.map(card => ({ id: card.id, weaponId: card.weaponId, title: card.cardTitle })),
+      } : null,
       player: current ? {
         x: player?.x ?? null,
         y: player?.y ?? null,
@@ -82,6 +89,7 @@ export function attachCorridorFixture(game) {
       zombies: zombies().map(zombie => ({
         uid: uidOf(zombie),
         id: zombie.def.id,
+        elite: zombie.elite?.id ?? null,
         x: Math.round(zombie.x),
         y: Math.round(zombie.y),
         health: zombie.health,
@@ -89,7 +97,7 @@ export function attachCorridorFixture(game) {
         vx: zombie.body?.velocity.x ?? 0,
         vy: zombie.body?.velocity.y ?? 0,
       })),
-      cards: cards().map(card => ({ kind: card.kind, lane: card.lane, x: Math.round(card.x), y: Math.round(card.y), vx: card.body.velocity.x, vy: card.body.velocity.y, hp: card.hp, maxHp: card.maxHp })),
+      cards: cards().map(card => ({ kind: card.kind, lane: card.lane, choiceId: card.choiceId, offer: card.offer, x: Math.round(card.x), y: Math.round(card.y), vx: card.body.velocity.x, vy: card.body.velocity.y, hp: card.hp, maxHp: card.maxHp })),
       projectiles: entities().filter(object => object.active && (object instanceof EnemyProjectile || (object instanceof CountershotProjectile && object.flight.side === 'hostile'))).map(object => ({ x: object.x, y: object.y, vx: object.body.velocity.x, vy: object.body.velocity.y })),
       warnings: scene.children.list.filter(object => object.type === 'Arc' && object.visible && object.fillColor === 0xe75b45 && object.fillAlpha === 0.16).map(object => ({ x: object.x, y: object.y, radius: object.radius })),
       allies: allyPositions(),

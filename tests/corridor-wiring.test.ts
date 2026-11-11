@@ -11,6 +11,7 @@ import {
 } from '../src/config/corridor';
 import { createCorridorRun, isCorridorRunning } from '../src/systems/CorridorRules';
 import { SAVE_KEYS } from '../src/systems/SaveManager';
+import { corridorCanOfferEnhancement, corridorHasFullArsenal } from '../src/systems/CorridorProgression';
 import { sceneMethod } from './helpers/scene-method';
 
 /**
@@ -65,11 +66,12 @@ describe('通道预设与存档边界', () => {
 
   it('run 快照传递不共享引用(结算页持有独立副本)', () => {
     const run = createCorridorRun('shotgun');
-    const snapshot = { ...run };
+    const snapshot = structuredClone(run);
     expect(snapshot).not.toBe(run);
     expect(isCorridorRunning(snapshot)).toBe(isCorridorRunning(run));
-    // snapshot 是浅拷贝:没有嵌套对象,字段展开即可。
     expect(Object.keys(snapshot).sort()).toEqual(Object.keys(run).sort());
+    snapshot.allyRoles.push('sniper');
+    expect(run.allyRoles).toEqual([]);
   });
 
   it('vi 可用于 wiring 探针(冒烟保持测试基建可用)', () => {
@@ -138,7 +140,7 @@ describe('柱位钳制', () => {
   });
 });
 
-describe('通道模式不得被抽卡界面暂停', () => {
+describe('通道强化按武器栏进度开放', () => {
   it('无限备弹模式不再增加库存或弹出无意义的弹药奖励', () => {
     const applyDrop = sceneMethod('applyDrop', {});
     const subject = { mode: 'corridor', weaponManager: { addAmmo: vi.fn() }, events: { emit: vi.fn() } };
@@ -146,8 +148,9 @@ describe('通道模式不得被抽卡界面暂停', () => {
     expect(subject.weaponManager.addAmmo).not.toHaveBeenCalled();
     expect(subject.events.emit).not.toHaveBeenCalled();
   });
-  it('强化包在通道模式转为战地整补，并给出提示', () => {
+  it('未满武器栏的强化包转为战地整补', () => {
     const applyDrop = sceneMethod('applyDrop', {
+      corridorHasFullArsenal,
       EVENTS: { pickupCollected: 'pickupCollected' },
       SoundManager: { play: vi.fn() },
     });
@@ -155,6 +158,7 @@ describe('通道模式不得被抽卡界面暂停', () => {
     const resupply = vi.fn();
     const subject = {
       mode: 'corridor',
+      state: { player: { ownedWeapons: ['pistol', 'rifle'] } },
       pauseReason: null,
       pendingEnhancementPacks: 0,
       grantCorridorSupply: resupply,
@@ -169,13 +173,15 @@ describe('通道模式不得被抽卡界面暂停', () => {
     expect(emit).toHaveBeenCalledWith('pickupCollected', expect.objectContaining({ title: expect.stringContaining('战地整补') }));
   });
 
-  it('通道模式即使处于暂停也不再排队强化包（避免恢复后补弹一次抽卡）', () => {
+  it('未满武器栏时不会通过暂停队列绕过强化门槛', () => {
     const applyDrop = sceneMethod('applyDrop', {
+      corridorHasFullArsenal,
       EVENTS: { pickupCollected: 'pickupCollected' },
       SoundManager: { play: vi.fn() },
     });
     const subject = {
       mode: 'corridor',
+      state: { player: { ownedWeapons: ['pistol', 'rifle'] } },
       pauseReason: 'menu',
       pendingEnhancementPacks: 0,
       grantCorridorSupply: vi.fn(),
@@ -186,9 +192,9 @@ describe('通道模式不得被抽卡界面暂停', () => {
     expect(subject.pendingEnhancementPacks).toBe(0);
   });
 
-  it('狂潮与通道都不允许打开抽卡场景', () => {
-    const pickup = sceneMethod('handleEnhancementPickup', {});
-    expect(pickup.call({ mode: 'corridor' })).toBe(false);
+  it('狂潮和未满武器栏的通道不打开强化场景', () => {
+    const pickup = sceneMethod('handleEnhancementPickup', { corridorCanOfferEnhancement });
+    expect(pickup.call({ mode: 'corridor', state: { player: { ownedWeapons: ['pistol', 'rifle'], activeEnhancements: new Set() } } })).toBe(false);
     expect(pickup.call({ mode: 'frenzy' })).toBe(false);
   });
 });

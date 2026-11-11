@@ -6,7 +6,7 @@ import { MONSTER_LIBRARY } from './monsterLibrary';
 import { WEAPON_LIBRARY, getWeaponDefinition, getWeaponRewardSources } from './weaponLibrary';
 import { WEAPONS, getWeaponDef, type WeaponId } from './weapons';
 import { ZOMBIES, isBossZombie, isNormalZombieId } from './zombies';
-import type { DropDef, WaveDef, WaveRewardDef, WeaponDef, ZombieDef } from './types';
+import type { DropDef, WaveDef, WaveRewardDef, WeaponDef, ZombieDef, WaveEnemyEntry } from './types';
 import { P2_VERTICAL_SLICE } from './verticalSlice';
 import { SCRIPTED_MOMENTS, getScriptedMoments } from './scriptedMoments';
 import { getWaveEnemyEntries, getWaveSegments } from './waveShape';
@@ -331,11 +331,15 @@ export function validateGameConfig(): string[] {
           && (!Number.isInteger(segment.concurrentCap) || segment.concurrentCap <= 0)) {
           errors.push(`${level.id} 的段落同屏上限必须是正整数`);
         }
+        if (segment.batchSize !== undefined && (!Number.isInteger(segment.batchSize) || segment.batchSize <= 0 || segment.batchSize > (segment.concurrentCap ?? 64))) {
+          errors.push(`${level.id} 的段落批量必须是并发上限内的正整数`);
+        }
         for (const enemy of segment.enemies) {
           if (!(enemy.type in ZOMBIES)) errors.push(`${level.id} 引用了无效感染体 ${enemy.type}`);
           if (!Number.isInteger(enemy.count) || enemy.count <= 0) {
             errors.push(`${level.id} 的 ${enemy.type} 数量必须是正整数`);
           }
+          validateWaveScaling(level.id, enemy, errors);
         }
       }
       for (const reward of wave.rewards ?? []) validateWaveReward(level.id, reward, errors);
@@ -836,7 +840,6 @@ function validateP2VerticalSlice(errors: string[]): void {
   const enemyWhitelist = new Set<string>(slice.enemyIds);
   const weaponWhitelist = new Set<string>(slice.weaponIds);
   let guaranteedEnhancements = 0;
-  const guaranteedWeapons = new Set<string>(['pistol']);
   for (const wave of level.waves) {
     for (const enemy of getWaveEnemyEntries(wave)) {
       if (!enemyWhitelist.has(enemy.type)) {
@@ -856,17 +859,14 @@ function validateP2VerticalSlice(errors: string[]): void {
         guaranteedEnhancements += 1;
       } else if (reward.type === 'weapon' && !weaponWhitelist.has(reward.weaponId)) {
         errors.push(`P2 阶段奖励混入非白名单武器 ${reward.weaponId}`);
-      } else if (reward.type === 'weapon') {
-        guaranteedWeapons.add(reward.weaponId);
+      } else if (reward.type === 'weapon' || reward.type === 'resupply') {
+        continue;
       } else {
         errors.push(`P2 阶段奖励混入未冻结类型 ${reward.type}`);
       }
     }
   }
   if (guaranteedEnhancements !== 2) errors.push('P2 垂直切片必须保证恰好 2 次强化选择');
-  for (const weaponId of slice.weaponIds) {
-    if (!guaranteedWeapons.has(weaponId)) errors.push(`P2 垂直切片缺少固定武器来源 ${weaponId}`);
-  }
 
   const tacticalWhitelist = new Set<string>(slice.tacticalItemIds);
   for (const prop of level.props) {
@@ -905,6 +905,41 @@ function validateP2VerticalSlice(errors: string[]): void {
     } else if (!(slice.weaponIds as readonly string[]).includes(enhancement.weaponId)) {
       errors.push(`P2 强化卡 ${enhancementId} 不属于切片武器`);
     }
+  }
+}
+
+function validateWaveScaling(scope: string, enemy: WaveEnemyEntry, errors: string[]): void {
+  const scaling = enemy.scaling;
+  if (!scaling) return;
+  if (![scaling.healthMultiplier, scaling.damageMultiplier, scaling.movementMultiplier ?? 1]
+    .every(value => Number.isFinite(value) && value > 0)) {
+    errors.push(`${scope} 的实例倍率必须是有限正数`);
+  }
+  const elite = scaling.elite;
+  if (!elite) return;
+  if (!isNormalZombieId(enemy.type) || !elite.id.trim() || !elite.name.trim()
+    || !Number.isInteger(elite.color) || elite.color < 0 || elite.color > 0xffffff
+    || !Number.isFinite(elite.scale) || elite.scale <= 0) {
+    errors.push(`${scope} 的精英标识或外观配置无效`);
+  }
+  const ability = elite.ability;
+  if (![ability.cooldown, ability.windup, ability.recovery, ability.maxRange].every(value => Number.isFinite(value) && value > 0)
+    || !Number.isFinite(ability.minRange) || ability.minRange < 0 || ability.minRange >= ability.maxRange
+    || !Number.isFinite(ability.recoveryDamageMultiplier) || (ability.recoveryDamageMultiplier ?? 0) <= 1) {
+    errors.push(`${scope} 的精英技能必须有前摇、恢复和反打窗口`);
+  }
+  if (ability.kind === 'dash' && ![ability.dashSpeed, ability.dashDuration].every(value => Number.isFinite(value) && value > 0)) {
+    errors.push(`${scope} 的精英冲锋参数无效`);
+  }
+  if (ability.kind === 'barrage' && (!Number.isInteger(ability.blastCount) || ability.blastCount <= 0
+    || ![ability.damage, ability.radius, ability.spread].every(value => Number.isFinite(value) && value > 0)
+    || !Number.isFinite(ability.stagger) || ability.stagger < 0)) {
+    errors.push(`${scope} 的精英轰炸参数无效`);
+  }
+  if (ability.kind === 'summon' && (!ability.summonTypes.length || !ability.summonTypes.every(isNormalZombieId)
+    || !Number.isInteger(ability.count) || ability.count <= 0 || !Number.isInteger(ability.maxAlive) || ability.maxAlive < ability.count
+    || !Number.isFinite(ability.spawnRadius) || ability.spawnRadius <= 0)) {
+    errors.push(`${scope} 的精英召唤参数无效`);
   }
 }
 

@@ -2,6 +2,8 @@ import Phaser from 'phaser';
 import { DEPTH } from '../constants';
 import { CORRIDOR_CARDS, CORRIDOR_CARD_CULL_X, type CorridorCardDef, type CorridorCardKind, type CorridorRewardLane } from '../config/corridor';
 import { UI_FONT_FAMILY } from '../ui/fonts';
+import { CORRIDOR_CHOICE_DRIFT_SPEED } from '../config/corridorBuilds';
+import type { CorridorChoiceOffer } from '../systems/CorridorChoiceRules';
 
 const CARD_WIDTH = 96;
 const CARD_HEIGHT = 112;
@@ -23,6 +25,8 @@ export class CorridorCard extends Phaser.GameObjects.Container {
   lane: CorridorRewardLane = 'item';
   hp = 0;
   maxHp = 0;
+  choiceId: number | null = null;
+  offer: CorridorChoiceOffer | null = null;
 
   private frame: Phaser.GameObjects.Graphics;
   private titleText: Phaser.GameObjects.Text;
@@ -30,6 +34,7 @@ export class CorridorCard extends Phaser.GameObjects.Container {
   private hpBack: Phaser.GameObjects.Rectangle;
   private hpFill: Phaser.GameObjects.Rectangle;
   private hpText: Phaser.GameObjects.Text;
+  private choiceText: Phaser.GameObjects.Text;
 
   constructor(scene: Phaser.Scene) {
     super(scene, 0, 0);
@@ -48,6 +53,7 @@ export class CorridorCard extends Phaser.GameObjects.Container {
     this.hpText = scene.add.text(0, -CARD_HEIGHT / 2 - 25, '', {
       fontFamily: UI_FONT_FAMILY, fontSize: '11px', color: '#f4eedd',
     }).setOrigin(0.5);
+    this.choiceText = scene.add.text(0, CARD_HEIGHT / 2 + 14, '', { fontFamily: UI_FONT_FAMILY, fontSize: '11px', color: '#e7e1cd', stroke: '#11151a', strokeThickness: 3 }).setOrigin(0.5);
 
     this.add([
       this.hpBack,
@@ -56,6 +62,7 @@ export class CorridorCard extends Phaser.GameObjects.Container {
       this.frame,
       this.titleText,
       this.subtitleText,
+      this.choiceText,
     ]);
     scene.add.existing(this);
     scene.physics.add.existing(this);
@@ -66,9 +73,11 @@ export class CorridorCard extends Phaser.GameObjects.Container {
     this.body.enable = false;
   }
 
-  spawn(x: number, y: number, kind: CorridorCardKind, health = CORRIDOR_CARDS[kind].hp, lane: CorridorRewardLane = kind === 'ally' ? 'ally' : 'item'): void {
+  spawn(x: number, y: number, kind: CorridorCardKind, health = CORRIDOR_CARDS[kind].hp, lane: CorridorRewardLane = kind === 'ally' ? 'ally' : 'item', choice?: { id: number; offer: CorridorChoiceOffer }): void {
     this.kind = kind;
     this.lane = lane;
+    this.choiceId = choice?.id ?? null;
+    this.offer = choice ? { ...choice.offer } : null;
     const def = CORRIDOR_CARDS[kind] as CorridorCardDef;
     this.def = def;
     this.maxHp = Number.isFinite(health) && health > 0 ? health : def.hp;
@@ -86,7 +95,7 @@ export class CorridorCard extends Phaser.GameObjects.Container {
     this.body.setCircle(Math.max(CARD_WIDTH, CARD_HEIGHT) / 2, -CARD_WIDTH / 2, -CARD_HEIGHT / 2);
     this.body.setImmovable(true);
     this.body.setAllowGravity(false);
-    this.body.setVelocityX(-def.driftSpeed);
+    this.body.setVelocityX(-(choice ? CORRIDOR_CHOICE_DRIFT_SPEED : def.driftSpeed));
   }
 
   replaceReward(kind: CorridorCardKind, health: number): void {
@@ -94,9 +103,10 @@ export class CorridorCard extends Phaser.GameObjects.Container {
     const ratio = this.maxHp > 0 ? this.hp / this.maxHp : 1;
     this.kind = kind;
     this.def = CORRIDOR_CARDS[kind];
+    this.offer = null;
     this.maxHp = health;
     this.hp = Math.max(1, Math.ceil(health * ratio));
-    this.body.setVelocityX(-this.def.driftSpeed);
+    this.body.setVelocityX(-(this.choiceId === null ? this.def.driftSpeed : CORRIDOR_CHOICE_DRIFT_SPEED));
     this.paint();
   }
 
@@ -127,21 +137,22 @@ export class CorridorCard extends Phaser.GameObjects.Container {
   private paint(): void {
     this.paintHp();
     this.frame.clear();
-    const accent = this.def.accent;
+    const accent = this.offer?.accent ?? this.def.accent;
     this.frame.fillStyle(0x14141a, 0.94);
     this.frame.fillRoundedRect(-CARD_WIDTH / 2, -CARD_HEIGHT / 2, CARD_WIDTH, CARD_HEIGHT, 10);
     this.frame.lineStyle(2, accent, 0.9);
     this.frame.strokeRoundedRect(-CARD_WIDTH / 2, -CARD_HEIGHT / 2, CARD_WIDTH, CARD_HEIGHT, 10);
     this.frame.lineStyle(1, accent, 0.25);
     this.frame.strokeRoundedRect(-CARD_WIDTH / 2 + 4, -CARD_HEIGHT / 2 + 4, CARD_WIDTH - 8, CARD_HEIGHT - 8, 7);
-    this.titleText.setText(this.def.title).setColor('#f4eedd');
-    this.subtitleText.setText(this.def.subtitle);
+    this.titleText.setText(this.offer?.title ?? this.def.title).setColor('#f4eedd');
+    this.subtitleText.setText(this.offer?.description ?? this.def.subtitle);
+    this.choiceText.setText(this.choiceId === null ? '' : `二选一 #${this.choiceId}`).setVisible(this.choiceId !== null);
   }
 
   private paintHp(): void {
     const ratio = this.maxHp > 0 ? Phaser.Math.Clamp(this.hp / this.maxHp, 0, 1) : 0;
     this.hpText.setText(`${Math.ceil(this.hp)} / ${Math.ceil(this.maxHp)}`);
-    this.hpFill.setFillStyle(this.def?.accent ?? 0xfbc02d);
+    this.hpFill.setFillStyle(this.offer?.accent ?? this.def?.accent ?? 0xfbc02d);
     this.hpFill.setOrigin(0, 0.5);
     this.hpFill.width = Math.max(0, HP_BAR_WIDTH * ratio);
     this.hpFill.setPosition(-HP_BAR_WIDTH / 2, -CARD_HEIGHT / 2 - 9);

@@ -16,18 +16,30 @@ import {
 import { GAME_HEIGHT, GAME_WIDTH } from '../constants';
 import type { WeaponDef } from '../config/types';
 import { CORRIDOR_AK, CORRIDOR_PROJECTILE_RANGE } from '../config/corridor';
+import { CORRIDOR_ALLY_ROLE_LIMIT, CORRIDOR_BOSSES_PER_ROUND, nextCorridorAllyRole, type CorridorAllyRole, type CorridorBuildId } from '../config/corridorBuilds';
+import { applyCorridorBuildWeapon } from './CorridorChoiceRules';
 
 /**
  * 通道模式纯规则。与 `FrenzyRules` 同一纪律:不 import Phaser、不碰场景,
  * 全部状态推进可在 node 里穷举测试。
  */
 
-export type CorridorPhase = 'running' | 'breached' | 'dead';
+export type CorridorPhase = 'running' | 'checkpoint' | 'breached' | 'dead';
 
 export interface CorridorRun {
   presetId: CorridorPresetId;
   phase: CorridorPhase;
   elapsedMs: number;
+  seed: number;
+  randomState: number;
+  buildId: CorridorBuildId | null;
+  buildLevel: number;
+  choiceSerial: number;
+  activeChoiceId: number | null;
+  choicesMade: Array<{ at: number; offerId: string; label: string }>;
+  allyRoles: CorridorAllyRole[];
+  round: number;
+  checkpointPending: boolean;
   assaultUntilMs: number;
   assaultReadyAtMs: number;
   shield: number;
@@ -37,6 +49,8 @@ export interface CorridorRun {
   barragesUsed: number;
   bossesSpawned: number;
   bossesDefeated: number;
+  elitesSpawned: number;
+  elitesDefeated: number;
   /** 弹道增幅已叠层数(每层 +1 弹)。 */
   bonusProjectiles: number;
   /** 火力强化已叠层数(每层伤害 ×1.25)。 */
@@ -48,11 +62,21 @@ export interface CorridorRun {
   recordEligible: boolean;
 }
 
-export function createCorridorRun(presetId: CorridorPresetId): CorridorRun {
+export function createCorridorRun(presetId: CorridorPresetId, seed = 1): CorridorRun {
   return {
     presetId,
     phase: 'running',
     elapsedMs: 0,
+    seed: seed >>> 0,
+    randomState: seed >>> 0,
+    buildId: null,
+    buildLevel: 0,
+    choiceSerial: 0,
+    activeChoiceId: null,
+    choicesMade: [],
+    allyRoles: [],
+    round: 0,
+    checkpointPending: false,
     assaultUntilMs: 0,
     assaultReadyAtMs: 0,
     shield: 0,
@@ -62,6 +86,8 @@ export function createCorridorRun(presetId: CorridorPresetId): CorridorRun {
     barragesUsed: 0,
     bossesSpawned: 0,
     bossesDefeated: 0,
+    elitesSpawned: 0,
+    elitesDefeated: 0,
     bonusProjectiles: 0,
     damageStacks: 0,
     alliesSummoned: 0,
@@ -114,8 +140,8 @@ export function getCorridorCardHealth(kind: CorridorCardKind, run: CorridorRun):
   return Math.ceil(CORRIDOR_CARDS[kind].hp * (1 + projectiles * 0.45) * 1.25 ** damageStacks * timeFactor);
 }
 
-export function resolveCorridorWeapon(weapon: WeaponDef): WeaponDef {
-  return {
+export function resolveCorridorWeapon(weapon: WeaponDef, run?: CorridorRun): WeaponDef {
+  return applyCorridorBuildWeapon({
     ...weapon,
     range: Math.max(weapon.range, CORRIDOR_PROJECTILE_RANGE),
     ...(weapon.id === 'ak47' ? {
@@ -123,7 +149,26 @@ export function resolveCorridorWeapon(weapon: WeaponDef): WeaponDef {
       fireRate: weapon.fireRate * CORRIDOR_AK.fireRateFactor,
       penetration: Math.min(weapon.penetration, CORRIDOR_AK.penetration),
     } : {}),
-  };
+  }, run);
+}
+
+export function getCorridorBossGoal(run: CorridorRun): number {
+  return (run.round + 1) * CORRIDOR_BOSSES_PER_ROUND;
+}
+
+export function completeCorridorRound(run: CorridorRun, enemiesRemaining: number): boolean {
+  if (!isCorridorRunning(run) || !run.checkpointPending || run.bossesDefeated < getCorridorBossGoal(run) || enemiesRemaining > 0) return false;
+  run.phase = 'checkpoint';
+  run.activeChoiceId = null;
+  return true;
+}
+
+export function continueCorridorRound(run: CorridorRun): boolean {
+  if (run.phase !== 'checkpoint') return false;
+  run.round += 1;
+  run.checkpointPending = false;
+  run.phase = 'running';
+  return true;
 }
 
 export function resolveCorridorShotBudget(run: CorridorRun | undefined, magazine: number, baseCost: number) {
@@ -206,8 +251,11 @@ export function addCorridorDamageStack(run: CorridorRun): boolean {
   return true;
 }
 
-export function addCorridorAlly(run: CorridorRun): boolean {
+export function addCorridorAlly(run: CorridorRun, selectedRole?: CorridorAllyRole): boolean {
   if (!isCorridorRunning(run) || run.alliesSummoned >= CORRIDOR_MAX_ALLIES) return false;
+  const role = selectedRole ?? nextCorridorAllyRole(run.allyRoles);
+  if (run.allyRoles.filter(existing => existing === role).length >= CORRIDOR_ALLY_ROLE_LIMIT) return false;
+  run.allyRoles.push(role);
   run.alliesSummoned += 1;
   return true;
 }

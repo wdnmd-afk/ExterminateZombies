@@ -54,6 +54,7 @@ export class CampaignBrowser {
   }
 
   send(method, params = {}) {
+    if (process.env.EZ_RECORD_INPUTS && method.startsWith('Input.')) appendFileSync(process.env.EZ_RECORD_INPUTS, JSON.stringify({ at: Date.now(), method, params }) + '\n');
     const id = ++this.sequence;
     return new Promise((accept, reject) => {
       const timeout = setTimeout(() => { this.pending.delete(id); reject(new Error(`CDP 超时：${method}`)); }, 30_000);

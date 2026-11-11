@@ -57,9 +57,10 @@ export class EnemyAbilitySystem {
   handle(zombie: Zombie, event: ZombieAbilityEvent): void {
     const { ability } = event;
     if (event.phase === 'windup') {
+      const sourceToken = zombie.getLifecycleToken();
       SoundManager.playAt('enemyAttack', event.sourceX, event.sourceY);
       zombie.playAbilityWindup(event.targetX, event.targetY, ability.windup);
-      if (isBossZombie(zombie.def.id)) {
+      if (isBossZombie(zombie.def.id) || zombie.elite) {
         this.scene.events.emit(
           EVENTS.combatAlert,
           createBossAbilityAlert(zombie.def.name, ability),
@@ -72,7 +73,7 @@ export class EnemyAbilitySystem {
           ability.radius,
           ability.damage,
           ability.windup,
-          () => zombie.isCombatActive(),
+          () => zombie.isCombatActive() && zombie.getLifecycleToken() === sourceToken,
           ability.triggerProps ?? false,
         );
       } else if (ability.kind === 'bombard') {
@@ -82,7 +83,7 @@ export class EnemyAbilitySystem {
           ability.radius,
           ability.damage,
           ability.windup,
-          () => zombie.isCombatActive(),
+          () => zombie.isCombatActive() && zombie.getLifecycleToken() === sourceToken,
           false,
           ability.structureDamage ?? 0,
         );
@@ -170,6 +171,7 @@ export class EnemyAbilitySystem {
     event: ZombieAbilityEvent,
     ability: BarrageZombieAbility,
   ): void {
+    const sourceToken = zombie.getLifecycleToken();
     const count = Math.max(1, Math.floor(ability.blastCount));
     for (let index = 0; index < count; index++) {
       const distance = index === 0 ? 0 : Phaser.Math.FloatBetween(ability.spread * 0.35, ability.spread);
@@ -180,7 +182,7 @@ export class EnemyAbilitySystem {
         ability.radius,
         ability.damage,
         ability.windup + index * ability.stagger,
-        () => zombie.isCombatActive(),
+        () => zombie.isCombatActive() && zombie.getLifecycleToken() === sourceToken,
         false,
         ability.structureDamage ?? 0,
       );
@@ -254,7 +256,7 @@ export class EnemyAbilitySystem {
   private spawnWindup(zombie: Zombie, event: ZombieAbilityEvent): void {
     const kind = event.ability.kind;
     const isDash = kind === 'dash';
-    if (isDash && zombie.def.id.includes('boss')) {
+    if (isDash && (zombie.def.id.includes('boss') || zombie.elite)) {
       this.spawnBossChargeWindup(event);
       return;
     }

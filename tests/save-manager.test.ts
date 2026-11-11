@@ -75,7 +75,7 @@ describe('存档数据归一化', () => {
   });
 
   it('首次武器选择标志只接受严格布尔 true，存档版本已升级', () => {
-    expect(CURRENT_SAVE_VERSION).toBe(7);
+    expect(CURRENT_SAVE_VERSION).toBe(8);
     expect(normalizeInitialWeaponSelectionCompleted(true)).toBe(true);
     expect(normalizeInitialWeaponSelectionCompleted(false)).toBe(false);
     expect(normalizeInitialWeaponSelectionCompleted('true')).toBe(false);
@@ -112,10 +112,10 @@ describe('首次武器编队确认', () => {
     expect(SaveManager.completeInitialWeaponSelection(selection)).toBe(false);
     expect(SaveManager.getUnlockedWeapons()).toEqual(['pistol', 'barrett']);
     expect(SaveManager.getWeaponLoadout()).toEqual(['pistol', 'barrett']);
-    expect(SaveManager.needsInitialWeaponSelection()).toBe(true);
+    expect(SaveManager.needsInitialWeaponSelection()).toBe(false);
   });
 
-  it('完整六槽会固定手枪首槽、合并许可并完成首次选择', () => {
+  it('旧的首次六槽接口不能再授予未解锁军械', () => {
     SaveManager.resetAll('level_1');
 
     expect(SaveManager.completeInitialWeaponSelection([
@@ -125,36 +125,22 @@ describe('首次武器编队确认', () => {
       'smg',
       'rifle',
       'ak47',
-    ])).toBe(true);
-    expect(SaveManager.getWeaponLoadout()).toEqual([
-      'pistol',
-      'barrett',
-      'shotgun',
-      'smg',
-      'rifle',
-      'ak47',
-    ]);
-    // 许可表按 WEAPONS 配置顺序归一化，不保留玩家的选择顺序。
-    expect(SaveManager.getUnlockedWeapons()).toEqual([
-      'pistol',
-      'shotgun',
-      'rifle',
-      'smg',
-      'ak47',
-      'barrett',
-    ]);
+    ])).toBe(false);
+    expect(SaveManager.getWeaponLoadout()).toEqual(['pistol']);
+    expect(SaveManager.getUnlockedWeapons()).toEqual(['pistol']);
     expect(SaveManager.needsInitialWeaponSelection()).toBe(false);
   });
 
-  it('重置进度或全部存档后都需要重新确认首次编队', () => {
+  it('重置后直接由手枪起步，不再打开六枪选择', () => {
     SaveManager.resetAll('level_1');
-    expect(SaveManager.completeInitialWeaponSelection(['pistol', 'smg', 'rifle', 'shotgun', 'ak47', 'barrett'])).toBe(true);
+    SaveManager.unlockWeapon('smg');
 
     SaveManager.resetProgress('level_1');
-    expect(SaveManager.needsInitialWeaponSelection()).toBe(true);
+    expect(SaveManager.needsInitialWeaponSelection()).toBe(false);
+    expect(SaveManager.getUnlockedWeapons()).toEqual(['pistol']);
 
-    expect(SaveManager.completeInitialWeaponSelection(['pistol', 'smg', 'rifle', 'shotgun', 'ak47', 'barrett'])).toBe(true);
+    SaveManager.unlockWeapon('smg');
     SaveManager.resetAll('level_1');
-    expect(SaveManager.needsInitialWeaponSelection()).toBe(true);
+    expect(SaveManager.needsInitialWeaponSelection()).toBe(false);
   });
 });

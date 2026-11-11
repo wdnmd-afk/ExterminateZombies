@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { DEPTH } from '../constants';
 import { ZOMBIES, resolveBossPhaseIndex, type ZombieId } from '../config/zombies';
-import type { BossPhaseDef, ZombieAbilityDef, ZombieDef, ZombieScaling } from '../config/types';
+import type { BossPhaseDef, ZombieAbilityDef, ZombieDef, ZombieScaling, ZombieEliteDef } from '../config/types';
+import { UI_FONT_FAMILY } from '../ui/fonts';
 import { angleBetween, distanceSq } from '../utils/math';
 import {
   getZombieAnimationKey,
@@ -53,6 +54,8 @@ export class Zombie extends Phaser.GameObjects.Container {
 
   def!: ZombieDef;
   health = 0;
+  elite: ZombieEliteDef | null = null;
+  private eliteLabel: Phaser.GameObjects.Text | null = null;
   /**
    * 本实例的生命上限。**不要用 `def.health` 代替它**：无尽章节缩放会让同一份配置
    * 生成出不同上限的实例，阶段阈值判定与 HUD 血条都必须按这个字段算，
@@ -127,7 +130,8 @@ export class Zombie extends Phaser.GameObjects.Container {
     this.lifecycleToken += 1;
     this.scene.tweens.killTweensOf(this.sprite);
     this.scene.tweens.killTweensOf(this.shadow);
-    const def = ZOMBIES[typeId];
+    this.elite = scaling?.elite ?? null;
+    const def = this.elite ? { ...ZOMBIES[typeId], name: this.elite.name, ability: this.elite.ability, scoreValue: ZOMBIES[typeId].scoreValue * 5 } : ZOMBIES[typeId];
     const visual = getZombieVisual(typeId);
     const isBoss = typeId.includes('boss');
 
@@ -159,8 +163,8 @@ export class Zombie extends Phaser.GameObjects.Container {
     // 回池复用必须清掉减速，否则下一只感染体会带着上一只的冷冻状态出场。
     this.slowUntil = -Infinity;
     this.slowMultiplier = 1;
-    this.baseTint = visual.tint;
-    this.baseScale = visual.scale;
+    this.baseTint = this.elite?.color ?? visual.tint;
+    this.baseScale = visual.scale * (this.elite?.scale ?? 1);
     this.bossPhaseIndex = -1;
     this.pendingBossPhaseTransition = null;
     this.presentationState = 'move';
@@ -171,8 +175,8 @@ export class Zombie extends Phaser.GameObjects.Container {
     this.sprite.setTexture(visual.textureKey);
     this.sprite.setOrigin(0.5, visual.originY);
     this.sprite.setRotation(0);
-    this.sprite.setScale(visual.scale);
-    this.sprite.setTint(visual.tint);
+    this.sprite.setScale(this.baseScale);
+    this.sprite.setTint(this.baseTint);
     this.sprite.play(getZombieAnimationKey(typeId, this.facing));
     const animationFrameRate = this.sprite.anims.currentAnim?.frameRate ?? visual.frameRate;
     this.sprite.anims.timeScale = visual.frameRate / animationFrameRate;
@@ -199,14 +203,28 @@ export class Zombie extends Phaser.GameObjects.Container {
     );
 
     // 生成缩放弹入,起点略小。
-    this.sprite.setScale(visual.scale * 0.6);
+    this.sprite.setScale(this.baseScale * 0.6);
     this.scene.tweens.add({
       targets: this.sprite,
-      scaleX: visual.scale,
-      scaleY: visual.scale,
+      scaleX: this.baseScale,
+      scaleY: this.baseScale,
       duration: 180,
       ease: 'Back.Out',
     });
+    if (this.elite && !this.eliteLabel) {
+      this.eliteLabel = this.scene.add.text(0, 0, '', { fontFamily: UI_FONT_FAMILY, fontSize: '12px', stroke: '#121219', strokeThickness: 3 }).setOrigin(0.5, 1);
+      this.add(this.eliteLabel);
+    }
+    this.refreshEliteLabel();
+  }
+
+  private refreshEliteLabel(): void {
+    this.eliteLabel?.setVisible(Boolean(this.elite));
+    if (!this.elite) return;
+    this.eliteLabel?.setPosition(0, -this.def.radius * 1.4 - 12)
+      .setColor(`#${this.elite.color.toString(16).padStart(6, '0')}`)
+      .setText(`${this.elite.name}\n${Math.ceil(Math.max(0, this.health))} / ${this.maxHealth}`)
+      .setAlign('center');
   }
 
   despawn(): void {
@@ -556,6 +574,10 @@ export class Zombie extends Phaser.GameObjects.Container {
   applySlow(multiplier: number, durationMs: number): void {
     if (!this.active || this.dying) return;
     if (!(multiplier > 0) || multiplier >= 1 || durationMs <= 0) return;
+    if (this.elite) {
+      multiplier = 1 - (1 - multiplier) * 0.5;
+      durationMs = Math.min(durationMs, 1200);
+    }
     const now = this.scene.time.now;
     const stillSlowed = now < this.slowUntil;
     this.slowMultiplier = stillSlowed
@@ -587,6 +609,7 @@ export class Zombie extends Phaser.GameObjects.Container {
    */
   applyKnockback(angle: number, distance: number): void {
     if (!this.active || this.dying || distance <= 0) return;
+    if (this.elite) distance = Math.min(35, distance * 0.25);
     const durationMs = 140;
     const speed = distance / (durationMs / 1000);
     this.knockbackVelocityX = Math.cos(angle) * speed;
@@ -612,6 +635,7 @@ export class Zombie extends Phaser.GameObjects.Container {
   hurt(amount: number): boolean {
     if (this.dying) return false;
     this.health -= amount;
+    this.refreshEliteLabel();
     this.scene.tweens.killTweensOf(this.sprite);
     // 受击闪白
     this.sprite.setTintFill(0xffffff);

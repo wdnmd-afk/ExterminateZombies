@@ -162,6 +162,12 @@ export class InputManager {
     return key ? Phaser.Input.Keyboard.JustDown(key) : false;
   }
 
+  clearBufferedActions(): void {
+    this.pulses.clear();
+    this.mouseDown.clear();
+    for (const key of this.keys.values()) Phaser.Input.Keyboard.JustDown(key);
+  }
+
   /** 指针世界坐标(瞄准用)。 */
   getPointerWorld(): Phaser.Math.Vector2 {
     const p = this.scene.input.activePointer;

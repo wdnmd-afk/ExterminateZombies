@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { createEndlessWave } from '../config/endless';
 import { LEVELS } from '../config/levels';
-import type { EndlessWaveMeta, WaveDef, WaveSegmentDef } from '../config/types';
+import type { EndlessWaveMeta, WaveDef, WaveEnemyEntry, WaveSegmentDef, ZombieScaling } from '../config/types';
 import { buildMonsterReviewEnemies } from '../config/monsterArtReview';
 import { TESTING_FLAGS } from '../config/testing';
 import { CONCURRENT_CAP_RECHECK_MS, getWaveSegments } from '../config/waveShape';
@@ -20,7 +20,7 @@ interface WaveManagerOptions {
   scene: Phaser.Scene;
   mode: GameMode;
   levelId: string | null;
-  spawnZombie: (typeId: ZombieId) => void;
+  spawnZombie: (typeId: ZombieId, scaling?: ZombieScaling) => void;
   hasAliveEnemies: () => boolean;
   /** 场上活跃感染体只数，用于段落的同屏上限节流。 */
   getActiveEnemyCount: () => number;
@@ -37,7 +37,7 @@ interface WaveManagerOptions {
 export class WaveManager {
   private scene: Phaser.Scene;
   private mode: GameMode;
-  private spawnZombie: (typeId: ZombieId) => void;
+  private spawnZombie: (typeId: ZombieId, scaling?: ZombieScaling) => void;
   private hasAliveEnemies: () => boolean;
   private getActiveEnemyCount: () => number;
   private onWaveStarted: (waveNumber: number, wave: WaveDef) => void;
@@ -53,7 +53,7 @@ export class WaveManager {
   /** 当前阶段归一化后的段落列表与进度。 */
   private segments: WaveSegmentDef[] = [];
   private currentSegmentIndex = -1;
-  private pendingSpawns: ZombieId[] = [];
+  private pendingSpawns: Array<Pick<WaveEnemyEntry, 'type' | 'scaling'>> = [];
   private nextTransitionAt = 0;
   private nextSpawnAt = 0;
 
@@ -119,9 +119,12 @@ export class WaveManager {
         return;
       }
 
-      const nextZombie = this.pendingSpawns.shift();
-      if (nextZombie) {
-        this.spawnZombie(nextZombie);
+      const batchSize = segment?.batchSize ?? 1;
+      for (let index = 0; index < batchSize; index += 1) {
+        if (segment?.concurrentCap !== undefined && this.getActiveEnemyCount() >= segment.concurrentCap) break;
+        const nextZombie = this.pendingSpawns.shift();
+        if (!nextZombie) break;
+        this.spawnZombie(nextZombie.type, nextZombie.scaling);
       }
 
       if (this.pendingSpawns.length === 0) {
@@ -262,11 +265,11 @@ export class WaveManager {
     return created;
   }
 
-  private expandEnemies(segment: WaveSegmentDef): ZombieId[] {
-    const queue: ZombieId[] = [];
+  private expandEnemies(segment: WaveSegmentDef): Array<Pick<WaveEnemyEntry, 'type' | 'scaling'>> {
+    const queue: Array<Pick<WaveEnemyEntry, 'type' | 'scaling'>> = [];
     for (const entry of segment.enemies) {
       for (let i = 0; i < entry.count; i++) {
-        queue.push(entry.type);
+        queue.push({ type: entry.type, scaling: entry.scaling });
       }
     }
     return queue;

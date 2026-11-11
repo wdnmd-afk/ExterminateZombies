@@ -1,6 +1,9 @@
 import Phaser from 'phaser';
 import { CORRIDOR_ALLY, CORRIDOR_MAX_ALLIES } from '../config/corridor';
 import { getCharacterDef, type CharacterId } from '../config/characters';
+import { CORRIDOR_ALLY_ROLES, CORRIDOR_ALLY_ROLE_LIMIT, nextCorridorAllyRole, type CorridorAllyRole } from '../config/corridorBuilds';
+import type { WeaponId } from '../config/weapons';
+import { isBossZombie } from '../config/zombies';
 import { DEPTH } from '../constants';
 import { advanceCorridorAlly, getCorridorAllyTarget } from '../systems/CorridorRules';
 import { getWeaponGameplayVisual, resolveWeaponMount, type WeaponGameplayVisual, type WeaponMountOffsets } from '../systems/WeaponAssetManager';
@@ -10,7 +13,8 @@ import type { ObjectPool } from '../utils/ObjectPool';
 import type { Bullet } from './Bullet';
 
 export class Ally extends Phaser.GameObjects.Container {
-  readonly weaponId = CORRIDOR_ALLY.weaponId;
+  readonly weaponId: WeaponId;
+  readonly characterId: CharacterId;
   private readonly bodySprite: Phaser.GameObjects.Image;
   private readonly handSprite: Phaser.GameObjects.Image | null;
   private readonly weaponSprite: Phaser.GameObjects.Image;
@@ -26,9 +30,12 @@ export class Ally extends Phaser.GameObjects.Container {
   private nextFireAt = 0;
   private shotsFired = 0;
 
-  constructor(scene: Phaser.Scene, readonly characterId: CharacterId) {
+  constructor(scene: Phaser.Scene, readonly role: CorridorAllyRole) {
     super(scene, 0, 0);
-    const character = getCharacterDef(characterId);
+    const profile = CORRIDOR_ALLY_ROLES[role];
+    this.weaponId = profile.weaponId;
+    this.characterId = profile.characterId;
+    const character = getCharacterDef(this.characterId);
     this.visual = getWeaponGameplayVisual(this.weaponId);
     this.mount = resolveWeaponMount(this.visual, character.gripAnchor, character.spriteScale);
     this.pose.setWeapon(this.weaponId);
@@ -73,7 +80,7 @@ export class Ally extends Phaser.GameObjects.Container {
 
   getDiagnostics() {
     return {
-      characterId: this.characterId, weaponId: this.weaponId,
+      characterId: this.characterId, weaponId: this.weaponId, role: this.role,
       x: this.x, y: this.y, active: this.active,
       bodyTexture: this.bodySprite.texture.key, weaponTexture: this.weaponSprite.texture.key,
       handTexture: this.handSprite?.texture.key ?? null,
@@ -88,7 +95,7 @@ export class Ally extends Phaser.GameObjects.Container {
     leaderAngle: number,
     zombies: readonly Zombie[],
     fireRateFactor: number,
-    fire: (angle: number, positionX: number, positionY: number) => boolean,
+    fire: (angle: number, positionX: number, positionY: number, role: CorridorAllyRole) => boolean,
   ): void {
     if (!this.active) return;
     const moving = Math.hypot(formationTarget.x - this.x, formationTarget.y - this.y) > 2;
@@ -100,12 +107,17 @@ export class Ally extends Phaser.GameObjects.Container {
     this.flashRemainingMs = Math.max(0, this.flashRemainingMs - deltaMs);
     this.muzzleFlash.setVisible(this.flashRemainingMs > 0);
     let target: Zombie | null = null;
-    let bestDistanceSq = CORRIDOR_ALLY.range ** 2;
+    let bestPriority = Infinity;
+    const profile = CORRIDOR_ALLY_ROLES[this.role];
     for (const zombie of zombies) {
       if (!zombie.isCombatActive()) continue;
       const distanceSq = (zombie.x - this.x) ** 2 + (zombie.y - this.y) ** 2;
-      if (distanceSq > bestDistanceSq) continue;
-      bestDistanceSq = distanceSq;
+      if (distanceSq > CORRIDOR_ALLY.range ** 2) continue;
+      const priority = profile.priority === 'boss'
+        ? (isBossZombie(zombie.def.id) ? -1e9 : -zombie.maxHealth * 1000) + distanceSq / 1000
+        : profile.priority === 'breach' ? (isBossZombie(zombie.def.id) ? 1e9 : 0) + zombie.x * 1000 + distanceSq / 1000 : distanceSq;
+      if (priority >= bestPriority) continue;
+      bestPriority = priority;
       target = zombie;
     }
     this.aimAngle = target ? Math.atan2(target.y - this.y, target.x - this.x) : leaderAngle;
@@ -114,8 +126,8 @@ export class Ally extends Phaser.GameObjects.Container {
     this.pose.prepareForShot();
     this.applyPose();
     const muzzle = this.getMuzzle();
-    if (!fire(muzzle.angle, muzzle.x, muzzle.y)) return;
-    this.nextFireAt = elapsedMs + CORRIDOR_ALLY.fireIntervalMs * fireRateFactor;
+    if (!fire(muzzle.angle, muzzle.x, muzzle.y, this.role)) return;
+    this.nextFireAt = elapsedMs + profile.fireIntervalMs * fireRateFactor;
     this.shotsFired += 1;
     this.pose.fire();
     this.flashRemainingMs = 60;
@@ -141,11 +153,13 @@ export class AllySquad {
 
   constructor(private readonly hooks: AllySquadHooks) {}
 
-  trySpawnAlly(): boolean {
+  trySpawnAlly(selectedRole?: CorridorAllyRole): boolean {
     if (this.members.length >= CORRIDOR_MAX_ALLIES) return false;
+    const role = selectedRole ?? nextCorridorAllyRole(this.members.map(member => member.role));
+    if (this.members.filter(member => member.role === role).length >= CORRIDOR_ALLY_ROLE_LIMIT) return false;
     const index = this.members.length;
     const position = getCorridorAllyTarget(index, this.hooks.getLeader());
-    const ally = new Ally(this.hooks.scene, CORRIDOR_ALLY.characters[index]);
+    const ally = new Ally(this.hooks.scene, role);
     ally.spawn(position.x, position.y);
     this.members.push(ally);
     return true;
@@ -162,7 +176,7 @@ export class AllySquad {
     const deltaMs = Math.max(0, elapsedMs - this.lastElapsedMs);
     this.lastElapsedMs = elapsedMs;
     const leader = this.hooks.getLeader();
-    const fire = (angle: number, positionX: number, positionY: number) => this.fireBullet(angle, positionX, positionY);
+    const fire = (angle: number, positionX: number, positionY: number, role: CorridorAllyRole) => this.fireBullet(angle, positionX, positionY, role);
     this.members.forEach((ally, index) => ally.update(elapsedMs, deltaMs, getCorridorAllyTarget(index, leader), leader.angle, zombies, this.hooks.getFireRateFactor(), fire));
   }
 
@@ -171,15 +185,17 @@ export class AllySquad {
     this.members.length = 0;
   }
 
-  private fireBullet(angle: number, positionX: number, positionY: number): boolean {
+  private fireBullet(angle: number, positionX: number, positionY: number, role: CorridorAllyRole): boolean {
     const bullet = this.hooks.bulletPool.tryAcquire();
     if (!bullet) return false;
+    const profile = CORRIDOR_ALLY_ROLES[role];
     bullet.fire({
       x: positionX, y: positionY, angle,
-      speed: CORRIDOR_ALLY.bulletSpeed,
-      damage: CORRIDOR_ALLY.damage * this.hooks.getDamageFactor(),
-      penetration: 0, range: CORRIDOR_ALLY.range,
-      color: CORRIDOR_ALLY.color, radius: CORRIDOR_ALLY.bulletRadius,
+      speed: profile.bulletSpeed,
+      damage: profile.damage * this.hooks.getDamageFactor(),
+      penetration: profile.penetration, range: CORRIDOR_ALLY.range,
+      color: profile.accent, radius: CORRIDOR_ALLY.bulletRadius,
+      slowOnHit: profile.slowOnHit,
       headshotChance: 0, headshotMultiplier: 1, owner: 'ally',
     });
     return true;

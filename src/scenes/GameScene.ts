@@ -59,7 +59,8 @@ import {
   resolveLevelStreakRefund,
   KILL_STREAK_WINDOW,
 } from '../systems/KillStreakRules';
-import { CARD_SELECTED_EVENT } from './CardSelectionScene';
+import { CARD_SELECTED_EVENT, WEAPON_SELECTED_EVENT } from './CardSelectionScene';
+import { corridorCanOfferEnhancement, corridorHasFullArsenal, drawCorridorWeapons } from '../systems/CorridorProgression';
 import { ENHANCEMENTS } from '../config/enhancements';
 import type { MusicMode } from '../config/audio';
 import {
@@ -119,6 +120,7 @@ import { FrenzyDirector } from '../systems/FrenzyDirector';
 import { advanceFrenzy, createFrenzyRun, finishFrenzy, getFrenzyScore, isFrenzyRunning, updateFrenzyRecord, type FrenzyRecords } from '../systems/FrenzyRules';
 import {
   CORRIDOR_CARDS,
+  CORRIDOR_ENEMY_CAP,
   CORRIDOR_COLUMN,
   CORRIDOR_LANE,
   CORRIDOR_MAX_ALLIES,
@@ -133,9 +135,10 @@ import {
   isCorridorPresetId,
   type CorridorCardKind,
   type CorridorPresetId,
-  type CorridorRewardLane,
 } from '../config/corridor';
 import { CorridorDirector } from '../systems/CorridorDirector';
+import { CORRIDOR_BUILDS, CORRIDOR_BUILD_MAX_LEVEL, CORRIDOR_ALLY_ROLE_LIMIT } from '../config/corridorBuilds';
+import { createCorridorChoice, claimCorridorChoice, applyCorridorBuildChoice, type CorridorChoiceKind } from '../systems/CorridorChoiceRules';
 import {
   addCorridorAlly,
   activateCorridorAssault,
@@ -155,6 +158,8 @@ import {
   resolveCorridorVolleyBonus,
   finishCorridor,
   getCorridorSurvivalBonus,
+  getCorridorBossGoal,
+  continueCorridorRound,
   isCorridorRunning,
   resolveCorridorPhase,
   updateCorridorRecord,
@@ -204,6 +209,7 @@ export class GameScene extends Phaser.Scene {
   private frenzyDirector: FrenzyDirector | null = null;
   private corridorPresetId: CorridorPresetId = 'pistol';
   private corridorDirector: CorridorDirector | null = null;
+  private corridorWeaponChoices: WeaponId[] = [];
   /** 漂移卡片池。只在通道模式创建;`setupPhysics` 之前就要就位,否则 overlap 注册不到组。 */
   private cardPool: ObjectPool<CorridorCard> | null = null;
   private allySquad: AllySquad | null = null;
@@ -343,7 +349,8 @@ export class GameScene extends Phaser.Scene {
     }
     const requestedLevel = LEVELS.find((level) => level.id === data.levelId);
     this.levelId = requestedLevel?.id ?? LEVELS[0]?.id ?? 'level_1';
-    if (this.levelId === 'level_1') this.starterWeaponId = 'pistol';
+    this.loadoutWeaponIds = SaveManager.getCampaignLoadout(this.levelId);
+    this.starterWeaponId = this.loadoutWeaponIds.includes(requestedStarter) ? requestedStarter : this.loadoutWeaponIds.find(id => id !== 'pistol') ?? 'pistol';
   }
 
   create(): void {
@@ -385,6 +392,7 @@ export class GameScene extends Phaser.Scene {
     } else if (this.mode === 'corridor') {
       this.initializeCorridorRun();
     }
+    if (this.mode === 'level' && this.levelId) SaveManager.recordCampaignProgress(this.levelId, { attempt: true });
     this.props = [];
     this.obstacles = [];
     this.obstacleTiles = [];
@@ -462,6 +470,7 @@ export class GameScene extends Phaser.Scene {
       areaEffects: this.areaEffects,
       spawnZombieAt: (typeId, x, y) => {
         if (this.mode === 'frenzy' && this.getActiveZombies().length >= FRENZY_ENEMY_CAP - 1) return null;
+        if (this.state.corridor && (!isCorridorRunning(this.state.corridor) || this.state.corridor.checkpointPending || this.getActiveZombies().length >= CORRIDOR_ENEMY_CAP - 4)) return null;
         return this.spawnZombie(typeId, { x, y });
       },
       fireCountershot: (source, targetX, targetY, ability) => this.countershots.fire(source, targetX, targetY, ability),
@@ -544,10 +553,11 @@ export class GameScene extends Phaser.Scene {
       scene: this,
       mode: this.mode,
       levelId: this.levelId,
-      spawnZombie: (typeId) => this.spawnZombie(typeId),
+      spawnZombie: (typeId, scaling) => this.spawnZombie(typeId, undefined, scaling),
       hasAliveEnemies: () => this.getActiveZombies().length > 0 || this.time.now < this.bossDeathPendingUntil,
       getActiveEnemyCount: () => this.getActiveZombies().length,
       onWaveStarted: (waveNumber, wave) => {
+        if (this.mode === 'level' && this.levelId) SaveManager.recordCampaignProgress(this.levelId, { wave: waveNumber });
         this.state.waveIndex = waveNumber;
         this.events.emit(EVENTS.waveChanged);
         this.announceWave(waveNumber, wave);
@@ -579,6 +589,7 @@ export class GameScene extends Phaser.Scene {
     // 场景走 sleep/wake 挂起战局，create 每次重新注册，所以必须在 shutdown 时成对摘掉。
     this.events.on(Phaser.Scenes.Events.WAKE, this.handleWake, this);
     this.events.on(CARD_SELECTED_EVENT, this.handleCardSelected, this);
+    this.events.on(WEAPON_SELECTED_EVENT, this.handleCorridorWeaponSelected, this);
 
     if (this.scene.isActive(SCENES.hud) || this.scene.isSleeping(SCENES.hud)) {
       this.scene.stop(SCENES.hud);
@@ -624,7 +635,8 @@ export class GameScene extends Phaser.Scene {
    * 也永远不结算」的空场景；单测只覆盖纯规则，抓不到这类接线缺失。
    */
   private initializeCorridorRun(): void {
-    const run = createCorridorRun(this.corridorPresetId);
+    this.corridorWeaponChoices = [];
+    const run = createCorridorRun(this.corridorPresetId, Math.floor(Math.random() * 0x100000000));
     run.recordEligible = !isDeveloperCheatEnabled() && !TESTING_FLAGS.unlockAllWeapons;
     this.state.corridor = run;
     this.state.player.activeEnhancements = new Set(CORRIDOR_PRESETS[this.corridorPresetId].enhancements);
@@ -662,7 +674,8 @@ export class GameScene extends Phaser.Scene {
       spawn: (id, position, scaling) => this.spawnZombie(id, position, scaling),
       enemyCount: () => this.getActiveZombies().length,
       getActiveZombies: () => this.getActiveZombies(),
-      spawnCard: (kind, lane) => this.spawnCorridorCard(kind, lane),
+      spawnChoice: kind => this.spawnCorridorChoice(kind),
+      onCheckpoint: () => this.handleCorridorCheckpoint(),
       getPlayerPosition: () => ({ x: this.player.x, y: this.player.y }),
       onBossSpawn: (boss) => {
         this.battleMusicMode = 'boss';
@@ -675,6 +688,11 @@ export class GameScene extends Phaser.Scene {
         this.grantCorridorSupply();
         this.events.emit(EVENTS.waveAnnounced, { title: '首领击破', subtitle: '反击补给就位 · 守住余下尸潮', accent: 0x8fe8ff });
       },
+      onEliteDefeated: elite => {
+        this.grantCorridorSupply();
+        this.areaEffects.playerPulse(elite.x, elite.y, 210, 180, 0);
+        this.events.emit(EVENTS.pickupCollected, { title: `${elite.def.name} 击破 · 冲击清场 / 护盾补给`, accent: 0xffd37b });
+      },
       announce: (title, detail) => {
         this.time.delayedCall(0, () => this.events.emit(EVENTS.waveAnnounced, {
           title, subtitle: detail, accent: 0x8fe8ff,
@@ -685,15 +703,24 @@ export class GameScene extends Phaser.Scene {
     this.corridorDirector.start();
   }
 
-  /** 往对应通道投一张卡;池满或终局时返回 false。 */
-  private spawnCorridorCard(kind: CorridorCardKind, lane: CorridorRewardLane = kind === 'ally' ? 'ally' : 'item'): boolean {
-    if (!isCorridorRunning(this.state.corridor)) return false;
-    const card = this.cardPool?.tryAcquire();
-    if (!card) return false;
-    // 道具卡走道具通道,队友卡走队友通道;统一从右缘外进场。
-    const laneY = CORRIDOR_LANE[lane].centerY;
-    const rewardKind = this.resolveAvailableCorridorCard(kind);
-    card.spawn(GAME_WIDTH + 60, laneY, rewardKind, getCorridorCardHealth(rewardKind, this.state.corridor!), lane);
+  private spawnCorridorChoice(kind: CorridorChoiceKind): boolean {
+    const run = this.state.corridor;
+    if (!run || !isCorridorRunning(run) || !this.cardPool || this.cardPool.getActive().length > 0) return false;
+    const upper = this.cardPool.tryAcquire();
+    if (!upper) return false;
+    upper.setActive(true);
+    const lower = this.cardPool.tryAcquire();
+    if (!lower) {
+      upper.despawn();
+      return false;
+    }
+    const offers = createCorridorChoice(run, kind, this.state.player.ownedWeapons, this.state.player.activeEnhancements);
+    const choiceId = ++run.choiceSerial;
+    run.activeChoiceId = choiceId;
+    const health = getCorridorCardHealth(kind === 'arsenal' ? offers[0].kind : kind === 'ally' ? 'ally' : 'build', run);
+    upper.spawn(GAME_WIDTH + 60, CORRIDOR_LANE.item.centerY, offers[0].kind, health, 'item', { id: choiceId, offer: offers[0] });
+    lower.spawn(GAME_WIDTH + 60, CORRIDOR_LANE.ally.centerY, offers[1].kind, health, 'ally', { id: choiceId, offer: offers[1] });
+    this.events.emit(EVENTS.pickupCollected, { title: `二选一 · ${offers[0].title} / ${offers[1].title}`, accent: 0x8fe8ff });
     return true;
   }
 
@@ -701,20 +728,34 @@ export class GameScene extends Phaser.Scene {
     const run = this.state.corridor;
     if (!run) return kind;
     const weapons = this.state.player.ownedWeapons;
+    if (kind === 'weapon' && corridorHasFullArsenal(weapons)) return corridorCanOfferEnhancement(weapons, this.state.player.activeEnhancements) ? 'enhancement' : 'barrage';
+    if (kind === 'enhancement') return !corridorHasFullArsenal(weapons) ? 'weapon' : corridorCanOfferEnhancement(weapons, this.state.player.activeEnhancements) ? 'enhancement' : 'barrage';
     const weaponAvailable = weapons.length < MAX_WEAPON_LOADOUT_SIZE && CORRIDOR_WEAPON_REWARD_POOL.some(weapon => !weapons.includes(weapon));
     return resolveCorridorRewardKind(kind, run, weaponAvailable);
   }
 
-  /** 卡片被击破的当帧结算:不暂停、不弹窗,效果直接生效并Toast告知。 */
   private resolveCorridorCard(card: CorridorCard): void {
     const run = this.state.corridor;
-    if (!run || !isCorridorRunning(run)) return;
+    if (!run || !isCorridorRunning(run) || !card.active) return;
+    const offer = card.offer;
+    if (card.choiceId !== null) {
+      const definition = CORRIDOR_CARDS[card.kind];
+      if (!claimCorridorChoice(run, card.choiceId, offer ?? { id: card.kind, kind: card.kind, title: definition.title, description: definition.subtitle, accent: definition.accent })) return;
+      this.cardPool?.forEachActive(sibling => {
+        if (sibling !== card && sibling.choiceId === card.choiceId) sibling.despawn();
+      });
+    }
     const toast = (title: string, accent: number) => {
       this.events.emit(EVENTS.pickupCollected, { title, accent });
       SoundManager.play('pickup');
     };
     let applied = true;
     switch (card.kind) {
+      case 'build':
+        applied = Boolean(offer?.buildId && applyCorridorBuildChoice(run, offer.buildId));
+        if (!applied) this.grantCorridorSupply();
+        this.events.emit(EVENTS.weaponChanged);
+        break;
       case 'projectile':
         applied = addCorridorBonusProjectile(run);
         if (!applied) this.grantCorridorSupply();
@@ -726,12 +767,21 @@ export class GameScene extends Phaser.Scene {
         this.events.emit(EVENTS.weaponChanged);
         break;
       case 'weapon': {
+        if (!offer?.weaponId) {
+          applied = this.openCorridorWeaponChoice();
+          if (!applied) this.grantCorridorSupply();
+          break;
+        }
         const owned = new Set(this.state.player.ownedWeapons);
-        const candidateId = CORRIDOR_WEAPON_REWARD_POOL.find((weaponId) => !owned.has(weaponId));
-        applied = candidateId ? this.weaponManager.pickupWeapon(candidateId, true) : false;
+        const candidateId = offer?.weaponId ?? CORRIDOR_WEAPON_REWARD_POOL.find((weaponId) => !owned.has(weaponId));
+        applied = candidateId ? this.weaponManager.pickupWeapon(candidateId, false) : false;
         if (!applied) this.grantCorridorSupply();
         break;
       }
+      case 'enhancement':
+        applied = this.handleEnhancementPickup();
+        if (!applied) this.grantCorridorSupply();
+        break;
       case 'supply':
         this.grantCorridorSupply();
         break;
@@ -739,8 +789,8 @@ export class GameScene extends Phaser.Scene {
         this.fireCorridorBarrage();
         break;
       case 'ally':
-        applied = Boolean(this.allySquad?.trySpawnAlly());
-        if (applied) addCorridorAlly(run);
+        applied = Boolean(this.allySquad?.trySpawnAlly(offer?.allyRole));
+        if (applied) addCorridorAlly(run, offer?.allyRole);
         else {
           this.grantCorridorSupply();
           applied = false;
@@ -750,13 +800,39 @@ export class GameScene extends Phaser.Scene {
     addCorridorCardScore(run, card.kind);
     this.state.score += CORRIDOR_CARDS[card.kind].scoreBonus;
     this.events.emit(EVENTS.scoreChanged);
-    const accent = CORRIDOR_CARDS[card.kind].accent;
+    const accent = offer?.accent ?? CORRIDOR_CARDS[card.kind].accent;
+    const title = offer?.title ?? CORRIDOR_CARDS[card.kind].title;
+    const detail = offer?.weaponId ? `已编入第 ${this.state.player.ownedWeapons.indexOf(offer.weaponId) + 1} 槽` : (offer?.description ?? CORRIDOR_CARDS[card.kind].subtitle).replace(/\n/g, ' · ');
     const label = applied
-      ? `击破 · ${CORRIDOR_CARDS[card.kind].title} · ${CORRIDOR_CARDS[card.kind].subtitle}`
-      : `击破 · ${CORRIDOR_CARDS[card.kind].title} · 已达上限，转为战地整补`;
+      ? `已选择 · ${title} · ${detail}`
+      : `击破 · ${title} · 已达上限，转为战地整补`;
     toast(label, accent);
     this.spawnImpactBurst(card.x, card.y, accent, 8);
     card.despawn();
+  }
+
+  private openCorridorWeaponChoice(): boolean {
+    const run = this.state.corridor;
+    if (!run || !isCorridorRunning(run) || this.pauseReason !== null) return false;
+    const choices = drawCorridorWeapons(run, this.state.player.ownedWeapons);
+    if (choices.length === 0) return false;
+    this.corridorWeaponChoices = choices;
+    this.scene.launch(SCENES.cardSelection, { weaponChoices: choices, ownedWeaponCount: this.state.player.ownedWeapons.length });
+    this.scene.bringToTop(SCENES.cardSelection);
+    this.setPause('cardSelection');
+    return true;
+  }
+
+  private handleCorridorWeaponSelected(weaponId: WeaponId | null): void {
+    const run = this.state.corridor;
+    if (!run || !isCorridorRunning(run) || this.pauseReason !== 'cardSelection' || this.corridorWeaponChoices.length === 0) return;
+    if (weaponId !== null && !this.corridorWeaponChoices.includes(weaponId)) return;
+    if (weaponId && this.weaponManager.pickupWeapon(weaponId, true)) {
+      run.choicesMade.push({ at: run.elapsedMs, offerId: `weapon:${weaponId}`, label: WEAPONS[weaponId].name });
+      this.events.emit(EVENTS.pickupCollected, { title: `已装备 ${WEAPONS[weaponId].name} · 军械 ${this.state.player.ownedWeapons.length}/6`, accent: WEAPONS[weaponId].color });
+    }
+    this.corridorWeaponChoices = [];
+    this.handleCardSelected(null);
   }
 
   private grantCorridorSupply(): void {
@@ -790,7 +866,7 @@ export class GameScene extends Phaser.Scene {
 
   private handleCorridorEnd(): void {
     const run = this.state.corridor;
-    if (!run || this.gameEnded || isCorridorRunning(run)) return;
+    if (!run || this.gameEnded || isCorridorRunning(run) || run.phase === 'checkpoint') return;
     this.gameEnded = true;
     this.medicineManager.clearOnDeath();
     this.destroyMedicineUseProgress();
@@ -802,11 +878,44 @@ export class GameScene extends Phaser.Scene {
     if (newRecord) SaveManager.save(SAVE_KEYS.corridorRecords, records);
     SoundManager.play('gameOver');
     this.scene.start(SCENES.corridorResult, {
-      run: { ...run },
+      run: structuredClone(run),
       totalScore: this.state.score,
       newRecord,
       best: records[CORRIDOR_VERSION]?.[run.presetId] ?? null,
+      weapons: [...this.state.player.ownedWeapons], enhancements: [...this.state.player.activeEnhancements],
     });
+  }
+
+  private handleCorridorCheckpoint(): void {
+    const run = this.state.corridor;
+    if (!run || run.phase !== 'checkpoint' || this.pauseReason !== null || this.gameEnded) return;
+    this.cardPool?.forEachActive(card => card.despawn());
+    run.activeChoiceId = null;
+    this.bulletPool.forEachActive(bullet => bullet.despawn());
+    this.enemyProjectilePool.forEachActive(projectile => projectile.despawn());
+    this.countershots.clearProjectiles();
+    this.areaEffects.clearTransientEffects();
+    this.slowMotion.reset();
+    this.setPause('menu');
+    const totalScore = this.state.score + getCorridorSurvivalBonus(run);
+    const records = SaveManager.load<CorridorRecords>(SAVE_KEYS.corridorRecords, {});
+    const newRecord = updateCorridorRecord(records, CORRIDOR_VERSION, run, totalScore);
+    if (newRecord) SaveManager.save(SAVE_KEYS.corridorRecords, records);
+    this.scene.sleep(SCENES.hud);
+    this.scene.launch(SCENES.corridorResult, {
+      run: structuredClone(run), totalScore, newRecord,
+      best: records[CORRIDOR_VERSION]?.[run.presetId] ?? null, canContinue: true,
+      weapons: [...this.state.player.ownedWeapons], enhancements: [...this.state.player.activeEnhancements],
+    });
+    this.scene.sleep();
+  }
+
+  continueCorridorChallenge(): boolean {
+    const run = this.state.corridor;
+    if (!run || this.gameEnded || !continueCorridorRound(run)) return false;
+    this.scene.wake();
+    this.events.emit(EVENTS.waveAnnounced, { title: `继续挑战 · 第 ${run.round + 1} 轮`, subtitle: '保留构筑与队伍 · 更强的三位首领正在接近', accent: 0x8fe8ff });
+    return true;
   }
 
   private grantFrenzyReward(id: FrenzyRewardId): void {
@@ -848,10 +957,14 @@ export class GameScene extends Phaser.Scene {
   }
 
   private handleCardSelected(enhancementId: string | null): void {
+    if (this.state.corridor && (!isCorridorRunning(this.state.corridor) || this.pauseReason !== 'cardSelection')) return;
+    if (this.state.corridor && enhancementId && !corridorHasFullArsenal(this.state.player.ownedWeapons)) return;
+    this.corridorWeaponChoices = [];
     if (enhancementId) {
       this.state.player.activeEnhancements.add(enhancementId);
       const card = ENHANCEMENTS[enhancementId];
       if (card) {
+        if (this.state.corridor) this.state.corridor.choicesMade.push({ at: this.state.corridor.elapsedMs, offerId: `enhancement:${enhancementId}`, label: card.cardTitle });
         this.events.emit(EVENTS.pickupCollected, { title: `强化 · ${card.cardTitle}`, accent: 0x58c9dd });
       }
       // 强化会改写弹匣容量、射速和连发方式，必须让 HUD 重新读一次生效后的定义。
@@ -859,6 +972,7 @@ export class GameScene extends Phaser.Scene {
       this.events.emit(EVENTS.ammoChanged);
     }
     this.scene.stop(SCENES.cardSelection);
+    this.inputManager?.clearBufferedActions();
     this.setPause(null);
     if (this.rewardContinuationPending) {
       this.rewardContinuationPending = false;
@@ -1094,6 +1208,15 @@ export class GameScene extends Phaser.Scene {
     shield: number;
     shieldRemainingMs: number;
     bossesDefeated: number;
+    bossGoal: number;
+    buildName: string;
+    buildLevel: number;
+    clearing: boolean;
+    weaponCount: number;
+    enhancementCount: number;
+    enemies: number;
+    elitesAlive: number;
+    elitesDefeated: number;
   } | null {
     const run = this.state?.corridor;
     if (this.mode !== 'corridor' || !run) return null;
@@ -1110,6 +1233,15 @@ export class GameScene extends Phaser.Scene {
       shield: getCorridorShield(run),
       shieldRemainingMs: getCorridorShield(run) > 0 ? Math.max(0, run.shieldUntilMs - run.elapsedMs) : 0,
       bossesDefeated: run.bossesDefeated,
+      bossGoal: getCorridorBossGoal(run),
+      buildName: run.buildId ? CORRIDOR_BUILDS[run.buildId].name : '构筑待选',
+      buildLevel: run.buildLevel,
+      clearing: run.checkpointPending,
+      weaponCount: this.state.player.ownedWeapons.length,
+      enhancementCount: this.state.player.activeEnhancements.size,
+      enemies: this.getActiveZombies().length,
+      elitesAlive: this.getActiveZombies().filter(zombie => zombie.elite).length,
+      elitesDefeated: run.elitesDefeated,
     };
   }
 
@@ -1321,7 +1453,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   private applyDeveloperCheatLoadout(): void {
-    if (this.mode === 'frenzy') return;
+    if (this.mode !== 'endless') return;
     if (!isDeveloperCheatEnabled()) return;
 
     const selectedLoadout = SaveManager.getWeaponLoadout();
@@ -1543,7 +1675,7 @@ export class GameScene extends Phaser.Scene {
           bullet.hitSet.add(card);
           SoundManager.playAt('metalImpact', card.x, card.y);
           this.spawnImpactBurst(card.x, card.y, card.def.accent, 4);
-          const destroyed = card.applyDamage(bullet.damage);
+          const destroyed = card.applyDamage(bullet.damage + bullet.getImpactDamage());
           if (destroyed) {
             this.resolveCorridorCard(card);
           }
@@ -1666,11 +1798,23 @@ export class GameScene extends Phaser.Scene {
   /** 漂移卡片推进;飘出左缘的卡直接作废(不结算、不补偿)。 */
   private updateCards(): void {
     if (this.mode !== 'corridor' || !this.cardPool) return;
+    const run = this.state.corridor!;
     for (const card of this.cardPool.getActive()) {
-      const replacement = this.resolveAvailableCorridorCard(card.kind);
+      let replacement = this.resolveAvailableCorridorCard(card.kind);
+      const offer = card.offer;
+      const invalid = (offer?.weaponId && this.state.player.ownedWeapons.includes(offer.weaponId))
+        || (offer?.buildId && run.buildLevel >= CORRIDOR_BUILD_MAX_LEVEL)
+        || (offer?.allyRole && run.allyRoles.filter(role => role === offer.allyRole).length >= CORRIDOR_ALLY_ROLE_LIMIT);
+      const growthTransition = !card.offer?.weaponId && (card.kind === 'weapon' || card.kind === 'enhancement') && (replacement === 'weapon' || replacement === 'enhancement');
+      if (card.choiceId !== null && !growthTransition && (replacement !== card.kind || invalid)) {
+        replacement = card.lane === 'item' ? 'barrage' : 'supply';
+        const sibling = this.cardPool.getActive().find(candidate => candidate !== card && candidate.choiceId === card.choiceId);
+        if (sibling?.kind === replacement) replacement = replacement === 'barrage' ? 'supply' : 'barrage';
+      }
       if (replacement !== card.kind) card.replaceReward(replacement, getCorridorCardHealth(replacement, this.state.corridor!));
       if (card.tick()) card.despawn();
     }
+    if (run.activeChoiceId !== null && !this.cardPool.getActive().some(card => card.choiceId === run.activeChoiceId)) run.activeChoiceId = null;
   }
 
   private updateZombies(_delta: number): void {
@@ -1979,11 +2123,8 @@ export class GameScene extends Phaser.Scene {
   /**
    * 取本次生成要套用的实例缩放。
    *
-   * 只缩放无尽模式的 Boss：
-   * - 关卡模式是一条设计好的十关曲线，缩放会把它变成两套难度来源。
-   * - 杂兵不缩放是刻意的。无尽模式已经用「同屏上限 + 总量 + 精英占比」表达章节压力，
-   *   再给每只杂兵加血只会让清场变慢，而清场速度直接决定弹药收入，等于双重惩罚。
-   *   章节强度集中在 Boss 上，玩家因此能看出"这一章的坎在哪"。
+   * 固定关卡与无尽首领各自使用对应曲线。战役精英由波段传入实例配置，
+   * 不在此处按类型推断，避免同类普通怪与召唤物被意外升级。
    */
   private resolveSpawnScaling(typeId: ZombieId): ZombieScaling | undefined {
     if (this.mode === 'level') {
@@ -2225,6 +2366,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   private damageZombie(zombie: Zombie, amount: number, impact?: DamageImpact): void {
+    if (this.state.corridor && !isCorridorRunning(this.state.corridor)) return;
     if (this.state.frenzy && !isFrenzyRunning(this.state.frenzy)) return;
     if (!zombie.active) return;
     const resolvedAmount = amount * zombie.getIncomingDamageMultiplier(this.time.now);
@@ -2542,7 +2684,7 @@ export class GameScene extends Phaser.Scene {
     // 强化包必须排队：一波怪同帧死亡时会掉出多个，而抽卡界面一次只能开一个。
     // 第一个立即弹出，其余入队，等玩家选完卡在 handleCardSelected 里逐个弹。
     if (drop.type === 'enhancement_pack') {
-      if (this.mode === 'corridor') {
+      if (this.mode === 'corridor' && !corridorHasFullArsenal(this.state.player.ownedWeapons)) {
         this.grantCorridorSupply();
         this.events.emit(EVENTS.pickupCollected, { title: '强化包 · 战地整补', accent: 0x8fe8ff });
         SoundManager.play('pickup');
@@ -2574,8 +2716,8 @@ export class GameScene extends Phaser.Scene {
   }
 
   private handleEnhancementPickup(): boolean {
-    // 狂潮与通道都是预设型短局，不允许抽卡界面冻结战斗；通道侧的转化在 applyDrop 里完成。
-    if (this.mode === 'frenzy' || this.mode === 'corridor') return false;
+    if (this.mode === 'frenzy') return false;
+    if (this.mode === 'corridor' && !corridorCanOfferEnhancement(this.state.player.ownedWeapons, this.state.player.activeEnhancements)) return false;
     if (this.pauseReason !== null) return false;
 
     const drawnCards = EnhancementManager.drawEnhancements(
@@ -2674,6 +2816,7 @@ export class GameScene extends Phaser.Scene {
 
   private damagePlayer(amount: number, source: PlayerDamageSource): void {
     if (this.gameEnded) return;
+    if (this.state.corridor && !isCorridorRunning(this.state.corridor)) return;
     if (this.state.frenzy && !isFrenzyRunning(this.state.frenzy)) return;
     const now = this.time.now;
     const incomingAmount = amount;
@@ -2755,6 +2898,7 @@ export class GameScene extends Phaser.Scene {
       this.handleCorridorEnd();
       return;
     }
+    if (this.mode === 'level' && this.levelId) SaveManager.recordCampaignProgress(this.levelId, { score: this.state.score, elapsedMs: this.state.stats.elapsedMs, wave: this.state.waveIndex });
     if (this.pauseReason !== null) this.setPause(null);
     this.medicineManager.clearOnDeath();
     this.destroyMedicineUseProgress();
@@ -2802,7 +2946,7 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  private handleLevelClear(): void {
+  private async handleLevelClear(): Promise<void> {
     if (this.mode !== 'level' || this.gameEnded) return;
     if (this.pauseReason !== null) this.setPause(null);
     this.medicineManager.clearOnDeath();
@@ -2815,10 +2959,10 @@ export class GameScene extends Phaser.Scene {
     const nextLevelId = currentIndex >= 0 ? LEVELS[currentIndex + 1]?.id ?? null : null;
     const unlocked = SaveManager.load<string[]>(SAVE_KEYS.unlockedLevels, [LEVELS[0]?.id ?? 'level_1']);
     const newlyUnlockedLevelId = nextLevelId && !unlocked.includes(nextLevelId) ? nextLevelId : null;
-    if (newlyUnlockedLevelId) {
-      unlocked.push(newlyUnlockedLevelId);
-      SaveManager.save(SAVE_KEYS.unlockedLevels, unlocked);
-    }
+    const unlockedWeaponIds = SaveManager.recordCampaignProgress(this.levelId!, {
+      cleared: true, score: this.state.score, elapsedMs: this.state.stats.elapsedMs, wave: this.state.waveIndex,
+    });
+    await SaveManager.flush();
 
     this.events.emit(EVENTS.levelClear);
     this.scene.start(SCENES.levelClear, {
@@ -2846,6 +2990,7 @@ export class GameScene extends Phaser.Scene {
       ammoPityTriggers: this.state.stats.ammoPityTriggers,
       finiteWeaponsUnavailableMs: this.state.stats.finiteWeaponsUnavailableMs,
       unlockedLevelId: newlyUnlockedLevelId,
+      unlockedWeaponIds,
     });
   }
 
@@ -3189,6 +3334,7 @@ export class GameScene extends Phaser.Scene {
     }
     this.events.off(Phaser.Scenes.Events.WAKE, this.handleWake, this);
     this.events.off(CARD_SELECTED_EVENT, this.handleCardSelected, this);
+    this.events.off(WEAPON_SELECTED_EVENT, this.handleCorridorWeaponSelected, this);
     this.events.off(Phaser.Scenes.Events.POST_UPDATE, this.clampCorridorPlayer, this);
     this.input.keyboard?.off('keydown-ESC', this.handleMenuKey, this);
     // 挂起过的战局里 HUD 处于 sleeping，`isActive` 查不到，必须一并判断否则会漏关。

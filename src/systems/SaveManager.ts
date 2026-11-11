@@ -1,16 +1,12 @@
-/**
- * 唯一的持久化出入口。当前基于 localStorage，未来接后端时由此层迁移。
- * 读取时永远校验已知数据结构，避免损坏或旧格式存档把非法值带入运行时。
- */
-
 import { DEFAULT_KEYBINDS, isKnownKeybindCode, type Keybinds } from '../config/keybinds';
 import {
   createDefaultWeaponLoadout,
-  MAX_WEAPON_LOADOUT_SIZE,
   normalizeWeaponLoadout,
-  REQUIRED_LOADOUT_WEAPON_ID,
 } from '../config/loadout';
 import { WEAPONS, type WeaponId } from '../config/weapons';
+import { campaignLevelNumber, getCampaignWeaponRewards, normalizeCampaignLoadout } from '../config/campaignProgression';
+import { BrowserSaveDatabase } from './BrowserSaveDatabase';
+import { normalizeCampaignRecords, updateCampaignRecord, type CampaignRecords } from './CampaignProgress';
 import { normalizeFrenzyRecords } from './FrenzyRules';
 import { normalizeCorridorRecords } from './CorridorRules';
 import {
@@ -20,7 +16,7 @@ import {
 } from '../config/characters';
 
 const PREFIX = 'ez:';
-export const CURRENT_SAVE_VERSION = 7;
+export const CURRENT_SAVE_VERSION = 8;
 
 export interface AudioSettings {
   enabled: boolean;
@@ -63,22 +59,31 @@ export const SAVE_KEYS = {
   weaponLoadout: 'weaponLoadout',
   initialWeaponSelectionCompleted: 'initialWeaponSelectionCompleted',
   preferredCharacterId: 'preferredCharacterId',
+  campaignRecords: 'campaignRecords',
+  campaignLoadouts: 'campaignLoadouts',
+  lastCampaignLevel: 'lastCampaignLevel',
 } as const;
 
 /** storage 不可用时的内存兜底。 */
 const memoryFallback = new Map<string, string>();
 let migrationChecked = false;
+let databaseHydrated = false;
+let initializePromise: Promise<void> | null = null;
+const database = new BrowserSaveDatabase();
 
 function readRaw(key: string): string | null {
+  if (databaseHydrated) return memoryFallback.get(key) ?? null;
   try {
     if (typeof window === 'undefined') return memoryFallback.get(key) ?? null;
-    return window.localStorage.getItem(PREFIX + key);
+    return window.localStorage.getItem(PREFIX + key) ?? memoryFallback.get(key) ?? null;
   } catch {
     return memoryFallback.get(key) ?? null;
   }
 }
 
 function writeRaw(key: string, value: string): void {
+  memoryFallback.set(key, value);
+  database.write(key, value);
   try {
     if (typeof window === 'undefined') {
       memoryFallback.set(key, value);
@@ -92,6 +97,7 @@ function writeRaw(key: string, value: string): void {
 
 function removeRaw(key: string): void {
   memoryFallback.delete(key);
+  database.write(key, null);
   try {
     if (typeof window !== 'undefined') window.localStorage.removeItem(PREFIX + key);
   } catch {
@@ -126,12 +132,11 @@ export function normalizeKeybinds(value: unknown): Keybinds {
 }
 
 export function normalizeUnlockedLevels(value: unknown): string[] {
-  if (!Array.isArray(value)) return [];
-  return [...new Set(value.filter((entry): entry is string => typeof entry === 'string'))];
+  if (!Array.isArray(value)) return ['level_1'];
+  return [...new Set(['level_1', ...value.filter((entry): entry is string => campaignLevelNumber(entry) !== null)])];
 }
 
 const KNOWN_WEAPON_IDS = Object.keys(WEAPONS) as WeaponId[];
-const KNOWN_WEAPON_ID_SET = new Set<string>(KNOWN_WEAPON_IDS);
 
 export function normalizeUnlockedWeapons(value: unknown): WeaponId[] {
   const source = Array.isArray(value) ? new Set(value) : new Set<unknown>();
@@ -218,6 +223,12 @@ function normalizeValue<T>(key: string, value: unknown, fallback: T): T {
       return normalizeInitialWeaponSelectionCompleted(value) as T;
     case SAVE_KEYS.preferredCharacterId:
       return normalizePreferredCharacterId(value) as T;
+    case SAVE_KEYS.campaignRecords:
+      return normalizeCampaignRecords(value) as T;
+    case SAVE_KEYS.campaignLoadouts:
+      return Object.fromEntries(Object.entries(isRecord(value) ? value : {}).filter(([levelId]) => campaignLevelNumber(levelId) !== null).map(([levelId, loadout]) => [levelId, normalizeCampaignLoadout(levelId, loadout, normalizeUnlockedWeapons(parseRaw(SAVE_KEYS.unlockedWeapons)))])) as T;
+    case SAVE_KEYS.lastCampaignLevel:
+      return (campaignLevelNumber(value) !== null ? value : campaignLevelNumber(fallback) !== null ? fallback : 'level_1') as T;
     case SAVE_KEYS.saveVersion:
       return CURRENT_SAVE_VERSION as T;
     default:
@@ -266,10 +277,30 @@ function migrateLegacySave(): void {
 }
 
 export const SaveManager = {
-  /** 在启动阶段执行一次旧存档迁移；重复调用无副作用。 */
-  initialize(): void {
-    migrateLegacySave();
+  initialize(): Promise<void> {
+    if (initializePromise) return initializePromise;
+    initializePromise = (async () => {
+      const legacy = Object.fromEntries(Object.values(SAVE_KEYS).map(key => [key, readRaw(key)]).filter(([, value]) => value !== null)) as Record<string, string>;
+      const entries = await database.initialize(legacy);
+      for (const [key, value] of Object.entries(entries)) {
+        if (value === null) memoryFallback.delete(key);
+        else memoryFallback.set(key, value);
+        try {
+          if (value === null) window.localStorage.removeItem(PREFIX + key);
+          else window.localStorage.setItem(PREFIX + key, value);
+        } catch { }
+      }
+      databaseHydrated = true;
+      migrationChecked = false;
+      migrateLegacySave();
+      await database.flush();
+    })();
+    return initializePromise;
   },
+
+  flush(): Promise<boolean> { return database.flush(); },
+
+  getStorageStatus(): 'opening' | 'indexeddb' | 'fallback' { return database.getStatus(); },
 
   /** 读取、解析并校验已知存档；缺失或损坏时返回安全值。 */
   load<T>(key: string, fallback: T): T {
@@ -306,30 +337,46 @@ export const SaveManager = {
   },
 
   needsInitialWeaponSelection(): boolean {
-    return !this.load<boolean>(SAVE_KEYS.initialWeaponSelectionCompleted, false);
+    return false;
   },
 
   completeInitialWeaponSelection(weaponIds: readonly WeaponId[]): boolean {
-    if (
-      weaponIds.length !== MAX_WEAPON_LOADOUT_SIZE
-      || new Set(weaponIds).size !== MAX_WEAPON_LOADOUT_SIZE
-      || !weaponIds.every((weaponId) => KNOWN_WEAPON_ID_SET.has(weaponId))
-      || !weaponIds.includes(REQUIRED_LOADOUT_WEAPON_ID)
-    ) {
-      return false;
-    }
-
-    const normalized = normalizeWeaponLoadout(weaponIds, KNOWN_WEAPON_IDS);
-    if (normalized.length !== MAX_WEAPON_LOADOUT_SIZE) return false;
-
-    const unlockedWeapons = normalizeUnlockedWeapons([
-      ...this.getUnlockedWeapons(),
-      ...normalized,
-    ]);
-    this.save(SAVE_KEYS.unlockedWeapons, unlockedWeapons);
+    const unlocked = this.getUnlockedWeapons();
+    const normalized = normalizeWeaponLoadout(weaponIds, unlocked);
+    if (normalized.length !== weaponIds.length || weaponIds.some(id => !unlocked.includes(id)) || new Set(weaponIds).size !== weaponIds.length) return false;
     this.setWeaponLoadout(normalized);
     this.save(SAVE_KEYS.initialWeaponSelectionCompleted, true);
     return true;
+  },
+
+  getCampaignLoadout(levelId: string): WeaponId[] {
+    const loadouts = this.load<Record<string, WeaponId[]>>(SAVE_KEYS.campaignLoadouts, {});
+    return normalizeCampaignLoadout(levelId, loadouts[levelId] ?? this.getWeaponLoadout(), this.getUnlockedWeapons());
+  },
+
+  setCampaignLoadout(levelId: string, loadout: readonly WeaponId[]): WeaponId[] {
+    const normalized = normalizeCampaignLoadout(levelId, loadout, this.getUnlockedWeapons());
+    if (campaignLevelNumber(levelId) !== null) {
+      const loadouts = this.load<Record<string, WeaponId[]>>(SAVE_KEYS.campaignLoadouts, {});
+      this.save(SAVE_KEYS.campaignLoadouts, { ...loadouts, [levelId]: normalized });
+    }
+    return normalized;
+  },
+
+  recordCampaignProgress(levelId: string, update: { attempt?: boolean; wave?: number; score?: number; elapsedMs?: number; cleared?: boolean }): WeaponId[] {
+    const level = campaignLevelNumber(levelId);
+    if (level === null) return [];
+    const records = this.load<CampaignRecords>(SAVE_KEYS.campaignRecords, {});
+    this.save(SAVE_KEYS.campaignRecords, updateCampaignRecord(records, levelId, update));
+    this.save(SAVE_KEYS.lastCampaignLevel, levelId);
+    const rewards: WeaponId[] = [];
+    if (update.cleared) {
+      const unlocked = this.load<string[]>(SAVE_KEYS.unlockedLevels, ['level_1']);
+      this.save(SAVE_KEYS.unlockedLevels, [...new Set(['level_1', ...unlocked, ...(level < 30 ? [`level_${level + 1}`] : [])])]);
+      for (const weaponId of getCampaignWeaponRewards(levelId)) if (this.unlockWeapon(weaponId)) rewards.push(weaponId);
+      if (level < 30) this.save(SAVE_KEYS.lastCampaignLevel, `level_${level + 1}`);
+    }
+    return rewards;
   },
 
   getPreferredCharacterId(): CharacterId {
@@ -370,6 +417,9 @@ export const SaveManager = {
 
   /** 清除战役、军械许可与无尽纪录，保留键位、音量和辅助设置。 */
   resetProgress(initialLevelId: string): void {
+    this.save(SAVE_KEYS.campaignRecords, {});
+    this.save(SAVE_KEYS.campaignLoadouts, {});
+    this.save(SAVE_KEYS.lastCampaignLevel, initialLevelId);
     this.save(SAVE_KEYS.unlockedLevels, [initialLevelId]);
     this.save(SAVE_KEYS.endlessBestWave, 0);
     this.save(SAVE_KEYS.frenzyRecords, {});
@@ -378,6 +428,7 @@ export const SaveManager = {
     this.save(SAVE_KEYS.preferredStarterWeapon, 'pistol');
     this.save(SAVE_KEYS.weaponLoadout, ['pistol']);
     this.save(SAVE_KEYS.initialWeaponSelectionCompleted, false);
+    void this.flush();
   },
 
   /** 清除所有项目存档并恢复当前版本默认结构。 */
@@ -396,5 +447,9 @@ export const SaveManager = {
     this.save(SAVE_KEYS.preferredStarterWeapon, 'pistol');
     this.save(SAVE_KEYS.weaponLoadout, ['pistol']);
     this.save(SAVE_KEYS.initialWeaponSelectionCompleted, false);
+    this.save(SAVE_KEYS.campaignRecords, {});
+    this.save(SAVE_KEYS.campaignLoadouts, {});
+    this.save(SAVE_KEYS.lastCampaignLevel, initialLevelId);
+    void this.flush();
   },
 };

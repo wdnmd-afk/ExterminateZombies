@@ -6,7 +6,8 @@ import {
   type CharacterId,
 } from '../config/characters';
 import { LEVELS } from '../config/levels';
-import { MAX_WEAPON_LOADOUT_SIZE, getRequiredLoadoutSize, isLoadoutComplete } from '../config/loadout';
+import { MAX_WEAPON_LOADOUT_SIZE, isLoadoutComplete } from '../config/loadout';
+import { getCampaignAvailableWeapons, getCampaignSlotLimit, normalizeCampaignLoadout } from '../config/campaignProgression';
 import { getWeaponDef, WEAPONS, type WeaponId } from '../config/weapons';
 import { GAME_HEIGHT, GAME_WIDTH, SCENES } from '../constants';
 import { configureHighResolutionScene } from '../systems/DisplayManager';
@@ -72,7 +73,6 @@ const ALL_WEAPON_IDS = Object.keys(WEAPONS) as WeaponId[];
 export class PreparationScene extends Phaser.Scene {
   private mode: GameMode = 'level';
   private levelId: string | null = 'level_1';
-  private initialWeaponSelection = false;
   private selectedCharacterId: CharacterId = 'watcher';
   private selectedWeaponId: WeaponId = 'pistol';
   private loadoutWeaponIds: WeaponId[] = ['pistol'];
@@ -103,6 +103,7 @@ export class PreparationScene extends Phaser.Scene {
   }
 
   init(data: PreparationSceneData): void {
+    this.loadoutEditorOpen = false;
     this.mode = data.mode ?? 'level';
     if (this.mode === 'endless') {
       this.levelId = null;
@@ -112,12 +113,9 @@ export class PreparationScene extends Phaser.Scene {
         ?? 'level_1';
     }
 
-    this.initialWeaponSelection = SaveManager.needsInitialWeaponSelection();
-    this.loadoutWeaponIds = SaveManager.getWeaponLoadout();
-    // 首次整备是唯一允许从全武器池选择的阶段；确认后才把选择写入正式许可。
-    this.unlockedWeaponIds = new Set(
-      this.initialWeaponSelection ? ALL_WEAPON_IDS : SaveManager.getUnlockedWeapons(),
-    );
+    this.loadoutWeaponIds = this.mode === 'level' ? SaveManager.getCampaignLoadout(this.levelId!) : SaveManager.getWeaponLoadout();
+    this.unlockedWeaponIds = new Set(this.mode === 'level'
+      ? getCampaignAvailableWeapons(this.levelId, SaveManager.getUnlockedWeapons()) : SaveManager.getUnlockedWeapons());
     this.loadoutEditorDraft = [...this.loadoutWeaponIds];
     this.selectedCharacterId = SaveManager.getPreferredCharacterId();
     const preferredWeaponId = SaveManager.getPreferredStarterWeapon();
@@ -148,8 +146,6 @@ export class PreparationScene extends Phaser.Scene {
     this.refreshCharacter(false);
     this.refreshWeapon(false);
 
-    // 新存档不能先进入战斗再补齐编队，直接打开编辑器避免确认按钮形成死路。
-    if (this.initialWeaponSelection) this.openLoadoutEditor();
 
     this.input.keyboard?.on('keydown', this.handleKeyDown, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -350,7 +346,7 @@ export class PreparationScene extends Phaser.Scene {
 
   private createWeaponStrip(): void {
     this.add.rectangle(GAME_WIDTH / 2, 558, GAME_WIDTH - 104, 2, 0xf4eedd, 0.16);
-    this.add.text(54, 574, '出战军械带 · 6 槽', {
+    this.add.text(54, 574, `出战军械带 · ${this.getLoadoutLimit()} 槽`, {
       fontFamily: UI_FONT_FAMILY,
       fontSize: '18px',
       color: '#f4eedd',
@@ -428,7 +424,7 @@ export class PreparationScene extends Phaser.Scene {
       fontSize: '40px',
       color: '#f4eedd',
     }));
-    add(this.add.text(54, 108, '从已解锁武器中选择 6 把组成出战编队', {
+    add(this.add.text(54, 108, `本次最多携带 ${this.getLoadoutLimit()} 把 · 通关逐步解锁军械 · 手枪固定保留`, {
       fontFamily: UI_FONT_FAMILY,
       fontSize: '16px',
       color: '#c7c2b9',
@@ -504,7 +500,7 @@ export class PreparationScene extends Phaser.Scene {
     }));
     const slotWidth = 188;
     const slotGap = 10;
-    for (let slotIndex = 0; slotIndex < MAX_WEAPON_LOADOUT_SIZE; slotIndex += 1) {
+    for (let slotIndex = 0; slotIndex < this.getLoadoutLimit(); slotIndex += 1) {
       const x = 54 + slotWidth / 2 + slotIndex * (slotWidth + slotGap);
       const y = gridBottom + 98;
       const box = add(this.add.rectangle(x, y, slotWidth, 68, 0x18181e).setStrokeStyle(2, 0xf4eedd, 0.12));
@@ -563,7 +559,7 @@ export class PreparationScene extends Phaser.Scene {
 
   private toggleLoadoutEditorWeapon(weaponId: WeaponId): void {
     if (!this.unlockedWeaponIds.has(weaponId)) {
-      this.loadoutEditorFeedbackText.setText('该武器尚未解锁军械许可');
+      this.loadoutEditorFeedbackText.setText(this.mode === 'level' ? '该军械尚未解锁或超出本关出战范围' : '该武器尚未解锁军械许可');
       SoundManager.play('uiMove');
       return;
     }
@@ -576,8 +572,8 @@ export class PreparationScene extends Phaser.Scene {
     if (currentIndex >= 0) {
       this.loadoutEditorDraft = this.loadoutEditorDraft.filter((candidate) => candidate !== weaponId);
       this.loadoutEditorFeedbackText.setText(`${WEAPONS[weaponId].name} 已移出编队`);
-    } else if (this.loadoutEditorDraft.length >= MAX_WEAPON_LOADOUT_SIZE) {
-      this.loadoutEditorFeedbackText.setText(`${MAX_WEAPON_LOADOUT_SIZE} 个槽位已满，请先移出一把武器`);
+    } else if (this.loadoutEditorDraft.length >= this.getLoadoutLimit()) {
+      this.loadoutEditorFeedbackText.setText(`${this.getLoadoutLimit()} 个槽位已满，请先移出一把武器`);
       SoundManager.play('uiMove');
       return;
     } else {
@@ -603,7 +599,7 @@ export class PreparationScene extends Phaser.Scene {
         .setColor(slotIndex === 0 ? '#58c9dd' : occupied ? '#bdb8af' : '#57555c');
     });
     this.loadoutEditorCountText.setText(
-      `LOADOUT  ${this.loadoutEditorDraft.length} / ${getRequiredLoadoutSize([...this.unlockedWeaponIds])}`,
+      `LOADOUT  ${this.loadoutEditorDraft.length} / ${this.getLoadoutLimit()}`,
     );
     if (!animate || !changedWeaponId) return;
     const refs = this.loadoutEditorCards.get(changedWeaponId);
@@ -632,24 +628,14 @@ export class PreparationScene extends Phaser.Scene {
   }
 
   private applyLoadoutEditor(): void {
-    if (!isLoadoutComplete(this.loadoutEditorDraft, [...this.unlockedWeaponIds])) {
-      const remaining = getRequiredLoadoutSize([...this.unlockedWeaponIds]) - this.loadoutEditorDraft.length;
-      this.loadoutEditorFeedbackText.setText(`编队未完成，还需选择 ${remaining} 把武器`);
+    if (!this.isLoadoutReady(this.loadoutEditorDraft)) {
+      this.loadoutEditorFeedbackText.setText('请保留手枪，并在本次出战范围内选择军械');
       SoundManager.play('uiMove');
       return;
     }
-    if (this.initialWeaponSelection) {
-      if (!SaveManager.completeInitialWeaponSelection(this.loadoutEditorDraft)) {
-        this.loadoutEditorFeedbackText.setText('首次整备保存失败，请重新选择 6 把武器');
-        SoundManager.play('uiMove');
-        return;
-      }
-      this.initialWeaponSelection = false;
-      this.unlockedWeaponIds = new Set(SaveManager.getUnlockedWeapons());
-    } else {
-      this.loadoutWeaponIds = SaveManager.setWeaponLoadout(this.loadoutEditorDraft);
-    }
-    this.loadoutWeaponIds = SaveManager.getWeaponLoadout();
+    this.loadoutWeaponIds = this.mode === 'level'
+      ? SaveManager.setCampaignLoadout(this.levelId!, this.loadoutEditorDraft)
+      : SaveManager.setWeaponLoadout(this.loadoutEditorDraft);
     this.selectedWeaponId = this.loadoutWeaponIds.includes(this.selectedWeaponId)
       ? this.selectedWeaponId
       : this.loadoutWeaponIds[0] ?? 'pistol';
@@ -771,6 +757,11 @@ export class PreparationScene extends Phaser.Scene {
 
   private handleKeyDown(event: KeyboardEvent): void {
     if (event.repeat) return;
+    if (this.loadoutEditorOpen) {
+      if (event.code === 'Escape') this.closeLoadoutEditor();
+      else if (event.code === 'Enter') this.applyLoadoutEditor();
+      return;
+    }
     const numberMatch = /^Digit([1-5])$/.exec(event.code);
     if (numberMatch) {
       const index = Number(numberMatch[1]) - 1;
@@ -801,8 +792,10 @@ export class PreparationScene extends Phaser.Scene {
   }
 
   private confirmSelection(): void {
-    if (!isLoadoutComplete(this.loadoutWeaponIds, [...this.unlockedWeaponIds])) return;
-    this.loadoutWeaponIds = SaveManager.setWeaponLoadout(this.loadoutWeaponIds);
+    if (!this.isLoadoutReady(this.loadoutWeaponIds)) return;
+    this.loadoutWeaponIds = this.mode === 'level'
+      ? SaveManager.setCampaignLoadout(this.levelId!, this.loadoutWeaponIds)
+      : SaveManager.setWeaponLoadout(this.loadoutWeaponIds);
     const starterWeaponId = this.isTutorialLevel() ? 'pistol' : this.selectedWeaponId;
     SaveManager.setPreferredStarterWeapon(starterWeaponId);
     SaveManager.setPreferredCharacterId(this.selectedCharacterId);
@@ -820,6 +813,16 @@ export class PreparationScene extends Phaser.Scene {
     this.scene.start(SCENES.mainMenu, {
       selectedLevelId: this.mode === 'level' && this.levelId ? this.levelId : undefined,
     });
+  }
+
+  private getLoadoutLimit(): number {
+    return this.mode === 'level' ? getCampaignSlotLimit(this.levelId) : MAX_WEAPON_LOADOUT_SIZE;
+  }
+
+  private isLoadoutReady(loadout: readonly WeaponId[]): boolean {
+    if (this.mode !== 'level') return isLoadoutComplete(loadout, [...this.unlockedWeaponIds]);
+    const normalized = normalizeCampaignLoadout(this.levelId, loadout, [...this.unlockedWeaponIds]);
+    return normalized.length === loadout.length && normalized.every((weapon, index) => weapon === loadout[index]);
   }
 
   private isTutorialLevel(): boolean {

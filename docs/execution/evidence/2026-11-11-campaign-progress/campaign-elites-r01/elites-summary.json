@@ -1,0 +1,294 @@
+{
+  "fixtureOnly": true,
+  "stages": [
+    {
+      "level": 3,
+      "waveIndex": 2,
+      "segmentIndex": 2,
+      "elites": [
+        {
+          "type": "stalker",
+          "id": "campaign-charger",
+          "health": 324
+        }
+      ],
+      "actual": [
+        {
+          "type": "stalker",
+          "id": "campaign-charger",
+          "health": 324,
+          "name": "精英 · 破阵猎手",
+          "label": "精英 · 破阵猎手\n324 / 324",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "level": 8,
+      "waveIndex": 0,
+      "segmentIndex": 2,
+      "elites": [
+        {
+          "type": "bloater",
+          "id": "campaign-summoner",
+          "health": 464
+        }
+      ],
+      "actual": [
+        {
+          "type": "bloater",
+          "id": "campaign-summoner",
+          "health": 464,
+          "name": "精英 · 育群者",
+          "label": "精英 · 育群者\n464 / 464",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "level": 15,
+      "waveIndex": 0,
+      "segmentIndex": 2,
+      "elites": [
+        {
+          "type": "stalker",
+          "id": "campaign-charger",
+          "health": 660
+        }
+      ],
+      "actual": [
+        {
+          "type": "stalker",
+          "id": "campaign-charger",
+          "health": 660,
+          "name": "精英 · 破阵猎手",
+          "label": "精英 · 破阵猎手\n660 / 660",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "level": 30,
+      "waveIndex": 0,
+      "segmentIndex": 1,
+      "elites": [
+        {
+          "type": "oddity",
+          "id": "campaign-artillery",
+          "health": 1080
+        },
+        {
+          "type": "stalker",
+          "id": "campaign-charger",
+          "health": 1080
+        }
+      ],
+      "actual": [
+        {
+          "type": "stalker",
+          "id": "campaign-charger",
+          "health": 1080,
+          "name": "精英 · 破阵猎手",
+          "label": "精英 · 破阵猎手\n1080 / 1080",
+          "visible": true
+        },
+        {
+          "type": "oddity",
+          "id": "campaign-artillery",
+          "health": 1080,
+          "name": "精英 · 腐蚀炮手",
+          "label": "精英 · 腐蚀炮手\n1080 / 1080",
+          "visible": true
+        }
+      ]
+    }
+  ],
+  "abilities": [
+    {
+      "kind": "dash",
+      "expected": {
+        "id": "campaign-charger",
+        "ability": {
+          "kind": "dash",
+          "cooldown": 4400,
+          "windup": 850,
+          "recovery": 1400,
+          "minRange": 100,
+          "maxRange": 650,
+          "dashSpeed": 350,
+          "dashDuration": 750,
+          "recoveryDamageMultiplier": 1.65
+        },
+        "healthBefore": 105
+      },
+      "execution": {
+        "events": [
+          {
+            "id": "campaign-charger",
+            "kind": "dash",
+            "phase": "windup",
+            "at": 78270.6
+          },
+          {
+            "id": "campaign-charger",
+            "kind": "dash",
+            "phase": "execute",
+            "at": 79187.2
+          }
+        ],
+        "maxSpeed": 350,
+        "maxBlasts": 0,
+        "recovery": {
+          "active": true,
+          "remaining": 1033.3999999999942,
+          "damageMultiplier": 1.65
+        },
+        "damage": 16.5,
+        "playerHealth": 105,
+        "minions": [],
+        "active": {
+          "id": "campaign-charger",
+          "health": 643.5,
+          "name": "精英 · 破阵猎手"
+        }
+      }
+    },
+    {
+      "kind": "barrage",
+      "expected": {
+        "id": "campaign-artillery",
+        "ability": {
+          "kind": "barrage",
+          "cooldown": 5400,
+          "windup": 1200,
+          "recovery": 1200,
+          "minRange": 0,
+          "maxRange": 1400,
+          "damage": 16,
+          "radius": 76,
+          "blastCount": 2,
+          "spread": 140,
+          "stagger": 380,
+          "recoveryDamageMultiplier": 1.4
+        },
+        "healthBefore": 105
+      },
+      "execution": {
+        "events": [
+          {
+            "id": "campaign-artillery",
+            "kind": "barrage",
+            "phase": "windup",
+            "at": 81437
+          },
+          {
+            "id": "campaign-artillery",
+            "kind": "barrage",
+            "phase": "execute",
+            "at": 82770.3
+          }
+        ],
+        "maxSpeed": 0,
+        "maxBlasts": 2,
+        "recovery": {
+          "active": true,
+          "remaining": 966.6999999999971,
+          "damageMultiplier": 1.4
+        },
+        "damage": 14,
+        "playerHealth": 89,
+        "minions": [],
+        "active": {
+          "id": "campaign-artillery",
+          "health": 646,
+          "name": "精英 · 腐蚀炮手"
+        }
+      }
+    },
+    {
+      "kind": "summon",
+      "expected": {
+        "id": "campaign-summoner",
+        "ability": {
+          "kind": "summon",
+          "cooldown": 6800,
+          "windup": 1400,
+          "recovery": 1300,
+          "minRange": 0,
+          "maxRange": 1400,
+          "summonTypes": [
+            "runner",
+            "crawler"
+          ],
+          "count": 4,
+          "maxAlive": 8,
+          "spawnRadius": 70,
+          "recoveryDamageMultiplier": 1.5
+        },
+        "healthBefore": 89
+      },
+      "execution": {
+        "events": [
+          {
+            "id": "campaign-summoner",
+            "kind": "summon",
+            "phase": "windup",
+            "at": 84186.9
+          },
+          {
+            "id": "campaign-summoner",
+            "kind": "summon",
+            "phase": "execute",
+            "at": 85686.8
+          }
+        ],
+        "maxSpeed": 0,
+        "maxBlasts": 0,
+        "recovery": {
+          "active": true,
+          "remaining": 1183.4000000000087,
+          "damageMultiplier": 1.5
+        },
+        "damage": 15,
+        "playerHealth": 89,
+        "minions": [
+          {
+            "type": "runner",
+            "elite": null
+          },
+          {
+            "type": "crawler",
+            "elite": null
+          },
+          {
+            "type": "runner",
+            "elite": null
+          },
+          {
+            "type": "crawler",
+            "elite": null
+          }
+        ],
+        "active": {
+          "id": "campaign-summoner",
+          "health": 645,
+          "name": "精英 · 育群者"
+        }
+      }
+    }
+  ],
+  "cancellation": {
+    "queued": 2,
+    "dead": true,
+    "remaining": 0,
+    "oldToken": 7,
+    "newToken": 9,
+    "elite": null,
+    "ability": null,
+    "labelVisible": false,
+    "name": "普通",
+    "expectedName": "普通"
+  },
+  "browserErrors": 0,
+  "failedRequests": 0
+}

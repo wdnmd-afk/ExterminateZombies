@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH, SCENES } from '../constants';
 import type { EnhancementDef } from '../config/types';
-import type { WeaponId } from '../config/weapons';
+import { WEAPONS, type WeaponId } from '../config/weapons';
+import { corridorWeaponDescription } from '../systems/CorridorProgression';
 import { configureHighResolutionScene } from '../systems/DisplayManager';
 import { SoundManager } from '../systems/SoundManager';
 import {
@@ -21,6 +22,7 @@ import { UI_FONT_FAMILY } from '../ui/fonts';
 import { bindPressAction } from '../ui/components';
 
 export const CARD_SELECTED_EVENT = 'card-selected';
+export const WEAPON_SELECTED_EVENT = 'weapon-selected';
 
 /** 卡片尺寸按四张并排反推：4×246 + 3×26 = 1062，两侧各留 109 边距。 */
 const CARD_WIDTH = 246;
@@ -64,6 +66,8 @@ interface CardRefs {
 
 interface CardSelectionData {
   cards?: EnhancementDef[];
+  weaponChoices?: WeaponId[];
+  ownedWeaponCount?: number;
   /** 玩家已激活的强化ID。卡面涨幅以此为基准，而不是武器基础值。 */
   activeEnhancements?: string[];
 }
@@ -81,13 +85,20 @@ export class CardSelectionScene extends Phaser.Scene {
   private readonly refs: CardRefs[] = [];
   /** 防止连点或"点击 + 按键"同时结算两次。 */
   private resolved = false;
+  private weaponSelection = false;
+  private ownedWeaponCount = 0;
 
   constructor() {
     super(SCENES.cardSelection);
   }
 
   init(data: CardSelectionData): void {
-    this.cards = data.cards ?? [];
+    this.weaponSelection = data.weaponChoices !== undefined;
+    this.ownedWeaponCount = data.ownedWeaponCount ?? 0;
+    this.cards = data.weaponChoices ? data.weaponChoices.map(weaponId => {
+      const description = corridorWeaponDescription(weaponId);
+      return { id: weaponId, weaponId, cardTitle: description.title, cardDescription: description.description, effects: {} };
+    }) : data.cards ?? [];
     this.activeEnhancements = new Set(data.activeEnhancements ?? []);
     this.refs.length = 0;
     this.resolved = false;
@@ -99,13 +110,13 @@ export class CardSelectionScene extends Phaser.Scene {
     this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x01030a, 0.82).setOrigin(0, 0);
     this.drawBackdropRays();
 
-    this.add.text(GAME_WIDTH / 2, 56, 'HEXTECH AUGMENT', {
+    this.add.text(GAME_WIDTH / 2, 56, this.weaponSelection ? 'ARSENAL SUPPLY' : 'HEXTECH AUGMENT', {
       fontFamily: UI_FONT_FAMILY,
       fontSize: '20px',
       color: '#0acbe6',
     }).setOrigin(0.5).setAlpha(0.9);
 
-    this.add.text(GAME_WIDTH / 2, 94, '武器增强', {
+    this.add.text(GAME_WIDTH / 2, 94, this.weaponSelection ? '选择武器' : '武器增强', {
       fontFamily: UI_FONT_FAMILY,
       fontSize: '44px',
       color: '#f0e6d2',
@@ -120,13 +131,13 @@ export class CardSelectionScene extends Phaser.Scene {
       return;
     }
 
-    this.add.text(GAME_WIDTH / 2, 148, '选择一项本局强化 · 同一武器可持续叠加', {
+    this.add.text(GAME_WIDTH / 2, 148, this.weaponSelection ? `军械 ${this.ownedWeaponCount}/6 · 选择后立即装备 · 满六槽后开放武器强化` : '选择一项本局强化 · 同一武器可持续叠加', {
       fontFamily: UI_FONT_FAMILY,
       fontSize: '17px',
       color: '#8fa6bd',
     }).setOrigin(0.5);
 
-    this.createBuildSummary();
+    if (!this.weaponSelection) this.createBuildSummary();
 
     const count = this.cards.length;
     const totalWidth = count * CARD_WIDTH + (count - 1) * CARD_SPACING;
@@ -172,7 +183,7 @@ export class CardSelectionScene extends Phaser.Scene {
   }
 
   private createEmptyState(): void {
-    this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2, '暂无可用增强', {
+    this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2, this.weaponSelection ? '暂无可选武器' : '暂无可用增强', {
       fontFamily: UI_FONT_FAMILY,
       fontSize: '26px',
       color: '#c8aa6e',
@@ -194,7 +205,7 @@ export class CardSelectionScene extends Phaser.Scene {
     const box = this.add.rectangle(GAME_WIDTH / 2, y, 196, 30, PALETTE.panel, 0.94)
       .setStrokeStyle(1, PALETTE.gold, 0.7)
       .setInteractive({ useHandCursor: true });
-    const label = this.add.text(GAME_WIDTH / 2, y, '跳过本次强化  [ESC]', {
+    const label = this.add.text(GAME_WIDTH / 2, y, this.weaponSelection ? '跳过本次补给  [ESC]' : '跳过本次强化  [ESC]', {
       fontFamily: UI_FONT_FAMILY,
       fontSize: '13px',
       color: '#8fa6bd',
@@ -214,7 +225,7 @@ export class CardSelectionScene extends Phaser.Scene {
 
   private handleSkipKey(event: KeyboardEvent): void {
     event.preventDefault();
-    event.stopImmediatePropagation();
+    event.stopPropagation();
     this.resolve(null);
   }
 
@@ -376,6 +387,15 @@ export class CardSelectionScene extends Phaser.Scene {
   } {
     const halfHeight = CARD_HEIGHT / 2;
     const halfWidth = CARD_WIDTH / 2;
+    if (this.weaponSelection) {
+      const weapon = WEAPONS[cardData.weaponId as WeaponId];
+      const rows = [['单发伤害', String(weapon.damage)], ['弹丸 / 穿透', `${weapon.pellets} / ${weapon.penetration}`], ['弹匣 / 换弹', `${weapon.magazineSize} / ${(weapon.reloadTime / 1000).toFixed(1)}秒`], ['射击方式', 'chargeShot' in weapon ? '按住蓄力后松开' : weapon.auto ? '按住连续射击' : '点击射击']];
+      return { count: rows.length, texts: rows.flatMap(([label, value], row) => {
+        const positionY = -halfHeight + 324 + row * STAT_ROW_STEP;
+        return [this.add.text(-halfWidth + 22, positionY, label, { fontFamily: UI_FONT_FAMILY, fontSize: '13px', color: '#8fa6bd' }).setOrigin(0, 0.5),
+          this.add.text(halfWidth - 22, positionY, value, { fontFamily: UI_FONT_FAMILY, fontSize: '13px', color: '#f0e6d2' }).setOrigin(1, 0.5)];
+      }) };
+    }
     const deltas = EnhancementManager
       .previewEnhancement(cardData, this.activeEnhancements)
       .slice(0, MAX_STAT_ROWS);
@@ -489,7 +509,11 @@ export class CardSelectionScene extends Phaser.Scene {
     this.cards.forEach((card, index) => {
       const keyName = SELECT_KEYS[index];
       if (!keyName) return;
-      keyboard.on(`keydown-${keyName}`, () => this.resolve(card.id));
+      keyboard.on(`keydown-${keyName}`, (event: KeyboardEvent) => {
+        event.preventDefault();
+        event.stopPropagation();
+        this.resolve(card.id);
+      });
     });
   }
 
@@ -497,7 +521,7 @@ export class CardSelectionScene extends Phaser.Scene {
     if (this.resolved) return;
     this.resolved = true;
     SoundManager.play('uiConfirm');
-    this.scene.get(SCENES.game).events.emit(CARD_SELECTED_EVENT, enhancementId);
+    this.scene.get(SCENES.game).events.emit(this.weaponSelection ? WEAPON_SELECTED_EVENT : CARD_SELECTED_EVENT, enhancementId);
   }
 }
 

@@ -75,7 +75,7 @@ describe('战役排程与解锁业务模拟（非自然战斗试玩）', () => {
     expect(cleared).toEqual(Array.from({ length: level.waves.length + (level.boss ? 1 : 0) }, (_, index) => index + 1));
   });
 
-  it('真实结算方法逐关解锁至 30，重放不重复写入，最终关没有不存在的下一关', () => {
+  it('真实结算方法逐关解锁至 30，重放不重复写入，最终关没有不存在的下一关', async () => {
     const initialUnlocked = SaveManager.load<string[]>(SAVE_KEYS.unlockedLevels, ['level_1']);
     const clear = sceneMethod('handleLevelClear', { LEVELS, SaveManager, SAVE_KEYS, EVENTS, SCENES, SoundManager: { play: vi.fn() } });
     try {
@@ -88,8 +88,8 @@ describe('战役排程与解锁业务模拟（非自然战斗试玩）', () => {
           destroyMedicineUseProgress: vi.fn(), buildCombatDiagnostics: vi.fn(),
           events: { emit: vi.fn() }, scene: { start }, starterWeaponId: 'pistol',
         };
-        clear.call(context);
-        clear.call(context);
+        await clear.call(context);
+        await clear.call(context);
         expect(start).toHaveBeenCalledTimes(1);
         expect(start.mock.calls[0][1].nextLevelId).toBe(LEVELS[index + 1]?.id ?? null);
         expect(SaveManager.load(SAVE_KEYS.unlockedLevels, [])).toEqual(LEVELS.slice(0, Math.min(30, index + 2)).map((entry) => entry.id));

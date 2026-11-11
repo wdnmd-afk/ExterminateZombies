@@ -9,17 +9,17 @@ import { GAME_HEIGHT, GAME_WIDTH } from '../constants';
  * 与狂潮（`config/frenzy.ts`）同一套「配置 + 纯规则 + 战场编排」结构。
  * 全部调参旋钮集中在这里：真人验收时觉得难度不对，只需要改这一份文件。
  */
-export const CORRIDOR_VERSION = 'lane-v3';
+export const CORRIDOR_VERSION = 'lane-v5';
 
-export const CORRIDOR_ENEMY_CAP = 120;
+export const CORRIDOR_ENEMY_CAP = 240;
 export const CORRIDOR_FIRST_SPAWN_MS = 650;
 export const CORRIDOR_PROJECTILE_RANGE = Math.ceil(Math.hypot(GAME_WIDTH, GAME_HEIGHT)) + 128;
 export const CORRIDOR_AK = { damageFactor: 0.82, fireRateFactor: 1.15, penetration: 1 } as const;
-export const CORRIDOR_FIRST_BOSS_MS = 60_000;
+export const CORRIDOR_FIRST_BOSS_MS = 90_000;
 export const CORRIDOR_BOSS_INTERVAL_MS = 75_000;
 export const CORRIDOR_BOSS_WARNING_MS = 3500;
 export const CORRIDOR_BOSS_BREATHER_MS = 20_000;
-export const CORRIDOR_BOSS_ESCORT_FACTOR = 0.65;
+export const CORRIDOR_BOSS_ESCORT_FACTOR = 1;
 export const CORRIDOR_BOSSES: readonly { id: BossZombieId; healthMultiplier: number; damageMultiplier: number; movementMultiplier: number }[] = [
   { id: 'tank_boss', healthMultiplier: 1.8, damageMultiplier: 1, movementMultiplier: 4 },
   { id: 'hunter_boss', healthMultiplier: 2.8, damageMultiplier: 1, movementMultiplier: 2 },
@@ -51,17 +51,17 @@ export const CORRIDOR_PRESETS: Record<CorridorPresetId, CorridorPreset> = {
   pistol: {
     id: 'pistol', name: '精准守门', description: '沙漠之鹰 · 高爆头 · 全通道射程',
     characterId: 'watcher', weaponId: 'pistol',
-    enhancements: ['pistol_magnum'],
+    enhancements: [],
   },
   shotgun: {
     id: 'shotgun', name: '霰弹封廊', description: 'SPAS-12 · 十二弹丸封线 · 逐发装填',
     characterId: 'breacher', weaponId: 'shotgun',
-    enhancements: ['shotgun_drum_mag'],
+    enhancements: [],
   },
   rifle: {
     id: 'rifle', name: '穿透封锁', description: 'M4A1 · 穿透纵队 · 全通道射程',
     characterId: 'eagle_eye', weaponId: 'rifle',
-    enhancements: ['rifle_heavy_barrel'],
+    enhancements: [],
   },
 };
 
@@ -105,7 +105,7 @@ export const CORRIDOR_CARD_CULL_X = -70;
 
 // ——— 漂移卡片 ———
 
-export type CorridorCardKind = 'projectile' | 'weapon' | 'damage' | 'supply' | 'ally' | 'barrage';
+export type CorridorCardKind = 'projectile' | 'weapon' | 'damage' | 'supply' | 'ally' | 'barrage' | 'build' | 'enhancement';
 export type CorridorRewardLane = 'item' | 'ally';
 
 export interface CorridorCardDef {
@@ -122,13 +122,15 @@ export interface CorridorCardDef {
 }
 
 export const CORRIDOR_CARDS: Record<CorridorCardKind, CorridorCardDef> = {
+  enhancement: { kind: 'enhancement', title: '武器强化', subtitle: '击破后四选一\n已满武器栏', hp: 520, driftSpeed: 44, scoreBonus: 200, accent: 0x58c9dd },
+  build: { kind: 'build', title: '构筑核心', subtitle: '选择本局打法', hp: 650, driftSpeed: 44, scoreBonus: 200, accent: 0x8fe8ff },
   projectile: {
     kind: 'projectile', title: '弹道增幅', subtitle: '齐射 +1组\n每组多耗1发',
     hp: 720, driftSpeed: 46, scoreBonus: 150, accent: 0xffb74d,
   },
   weapon: {
-    kind: 'weapon', title: '武器补给', subtitle: '编入一把新武器',
-    hp: 1080, driftSpeed: 42, scoreBonus: 200, accent: 0xfbc02d,
+    kind: 'weapon', title: '选择武器', subtitle: '击破后四选一\n选择并装备',
+    hp: 360, driftSpeed: 44, scoreBonus: 200, accent: 0xfbc02d,
   },
   damage: {
     kind: 'damage', title: '火力强化', subtitle: '伤害 ×1.25 · 可叠两层',
@@ -165,7 +167,7 @@ export const CORRIDOR_BARRAGE = { centers: [560, 860, 1160], radius: 230, damage
 
 // ——— 漂移卡片投放节奏(elapsedMs 域) ———
 
-export const CORRIDOR_ITEM_CARD_FIRST_AT_MS = 8000;
+export const CORRIDOR_ITEM_CARD_FIRST_AT_MS = 4000;
 export const CORRIDOR_ITEM_CARD_INTERVAL_MS = 22_000;
 export const CORRIDOR_ALLY_CARD_FIRST_AT_MS = 16_000;
 export const CORRIDOR_ALLY_CARD_INTERVAL_MS = 31_000;
@@ -182,27 +184,27 @@ export interface CorridorPhase {
 
 export const CORRIDOR_PHASES: readonly CorridorPhase[] = [
   {
-    name: '压境', fromMs: 0, intervalMs: 1100, batchSize: 3,
+    name: '压境', fromMs: 0, intervalMs: 950, batchSize: 6,
     weights: { walker: 0.75, drifter: 0.25 },
   },
   {
-    name: '渗透', fromMs: 20_000, intervalMs: 1000, batchSize: 4,
+    name: '渗透', fromMs: 20_000, intervalMs: 900, batchSize: 8,
     weights: { walker: 0.55, drifter: 0.3, runner: 0.15 },
   },
   {
-    name: '快袭', fromMs: 45_000, intervalMs: 850, batchSize: 5,
+    name: '快袭', fromMs: 45_000, intervalMs: 800, batchSize: 10,
     weights: { walker: 0.3, drifter: 0.25, runner: 0.2, crawler: 0.1, bomber: 0.1, lurker: 0.05 },
   },
   {
-    name: '压制', fromMs: 90_000, intervalMs: 800, batchSize: 6,
+    name: '压制', fromMs: 90_000, intervalMs: 740, batchSize: 12,
     weights: { walker: 0.15, runner: 0.25, drifter: 0.2, bloodied: 0.15, bomber: 0.15, lurker: 0.1 },
   },
   {
-    name: '精锐', fromMs: 150_000, intervalMs: 760, batchSize: 7,
+    name: '精锐', fromMs: 150_000, intervalMs: 680, batchSize: 14,
     weights: { runner: 0.2, bloodied: 0.15, headless: 0.15, drifter: 0.15, tank: 0.1, bloater: 0.05, bomber: 0.1, lurker: 0.1 },
   },
   {
-    name: '狂潮', fromMs: 240_000, intervalMs: 700, batchSize: 8,
+    name: '狂潮', fromMs: 240_000, intervalMs: 620, batchSize: 16,
     weights: {
       runner: 0.25, crawler: 0.15, stalker: 0.2, walker: 0.15,
       bloodied: 0.05, headless: 0.05, tank: 0.05, bloater: 0.05, lurker: 0.05,
@@ -210,10 +212,10 @@ export const CORRIDOR_PHASES: readonly CorridorPhase[] = [
   },
 ];
 
-export const CORRIDOR_SURGE_START_MS = 30_000;
-export const CORRIDOR_SURGE_INTERVAL_MS = 30_000;
-export const CORRIDOR_SURGE_COUNT = 16;
-export const CORRIDOR_SURGE_GAP_MS = 90;
+export const CORRIDOR_SURGE_START_MS = 20_000;
+export const CORRIDOR_SURGE_INTERVAL_MS = 22_000;
+export const CORRIDOR_SURGE_COUNT = 30;
+export const CORRIDOR_SURGE_GAP_MS = 65;
 
 /** 血量随时间上涨:每 180 秒 +20%,上限 2 倍,只作用于新刷出的实例。 */
 export function getCorridorHealthScaling(elapsedMs: number): number {

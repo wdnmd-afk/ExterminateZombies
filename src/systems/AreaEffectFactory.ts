@@ -387,6 +387,10 @@ export class AreaEffectFactory {
   }
 
   destroy(): void {
+    this.clearTransientEffects();
+  }
+
+  clearTransientEffects(): void {
     for (const zone of this.lingerZones) {
       SoundManager.stopLoop(zone.soundHandle);
       this.releaseZoneSprite(zone);

@@ -12,7 +12,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   async create(): Promise<void> {
-    SaveManager.initialize();
+    await SaveManager.initialize();
     SoundManager.initialize(this.sound);
     const configErrors = validateGameConfig();
     if (configErrors.length > 0) {

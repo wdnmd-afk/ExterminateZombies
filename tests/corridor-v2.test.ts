@@ -5,14 +5,14 @@ import { activateCorridorAssault, advanceCorridor, advanceCorridorAlly, createCo
 describe('通道v2密集火线与奖励', () => {
   it('基础子弹射程覆盖整个战场对角线，同屏上限提高但仍有限', () => {
     expect(CORRIDOR_PROJECTILE_RANGE).toBeGreaterThan(Math.hypot(1280, 720));
-    expect(CORRIDOR_ENEMY_CAP).toBe(120);
+    expect(CORRIDOR_ENEMY_CAP).toBe(240);
   });
 
   it.each(Object.keys(CORRIDOR_CARDS) as CorridorCardKind[])('%s 需要持续投入，随成长与时间增加耐久', kind => {
     const run = createCorridorRun('rifle');
     const initial = getCorridorCardHealth(kind, run);
     expect(initial).toBe(CORRIDOR_CARDS[kind].hp);
-    expect(initial).toBeGreaterThanOrEqual(600);
+    expect(initial).toBeGreaterThanOrEqual(360);
     run.bonusProjectiles = 3;
     run.damageStacks = 2;
     const enhanced = getCorridorCardHealth(kind, run);
@@ -87,9 +87,9 @@ describe('队友左右随行编队', () => {
   it('新版纪录不会覆盖旧版成绩', () => {
     const records: CorridorRecords = { 'lane-v1': { rifle: { score: 10434, elapsedMs: 334396 } } };
     const run = createCorridorRun('rifle');
-    expect(CORRIDOR_VERSION).toBe('lane-v3');
+    expect(CORRIDOR_VERSION).toBe('lane-v5');
     expect(updateCorridorRecord(records, CORRIDOR_VERSION, run, 200)).toBe(true);
     expect(records['lane-v1'].rifle?.score).toBe(10434);
-    expect(records['lane-v3'].rifle?.score).toBe(200);
+    expect(records['lane-v5'].rifle?.score).toBe(200);
   });
 });

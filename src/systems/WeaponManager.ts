@@ -147,7 +147,7 @@ export class WeaponManager {
 
   private getEffectiveWeaponDef(weaponId: WeaponId): WeaponDef {
     const weapon = EnhancementManager.resolveWeaponDef(weaponId, this.state.player.activeEnhancements);
-    return this.state.mode === 'corridor' ? resolveCorridorWeapon(weapon) : weapon;
+    return this.state.mode === 'corridor' ? resolveCorridorWeapon(weapon, this.state.corridor) : weapon;
   }
 
   private get current(): WeaponDef {

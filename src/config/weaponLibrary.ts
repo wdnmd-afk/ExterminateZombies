@@ -1,6 +1,7 @@
 import { WEAPONS, type WeaponId } from './weapons';
 import type { WeaponDef } from './types';
 import { LEVELS } from './levels';
+import { CAMPAIGN_WEAPON_UNLOCK_LEVELS } from './campaignProgression';
 
 /**
  * 图鉴预览直接复用实机武器贴图。
@@ -179,21 +180,8 @@ export interface WeaponRewardSource {
  * 改成关卡阶段奖励后，每把武器都有确定的解锁节点，同时 SaveManager 记许可、跨局保留。
  */
 export function getWeaponRewardSources(weaponId: WeaponId): WeaponRewardSource[] {
-  const sources: WeaponRewardSource[] = [];
-  for (const level of LEVELS) {
-    level.waves.forEach((wave, index) => {
-      for (const reward of wave.rewards ?? []) {
-        if (reward.type !== 'weapon' || reward.weaponId !== weaponId) continue;
-        sources.push({
-          levelId: level.id,
-          levelName: level.name,
-          waveIndex: index + 1,
-          ammo: reward.ammo,
-        });
-      }
-    });
-  }
-  return sources;
+  const level = LEVELS[CAMPAIGN_WEAPON_UNLOCK_LEVELS[weaponId] - 1];
+  return level ? [{ levelId: level.id, levelName: level.name, waveIndex: level.waves.length + (level.boss ? 1 : 0), ammo: WEAPONS[weaponId].magazineSize }] : [];
 }
 
 export function getWeaponAcquisition(entry: WeaponLibraryEntry): WeaponAcquisitionInfo {
@@ -220,9 +208,9 @@ export function getWeaponAcquisition(entry: WeaponLibraryEntry): WeaponAcquisiti
     label: first ? '关卡奖励' : '暂无来源',
     lines: first
       ? [
-          `${first.levelName} · 阶段 ${first.waveIndex} 通过后解锁`,
-          `首次交付携带 ${first.ammo} 发备弹`,
-          ...(sources.length > 1 ? [`另有 ${sources.length - 1} 处补给节点`] : []),
+          `${first.levelName} · 完整通关后解锁`,
+          '解锁后可在后续关卡或无尽模式整备',
+          '前期关卡限制军械类型与出战槽位',
         ]
       : ['当前关卡奖励表中没有该武器来源'],
   };

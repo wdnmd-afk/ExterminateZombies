@@ -10,6 +10,7 @@ import {
 } from '../config/characters';
 import type { WeaponId } from '../config/weapons';
 import { WEAPONS } from '../config/weapons';
+import { normalizeCampaignLoadout } from '../config/campaignProgression';
 import {
   createKillSourceLedger,
   type KillSource,
@@ -124,10 +125,10 @@ export function createInitialState(
   // 狂潮与通道都走预设编队:测试解锁旗不能把 17 武器塞进固定预设,
   // 否则「开局只有预设武器,靠卡片逐步成长」的核心循环直接失效。
   const presetMode = mode === 'frenzy' || mode === 'corridor';
-  const forcedTestLoadout = !presetMode && TESTING_FLAGS.unlockAllWeapons;
-  const expandedReserveEnabled = !presetMode && (forcedTestLoadout || isDeveloperCheatEnabled());
+  const forcedTestLoadout = !presetMode && mode !== 'level' && TESTING_FLAGS.unlockAllWeapons;
+  const expandedReserveEnabled = !presetMode && mode !== 'level' && (forcedTestLoadout || isDeveloperCheatEnabled());
   const allWeaponIds = Object.keys(WEAPONS) as WeaponId[];
-  const ownedWeapons = normalizeWeaponLoadout(
+  const ownedWeapons = mode === 'level' ? normalizeCampaignLoadout(levelId, requestedLoadout, allWeaponIds) : normalizeWeaponLoadout(
     forcedTestLoadout ? TESTING_WEAPON_ORDER.slice(0, MAX_WEAPON_LOADOUT_SIZE) : requestedLoadout,
     allWeaponIds,
   );

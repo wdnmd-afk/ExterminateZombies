@@ -1,6 +1,9 @@
 import { LEVEL_TEMPLATES, type LevelTemplate } from './levelTemplates';
 import type { LevelDef, WaveDef, WaveEnemyEntry, WaveRewardDef } from './types';
 import { ZOMBIES, type NormalZombieId, type ZombieId } from './zombies';
+import { getCampaignSlotLimit, getCampaignWeaponRewards } from './campaignProgression';
+import { WEAPONS } from './weapons';
+import { applyCampaignElites, getCampaignEliteHint } from './campaignElites';
 
 interface CampaignMission {
   template: number;
@@ -104,8 +107,8 @@ function stationGroups(): WaveEnemyEntry[][][] {
 }
 
 function getRewards(template: LevelTemplate, levelNumber: number, stageIndex: number, stageCount: number): WaveRewardDef[] {
-  const rewards = levelNumber <= 10 ? structuredClone(template.stages[stageIndex].rewards) : [];
-  if (levelNumber <= 2) return rewards;
+  const rewards = levelNumber <= 10 ? structuredClone(template.stages[stageIndex].rewards).filter(reward => reward.type !== 'weapon') : [];
+  if (levelNumber === 2) return [...rewards, { type: 'resupply', magazines: 2 }];
   const hasBoss = BOSSES[levelNumber] !== undefined;
   if (stageIndex < stageCount - 1 || hasBoss) {
     rewards.push({ type: 'resupply', magazines: levelNumber >= 11 ? 3 : 2 });
@@ -113,7 +116,7 @@ function getRewards(template: LevelTemplate, levelNumber: number, stageIndex: nu
   if (stageIndex === 1 && !rewards.some((reward) => reward.type === 'medicine')) {
     rewards.push({ type: 'medicine', medicineId: 'medkit', amount: 1 });
   }
-  if ((stageIndex === 0 || stageIndex === 2) && !rewards.some((reward) => reward.type === 'enhancement')) {
+  if ((stageIndex === 0 || stageIndex === 2) && (stageIndex < stageCount - 1 || hasBoss) && !rewards.some((reward) => reward.type === 'enhancement')) {
     rewards.push({ type: 'enhancement' });
   }
   return rewards;
@@ -121,7 +124,7 @@ function getRewards(template: LevelTemplate, levelNumber: number, stageIndex: nu
 
 function createWaves(template: LevelTemplate, mission: CampaignMission, levelNumber: number): WaveDef[] {
   const stageCount = levelNumber > 10 ? 5 : template.stages.length;
-  const maxCap = Math.min(40, 10 + Math.ceil((levelNumber - 1) * 30 / 29));
+  const maxCap = Math.min(64, 12 + Math.ceil((levelNumber - 1) * 52 / 29));
   const baseInterval = 820 - (levelNumber - 1) * 16;
   const stageWeight = stageCount * 4 + stageCount * (stageCount - 1) / 2;
   return Array.from({ length: stageCount }, (_, stageIndex): WaveDef => {
@@ -138,20 +141,25 @@ function createWaves(template: LevelTemplate, mission: CampaignMission, levelNum
       else mix.push({ type: mission.support, weight: 4 });
     }
     const budget = REGULAR_HEALTH_BUDGETS[levelNumber - 1] * (stageIndex + 4) / stageWeight;
-    const groups = levelNumber === 2 ? stationGroups()[stageIndex] : splitEnemies(fitEnemies(mix, budget, 70 + levelNumber * 0.6));
+    const groups = applyCampaignElites(
+      levelNumber === 2 ? stationGroups()[stageIndex] : splitEnemies(fitEnemies(mix, budget, 70 + levelNumber * 0.6)),
+      levelNumber, stageIndex, stageCount,
+    );
+    const eliteHint = getCampaignEliteHint(levelNumber, stageIndex, stageCount);
     const stageProgress = stageIndex / (stageCount - 1);
     return {
       startDelay: stageIndex === 0 ? 2200 : 3200,
       objective: {
         label: STAGE_LABELS[stageIndex],
         title: `STAGE ${stageIndex + 1} · ${mission.name}`,
-        subtitle: `${['建立清群路线', '处理侧翼压力', '集中火力破阵', '换位持续推进', '清场完成任务'][stageIndex]} · ${mission.tactic}`,
+        subtitle: eliteHint || `${['建立清群路线', '处理侧翼压力', '集中火力破阵', '换位持续推进', '清场完成任务'][stageIndex]} · ${mission.tactic}`,
         accent: stageIndex === stageCount - 1 ? 0xff9236 : 0xfbc02d,
       },
       segments: groups.map((enemies, segmentIndex) => ({
         enemies,
         spawnInterval: baseInterval + Math.round((1 - stageProgress) * 120) + (segmentIndex === 0 ? 80 : 0),
-        leadIn: segmentIndex === 0 ? 0 : 1800,
+        leadIn: segmentIndex === 0 ? 0 : levelNumber <= 2 ? 1800 : 1200,
+        batchSize: levelNumber === 2 ? 1 : levelNumber <= 5 ? segmentIndex === 0 ? 1 : 2 : levelNumber <= 15 ? 2 : segmentIndex === 0 ? 2 : 3,
         concurrentCap: Math.max(6, maxCap - (stageCount - stageIndex - 1) - (segmentIndex === 0 ? 2 : 0)),
       })),
       rewards: getRewards(template, levelNumber, stageIndex, stageCount),
@@ -173,7 +181,7 @@ export function createCampaignLevels(): LevelDef[] {
     return {
       id,
       name: `第${levelNumber}关:${mission.name}`,
-      briefing: levelNumber <= 9 ? template.briefing : `${mission.tactic}。\n第${Math.ceil(levelNumber / 5)}章 · ${boss ? '阶段补给后迎战首领' : '按阶段稳步清场，保持火力与退路'}。`,
+      briefing: `${mission.tactic}。\n第${Math.ceil(levelNumber / 5)}章 · 出战上限 ${getCampaignSlotLimit(id)} 槽 · ${getCampaignWeaponRewards(id).length ? `通关解锁 ${getCampaignWeaponRewards(id).map(weapon => WEAPONS[weapon].name).join(' / ')}` : boss ? '清场后迎战首领' : '后段成组增援，保持退路'}。`,
       environmentId: template.id,
       props: template.props.map(transform),
       obstacles: template.obstacles?.map((obstacle) => ({

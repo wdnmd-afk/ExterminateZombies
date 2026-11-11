@@ -12,9 +12,6 @@ import {
   CORRIDOR_ENEMY_CAP,
   CORRIDOR_FIRST_SPAWN_MS,
   CORRIDOR_ITEM_CARD_FIRST_AT_MS,
-  CORRIDOR_ITEM_CARD_INTERVAL_MS,
-  CORRIDOR_ALLY_CARD_FIRST_AT_MS,
-  CORRIDOR_ALLY_CARD_INTERVAL_MS,
   CORRIDOR_LANE,
   CORRIDOR_PHASES,
   CORRIDOR_SPAWN_X,
@@ -23,9 +20,10 @@ import {
   CORRIDOR_SURGE_INTERVAL_MS,
   CORRIDOR_SURGE_START_MS,
   getCorridorHealthScaling,
-  type CorridorCardKind,
-  type CorridorRewardLane,
 } from '../config/corridor';
+import { CORRIDOR_CHOICE_INTERVAL_MS, CORRIDOR_CHOICE_RETRY_MS } from '../config/corridorBuilds';
+import { CORRIDOR_ELITES, CORRIDOR_ELITE_FIRST_MS, CORRIDOR_ELITE_INTERVAL_MS, CORRIDOR_ELITE_LIMIT } from '../config/corridorElites';
+import type { CorridorChoiceKind } from './CorridorChoiceRules';
 import { isBossZombie, ZOMBIES, type ZombieId } from '../config/zombies';
 import type { ZombieScaling } from '../config/types';
 import type { Zombie } from '../entities/Zombie';
@@ -34,7 +32,8 @@ import {
   finishCorridor,
   isCorridorRunning,
   resolveCorridorPhase,
-  resolveCorridorRewardKind,
+  completeCorridorRound,
+  getCorridorBossGoal,
   type CorridorPhaseSummary,
   type CorridorRun,
 } from './CorridorRules';
@@ -47,10 +46,12 @@ interface CorridorHooks {
   /** 只读僵尸列表,供突破扫描。 */
   getActiveZombies: () => readonly Zombie[];
   /** 请求往对应通道投一张卡;返回 false 表示池满或被拒。 */
-  spawnCard: (kind: CorridorCardKind, lane?: CorridorRewardLane) => boolean;
+  spawnChoice: (kind: CorridorChoiceKind) => boolean;
+  onCheckpoint: () => void;
   getPlayerPosition: () => { x: number; y: number };
   onBossSpawn: (boss: Zombie) => void;
   onBossDefeated: (boss: Zombie) => void;
+  onEliteDefeated: (elite: Zombie) => void;
   announce: (title: string, detail: string) => void;
   /** 有一只僵尸越过了突破线;GameScene 负责终局。 */
   onBreach: (zombie: Zombie) => void;
@@ -68,10 +69,11 @@ export class CorridorDirector {
   private nextSurgeAt = CORRIDOR_SURGE_START_MS;
   private surgeQueue = 0;
   private nextSurgeSpawnAt = 0;
-  private nextItemCardAt = CORRIDOR_ITEM_CARD_FIRST_AT_MS;
-  private nextAllyCardAt = CORRIDOR_ALLY_CARD_FIRST_AT_MS;
-  private itemCardSerial = 0;
-  private supportCardSerial = 0;
+  private nextChoiceAt = CORRIDOR_ITEM_CARD_FIRST_AT_MS;
+  private nextEliteAt = CORRIDOR_ELITE_FIRST_MS;
+  private eliteIndex = 0;
+  private readonly eliteLives = new WeakMap<Zombie, number>();
+  private readonly marchingLanes = new WeakMap<Zombie, { token: number; y: number }>();
   private nextBossAt = CORRIDOR_FIRST_BOSS_MS;
   private bossIndex = 0;
   private bossWarning = false;
@@ -87,14 +89,19 @@ export class CorridorDirector {
   start(): void {
     const phase = CORRIDOR_PHASES[0];
     this.nextSpawnAt = CORRIDOR_FIRST_SPAWN_MS;
-    this.hooks.announce('通道防线 · 无尽尸潮', '守住主通道,漏一只即失败;打穿漂移卡拿火力');
-    if (phase) this.hooks.announce(`第 1 阶段 · ${phase.name}`, '密集尸潮压境 · 打穿奖励卡，召集左右队友');
+    if (phase) this.hooks.announce('尸潮压境 · 先选武器', '上路击破补给后选枪 · 六槽满编再抽强化 · 精英先于首领进场');
   }
 
   update(): void {
     const { run } = this.hooks;
     if (!isCorridorRunning(run)) return;
+    if (run.checkpointPending) {
+      this.updateBreach();
+      if (completeCorridorRound(run, this.hooks.enemyCount())) this.hooks.onCheckpoint();
+      return;
+    }
     this.updateBoss();
+    this.updateElites();
     this.announcePhaseChanged();
     this.updateSpawning();
     this.updateSurge();
@@ -102,13 +109,10 @@ export class CorridorDirector {
     this.updateBreach();
   }
 
-  /**
-   * 主通道僵尸永远朝突破点行军:直线冲刺在两点之间天然贴着通道中线,
-   * 拼 separation 不至于跨界。
-   */
   getSeekTarget(zombie: Zombie): { x: number; y: number } {
-    if (isBossZombie(zombie.def.id)) return this.hooks.getPlayerPosition();
-    return { x: CORRIDOR_BREACH_X, y: CORRIDOR_LANE.main.centerY };
+    if (isBossZombie(zombie.def.id) || zombie.elite) return this.hooks.getPlayerPosition();
+    const lane = this.marchingLanes.get(zombie);
+    return { x: CORRIDOR_BREACH_X, y: lane?.token === zombie.getLifecycleToken() ? lane.y : Math.max(270, Math.min(450, zombie.y)) };
   }
 
   /**
@@ -133,12 +137,36 @@ export class CorridorDirector {
   }
 
   onDeath(zombie: Zombie): void {
+    if (zombie.elite && isCorridorRunning(this.hooks.run) && this.eliteLives.get(zombie) === zombie.getLifecycleToken()) {
+      this.eliteLives.delete(zombie);
+      this.hooks.run.elitesDefeated += 1;
+      this.nextChoiceAt = Math.min(this.nextChoiceAt, this.hooks.run.elapsedMs + 1000);
+      this.hooks.onEliteDefeated(zombie);
+    }
     if (zombie !== this.activeBoss || !isCorridorRunning(this.hooks.run)) return;
     this.activeBoss = null;
     this.hooks.run.bossesDefeated += 1;
+    if (this.hooks.run.bossesDefeated >= getCorridorBossGoal(this.hooks.run)) this.hooks.run.checkpointPending = true;
     this.bossPriorityUntilMs = this.hooks.run.elapsedMs + 2000;
     this.nextBossAt = Math.max(this.nextBossAt, this.hooks.run.elapsedMs + CORRIDOR_BOSS_BREATHER_MS);
     this.hooks.onBossDefeated(zombie);
+    if (this.hooks.run.checkpointPending) this.hooks.announce('首领目标已达成', '清理剩余感染体后结算 · 也可保留构筑继续挑战');
+  }
+
+  private updateElites(): void {
+    const { run } = this.hooks;
+    if (run.elapsedMs < this.nextEliteAt || this.hooks.enemyCount() >= CORRIDOR_ENEMY_CAP - (this.activeBoss ? 0 : 1)) return;
+    if (this.hooks.getActiveZombies().filter(zombie => zombie.active && zombie.elite).length >= CORRIDOR_ELITE_LIMIT) return;
+    const encounter = CORRIDOR_ELITES[this.eliteIndex % CORRIDOR_ELITES.length];
+    const elite = this.hooks.spawn(encounter.type, { x: CORRIDOR_SPAWN_X, y: CORRIDOR_LANE.main.centerY + (this.eliteIndex % 2 === 0 ? -70 : 70) }, {
+      healthMultiplier: encounter.healthMultiplier * getCorridorHealthScaling(run.elapsedMs),
+      damageMultiplier: 1, movementMultiplier: encounter.movementMultiplier, elite: encounter.elite,
+    });
+    this.eliteLives.set(elite, elite.getLifecycleToken());
+    run.elitesSpawned += 1;
+    this.eliteIndex += 1;
+    this.nextEliteAt = run.elapsedMs + CORRIDOR_ELITE_INTERVAL_MS;
+    if (run.elapsedMs >= this.bossPriorityUntilMs) this.hooks.announce(encounter.elite.name, encounter.hint);
   }
 
   private updateBoss(): void {
@@ -179,7 +207,7 @@ export class CorridorDirector {
     this.nextSpawnAt = run.elapsedMs + summary.phase.intervalMs;
     const count = this.activeBoss ? Math.ceil(summary.phase.batchSize * CORRIDOR_BOSS_ESCORT_FACTOR) : summary.phase.batchSize;
     for (let index = 0; index < count; index += 1) {
-      if (this.hooks.enemyCount() >= CORRIDOR_ENEMY_CAP - (this.activeBoss ? 0 : 1)) return;
+      if (this.hooks.enemyCount() >= CORRIDOR_ENEMY_CAP - 4) return;
       this.spawnFromPhase(summary.phase.weights);
     }
   }
@@ -195,32 +223,16 @@ export class CorridorDirector {
     if (this.surgeQueue <= 0 || run.elapsedMs < this.nextSurgeSpawnAt) return;
     this.nextSurgeSpawnAt = run.elapsedMs + CORRIDOR_SURGE_GAP_MS;
     this.surgeQueue -= 1;
-    if (this.hooks.enemyCount() < CORRIDOR_ENEMY_CAP - (this.activeBoss ? 0 : 1)) {
+    if (this.hooks.enemyCount() < CORRIDOR_ENEMY_CAP - 4) {
       this.spawnAt('walker');
     }
   }
 
   private updateCards(): void {
     const { run } = this.hooks;
-    if (run.elapsedMs >= this.nextItemCardAt) {
-      this.nextItemCardAt = run.elapsedMs + CORRIDOR_ITEM_CARD_INTERVAL_MS;
-      this.requestItemCard();
-    }
-    if (run.elapsedMs >= this.nextAllyCardAt) {
-      this.nextAllyCardAt = run.elapsedMs + CORRIDOR_ALLY_CARD_INTERVAL_MS;
-      const fallback = this.supportCardSerial % 2 === 0 ? 'barrage' : 'supply';
-      const kind = resolveCorridorRewardKind('ally', run, true, fallback);
-      if (this.hooks.spawnCard(kind, 'ally') && kind !== 'ally') this.supportCardSerial += 1;
-    }
-  }
-
-  /** 道具通道均匀轮转四类卡;被拒(池满)不消耗序列,下一轮重试同一类。 */
-  private requestItemCard(): void {
-    const kinds: readonly CorridorCardKind[] = ['projectile', 'weapon', 'damage', 'supply'];
-    const kind = resolveCorridorRewardKind(kinds[this.itemCardSerial % kinds.length], this.hooks.run, true, this.itemCardSerial % 2 === 0 ? 'barrage' : 'supply');
-    if (this.hooks.spawnCard(kind, 'item')) {
-      this.itemCardSerial += 1;
-    }
+    if (run.elapsedMs < this.nextChoiceAt) return;
+    const spawned = this.hooks.spawnChoice('arsenal');
+    this.nextChoiceAt = run.elapsedMs + (spawned ? CORRIDOR_CHOICE_INTERVAL_MS : CORRIDOR_CHOICE_RETRY_MS);
   }
 
   private updateBreach(): void {
@@ -228,7 +240,7 @@ export class CorridorDirector {
     if (this.hooks.enemyCount() <= 0) return;
     // 突破扫描交给 GameScene 的僵尸遍历太远;直接扫池是 O(cap),可接受。
     for (const zombie of this.hooks.getActiveZombies()) {
-      if (!zombie.active || isBossZombie(zombie.def.id)) continue;
+      if (!zombie.active || isBossZombie(zombie.def.id) || zombie.elite) continue;
       if (zombie.x <= CORRIDOR_BREACH_X) {
         this.breachAnnounced = true;
         finishCorridor(this.hooks.run, 'breached');
@@ -250,10 +262,11 @@ export class CorridorDirector {
       healthMultiplier: getCorridorHealthScaling(this.hooks.run.elapsedMs),
       damageMultiplier: 1,
     };
-    this.hooks.spawn(id, {
+    const zombie = this.hooks.spawn(id, {
       x: CORRIDOR_SPAWN_X,
       y: CORRIDOR_LANE.main.centerY + jitter,
     }, scaling);
+    this.marchingLanes.set(zombie, { token: zombie.getLifecycleToken(), y: CORRIDOR_LANE.main.centerY + jitter });
   }
 }
 

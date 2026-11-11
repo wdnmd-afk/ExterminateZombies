@@ -61,8 +61,12 @@ export async function startAcceptanceSession(runId, port, options = {}) {
   metadata.sourceHashes['src/config/lateCampaignMoments.ts'] = createHash('sha256').update(readFileSync(join(workspace, 'src/config/lateCampaignMoments.ts'))).digest('hex');
   metadata.sourceHashes['src/scenes/HUDScene.ts'] = createHash('sha256').update(readFileSync(join(workspace, 'src/scenes/HUDScene.ts'))).digest('hex');
   metadata.sourceHashes['src/entities/Bullet.ts'] = createHash('sha256').update(readFileSync(join(workspace, 'src/entities/Bullet.ts'))).digest('hex');
+  metadata.sourceHashes['src/config/campaignElites.ts'] = createHash('sha256').update(readFileSync(join(workspace, 'src/config/campaignElites.ts'))).digest('hex');
+  for (const path of ['src/systems/BrowserSaveDatabase.ts', 'src/systems/SaveManager.ts', 'src/systems/CampaignProgress.ts', 'src/systems/GameState.ts', 'src/config/campaignProgression.ts', 'src/config/campaign.ts', 'src/systems/WaveManager.ts', 'src/scenes/BootScene.ts', 'src/scenes/LevelClearScene.ts']) {
+    if (existsSync(join(workspace, path))) metadata.sourceHashes[path] = createHash('sha256').update(readFileSync(join(workspace, path))).digest('hex');
+  }
   // 通道模式用例单独留存其源码指纹，便于回溯本批读数对应的代码。
-  for (const path of ['src/config/corridor.ts', 'src/systems/CorridorRules.ts', 'src/systems/CorridorDirector.ts', 'src/entities/CorridorCard.ts', 'src/entities/Ally.ts', 'src/scenes/CorridorPreparationScene.ts', 'src/scenes/CorridorResultScene.ts']) {
+  for (const path of ['src/config/corridor.ts', 'src/config/corridorBuilds.ts', 'src/config/corridorElites.ts', 'src/systems/CorridorProgression.ts', 'src/systems/CorridorChoiceRules.ts', 'src/systems/CorridorRules.ts', 'src/systems/CorridorDirector.ts', 'src/entities/CorridorCard.ts', 'src/entities/Ally.ts', 'src/scenes/CorridorPreparationScene.ts', 'src/scenes/CorridorResultScene.ts', 'src/entities/Zombie.ts', 'src/systems/EnemyAbilitySystem.ts', 'scripts/cdp-corridor-fixture.mjs']) {
     if (existsSync(join(workspace, path))) metadata.sourceHashes[path] = createHash('sha256').update(readFileSync(join(workspace, path))).digest('hex');
   }
   const close = async () => {

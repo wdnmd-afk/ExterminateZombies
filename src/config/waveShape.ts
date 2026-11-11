@@ -36,7 +36,7 @@ export function getWaveSpawnDurationMs(wave: WaveDef): number {
   return getWaveSegments(wave).reduce(
     (total, segment) => total
       + segment.leadIn
-      + segment.enemies.reduce((sum, entry) => sum + entry.count, 0) * segment.spawnInterval,
+      + Math.ceil(segment.enemies.reduce((sum, entry) => sum + entry.count, 0) / (segment.batchSize ?? 1)) * segment.spawnInterval,
     0,
   );
 }

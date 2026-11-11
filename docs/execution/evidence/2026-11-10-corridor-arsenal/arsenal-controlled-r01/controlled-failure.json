@@ -1,0 +1,252 @@
+{
+  "message": "crate disappeared without choice",
+  "stack": "Error: crate disappeared without choice\n    at shootCrate (file:///G:/github/ExterminateZombies/scripts/cdp-corridor-arsenal-acceptance.mjs:31:25)\n    at async file:///G:/github/ExterminateZombies/scripts/cdp-corridor-arsenal-acceptance.mjs:86:20",
+  "results": {
+    "weapons": [
+      {
+        "before": [
+          "pistol",
+          "rifle"
+        ],
+        "chosen": "aa12",
+        "after": [
+          "pistol",
+          "rifle",
+          "aa12"
+        ],
+        "equipped": "aa12",
+        "frozenElapsed": 3723.080000000001
+      }
+    ],
+    "elites": []
+  },
+  "state": {
+    "active": [
+      "GameScene",
+      "HUDScene"
+    ],
+    "frame": 629,
+    "fps": 59.075703859329224,
+    "score": 600,
+    "stats": {
+      "kills": 0,
+      "elapsedMs": 6056.249999999999
+    },
+    "mode": "corridor",
+    "corridor": {
+      "presetId": "rifle",
+      "phase": "running",
+      "elapsedMs": 6056.249999999999,
+      "seed": 2122552182,
+      "randomState": 2955103220,
+      "buildId": null,
+      "buildLevel": 0,
+      "choiceSerial": 3,
+      "activeChoiceId": null,
+      "choicesMade": [
+        {
+          "at": 1883.2199999999998,
+          "offerId": "arsenal:weapon",
+          "label": "选择武器"
+        },
+        {
+          "at": 3723.080000000001,
+          "offerId": "arsenal:weapon",
+          "label": "选择武器"
+        },
+        {
+          "at": 3723.080000000001,
+          "offerId": "weapon:aa12",
+          "label": "AA-12"
+        },
+        {
+          "at": 6056.249999999999,
+          "offerId": "arsenal:weapon",
+          "label": "选择武器"
+        }
+      ],
+      "allyRoles": [],
+      "round": 0,
+      "checkpointPending": false,
+      "assaultUntilMs": 0,
+      "assaultReadyAtMs": 0,
+      "shield": 0,
+      "shieldUntilMs": 0,
+      "shieldAbsorbed": 0,
+      "suppliesCollected": 0,
+      "barragesUsed": 0,
+      "bossesSpawned": 0,
+      "bossesDefeated": 0,
+      "elitesSpawned": 0,
+      "elitesDefeated": 0,
+      "bonusProjectiles": 0,
+      "damageStacks": 0,
+      "alliesSummoned": 0,
+      "cardKills": 3,
+      "cardScore": 600,
+      "recordEligible": false
+    },
+    "status": {
+      "elapsedMs": 6056.249999999999,
+      "phaseIndex": 0,
+      "phaseName": "压境",
+      "bonusProjectiles": 0,
+      "damageStacks": 0,
+      "allies": 0,
+      "maxAllies": 4,
+      "cardKills": 3,
+      "shield": 0,
+      "shieldRemainingMs": 0,
+      "bossesDefeated": 0,
+      "bossGoal": 3,
+      "buildName": "构筑待选",
+      "buildLevel": 0,
+      "clearing": false,
+      "weaponCount": 3,
+      "enhancementCount": 0,
+      "enemies": 0,
+      "elitesAlive": 0,
+      "elitesDefeated": 0
+    },
+    "skill": {
+      "name": "齐射指令",
+      "description": "全队集火 5.5 秒：射击间隔缩短 35%，伤害提高 25%。",
+      "ready": true,
+      "active": false,
+      "cooldownRemaining": 0,
+      "cooldownProgress": 1,
+      "activeRemaining": 0,
+      "activeDuration": 5500,
+      "accentColor": 16760153
+    },
+    "boss": null,
+    "weapon": {
+      "id": "aa12",
+      "name": "AA-12",
+      "damage": 19,
+      "fireRate": 270,
+      "magazineSize": 20,
+      "reloadTime": 2600,
+      "bulletSpeed": 680,
+      "spread": 15,
+      "pellets": 8,
+      "penetration": 1,
+      "auto": true,
+      "ammoType": "shell",
+      "range": 1597,
+      "color": 16756838,
+      "infiniteAmmo": false,
+      "canHeadshot": true,
+      "headshotChanceBonus": 0,
+      "headshotMultiplier": 2,
+      "knockback": 95,
+      "executeThreshold": 0.22,
+      "mobility": {
+        "carry": 0.9,
+        "reload": 0.55,
+        "sustainedFire": 0.72,
+        "braceRampMs": 600
+      },
+      "movementPenalty": 0.8,
+      "damageDropoff": [
+        {
+          "distance": 0,
+          "multiplier": 1
+        },
+        {
+          "distance": 170,
+          "multiplier": 0.68
+        },
+        {
+          "distance": 270,
+          "multiplier": 0.34
+        }
+      ]
+    },
+    "medicines": {
+      "bandage": 2,
+      "medkit": 1,
+      "energy_drink": 1
+    },
+    "ownedWeapons": [
+      "pistol",
+      "rifle",
+      "aa12"
+    ],
+    "enhancements": [],
+    "selection": null,
+    "player": {
+      "x": 120,
+      "y": 360,
+      "health": 85,
+      "maxHealth": 85,
+      "bodyX": 120,
+      "velocityX": 0
+    },
+    "diagnostics": {
+      "capturedAt": 25220.6,
+      "mode": "corridor",
+      "waveNumber": 0,
+      "gameEnded": false,
+      "pauseReason": "cardSelection",
+      "player": {
+        "characterId": "eagle_eye",
+        "health": 85,
+        "maxHealth": 85,
+        "x": 120,
+        "y": 360,
+        "currentWeaponId": "aa12",
+        "ownedWeapons": [
+          "pistol",
+          "rifle",
+          "aa12"
+        ],
+        "ammoInMag": 13,
+        "ammoReserve": {
+          "light": 0,
+          "heavy": 30,
+          "shell": 20,
+          "explosive": 0,
+          "belt": 0,
+          "fuel": 0,
+          "energy": 0
+        }
+      },
+      "wave": {
+        "waveIndex": -1,
+        "segmentIndex": -1,
+        "segmentCount": 0,
+        "concurrentCap": null,
+        "pendingInSegment": 0,
+        "state": "complete",
+        "endless": null
+      },
+      "overdrive": null,
+      "objects": {
+        "zombies": 0,
+        "bullets": 29,
+        "enemyProjectiles": 0,
+        "props": 0,
+        "damageNumbers": 0,
+        "corpses": 0,
+        "lingerZones": 0,
+        "enemyBlasts": 0
+      },
+      "activeEnemies": {},
+      "damageEvents": []
+    },
+    "zombies": [],
+    "cards": [],
+    "projectiles": [],
+    "warnings": [],
+    "allies": [],
+    "lanes": {
+      "item": 120,
+      "main": 360,
+      "ally": 600,
+      "breach": 72
+    },
+    "allyBullets": 0,
+    "records": 8
+  }
+}

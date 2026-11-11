@@ -449,10 +449,19 @@ export interface ZombieDef {
  * `damageMultiplier` 必须封顶（见 `getEndlessBossScaling`）：角色血量只有 80–140，
  * 而 Boss 技能伤害本就在 20–34，无上限的伤害缩放会直接变成秒杀。
  */
+export interface ZombieEliteDef {
+  id: string;
+  name: string;
+  color: number;
+  scale: number;
+  ability: ZombieAbilityDef;
+}
+
 export interface ZombieScaling {
   healthMultiplier: number;
   damageMultiplier: number;
   movementMultiplier?: number;
+  elite?: ZombieEliteDef;
 }
 
 // ——— 道具 / 场景物 ———
@@ -480,6 +489,8 @@ export interface ItemDef {
 export interface WaveEnemyEntry {
   type: ZombieId;
   count: number;
+  /** 仅作用于本条目生成的实例，不改变同类型普通敌人或召唤物。 */
+  scaling?: ZombieScaling;
 }
 
 /** 无尽模式的十波章节节奏类型。 */
@@ -520,6 +531,7 @@ export interface EndlessWaveMeta {
  */
 export interface WaveSegmentDef {
   enemies: WaveEnemyEntry[];
+  batchSize?: number;
   /** 段落内两只之间的生成间隔(毫秒)。 */
   spawnInterval: number;
   /** 进入本段落前的静默时间(毫秒)，用于制造喘息与积压。首个段落通常为 0，由阶段 startDelay 承担。 */

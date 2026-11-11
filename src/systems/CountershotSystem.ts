@@ -92,6 +92,10 @@ export class CountershotSystem {
     }
   }
 
+  clearProjectiles(): void {
+    this.pool.forEachActive(projectile => projectile.despawn());
+  }
+
   destroy(): void {
     for (const collider of this.colliders) {
       if (collider.world) collider.destroy();

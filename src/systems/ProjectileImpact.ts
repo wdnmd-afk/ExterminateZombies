@@ -13,4 +13,8 @@ export class ProjectileImpact {
     this.effect = null;
     return effect;
   }
+
+  getDamage(): number {
+    return this.effect?.damage ?? 0;
+  }
 }

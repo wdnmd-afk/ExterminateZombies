@@ -44,8 +44,8 @@ export class CorridorPreparationScene extends Phaser.Scene {
     this.add.rectangle(0, GAME_HEIGHT / 2, 8, GAME_HEIGHT, 0x8fe8ff).setOrigin(0, 0.5);
     this.add.text(64, 42, 'CORRIDOR  //  LANE PROTOCOL', { fontFamily: UI_FONT_FAMILY, fontSize: '16px', color: '#8fe8ff' });
     this.add.text(64, 84, '通道模式', { fontFamily: UI_FONT_FAMILY, fontSize: '52px', color: '#f4eedd', fontStyle: 'bold' });
-    this.add.text(64, 160, '清尸潮、打首领，抢补给反击。', { fontFamily: UI_FONT_FAMILY, fontSize: '24px', color: '#f4eedd' });
-    this.add.text(64, 210, '60秒首领进场并跨道追击，侧道不再是安全区。\n无限备弹但齐射会耗弹匣；满编下路改发战术支援。\n护盾补给接续爆发，火力扫线清掉中远道尸潮。', {
+    this.add.text(64, 160, '先选满武器，再抽强化，顶住整条通道的尸潮。', { fontFamily: UI_FONT_FAMILY, fontSize: '24px', color: '#f4eedd' });
+    this.add.text(64, 210, '上路击破补给后选枪，六槽满编才开放四选一强化。\n下路抢队友与支援；同组只能拿一边，别让尸潮漏过去。\n18秒起精英轮番进场：冲锋、双重轰炸、召唤快尸。', {
       fontFamily: UI_FONT_FAMILY, fontSize: '17px', color: '#a9a5ad', lineSpacing: 10,
     });
     CORRIDOR_PRESET_IDS.forEach((id, index) => {
@@ -61,7 +61,7 @@ export class CorridorPreparationScene extends Phaser.Scene {
       wordWrap: { width: 380, useAdvancedWrap: true },
     });
     this.record = this.add.text(520, 495, '', { fontFamily: UI_FONT_FAMILY, fontSize: '17px', color: '#8fe8ff' });
-    this.add.text(64, 561, '全局无震屏 · 首领追击 · 反击补给 · 满编换支援 · lane-v3 独立纪录', {
+    this.add.text(64, 561, '无限备弹 / 保留换弹 · 首领90秒进场 · 三首领后可结算 · 漏怪即失败', {
       fontFamily: UI_FONT_FAMILY, fontSize: '16px', color: '#8e8b92',
     });
     createActionButton(this, { x: 390, y: 634, width: 330, height: 58, label: '返回主页', primary: false, onSelect: () => this.back() });
@@ -76,7 +76,7 @@ export class CorridorPreparationScene extends Phaser.Scene {
     for (const [presetId, row] of this.rows) row.setSelected(presetId === id);
     const preset = CORRIDOR_PRESETS[id];
     const character = getCharacterDef(preset.characterId);
-    this.detail.setText(`${character.codename}  /  ${WEAPONS[preset.weaponId].name}\n${preset.description}\n无限备弹 · 保留换弹\n齐射指令 · 全队增伤提速`);
+    this.detail.setText(`${character.codename}  /  ${WEAPONS[preset.weaponId].name}\n${preset.description}\n补给选枪 · 满六槽后抽强化\n齐射指令 · 全队增伤提速`);
     this.portrait.setTexture(CHARACTER_PORTRAIT_TEXTURE_KEYS[preset.characterId]);
     this.portrait.setScale(Math.min(220 / this.portrait.width, 260 / this.portrait.height));
     const records = normalizeCorridorRecords(SaveManager.load<unknown>(SAVE_KEYS.corridorRecords, {}));

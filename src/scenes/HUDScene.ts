@@ -31,6 +31,7 @@ import { GAME_WEAPON_TEXTURE_KEYS } from '../systems/WeaponAssetManager';
 import { MEDICINE_TEXTURE_KEYS, PROP_TEXTURE_KEYS } from '../systems/EnvironmentAssetManager';
 import { ENHANCEMENTS } from '../config/enhancements';
 import { MAX_WEAPON_LOADOUT_SIZE } from '../config/loadout';
+import { getCampaignSlotLimit } from '../config/campaignProgression';
 import type { HudSidebarTier } from '../ui/displayLayout';
 import { getCharacterDef } from '../config/characters';
 import {
@@ -572,13 +573,11 @@ export class HUDScene extends Phaser.Scene {
     const status = this.gameScene.getCorridorStatus();
     if (!status) return;
     this.modeText.setText(`通道 ${formatCorridorTime(status.elapsedMs)}`).setColor('#8fe8ff');
-    this.waveText.setText(`第 ${status.phaseIndex + 1} 阶段 · ${status.phaseName}`);
+    this.waveText.setText(`${status.weaponCount < 6 ? `军械 ${status.weaponCount}/6` : `强化 ${status.enhancementCount}`}\n${status.clearing ? '清场' : '尸潮'} ${status.enemies} · 精英 ${status.elitesAlive}`);
     const compact = USE_SIDE_HUD && !USE_FULL_SIDE_HUD;
-    const damage = (1.25 ** status.damageStacks).toFixed(2).replace(/\.00$/, '');
     const parts = [
-      `${compact ? '弹' : '弹道 +'}${status.bonusProjectiles}`,
-      `${compact ? '火' : '火力 ×'}${damage}`,
       `${compact ? '友' : '队友 '}${status.allies}/${status.maxAllies}`,
+      `${compact ? '首领' : '首领击破 '}${status.bossesDefeated}/${status.bossGoal}`,
     ];
     this.enhancementText.setText(parts.join(compact ? '  ' : ' · '))
       .setVisible(true)
@@ -1312,6 +1311,8 @@ export class HUDScene extends Phaser.Scene {
   }
 
   private layoutArsenal(statusCount: number): void {
+    const state = this.gameScene.getState();
+    const slotLimit = state.mode === 'level' ? getCampaignSlotLimit(state.levelId) : MAX_WEAPON_LOADOUT_SIZE;
     const visibleCount = Phaser.Math.Clamp(statusCount, 0, this.arsenalSlots.length);
     const layoutCount = USE_SIDE_HUD ? MAX_WEAPON_LOADOUT_SIZE : visibleCount;
     const columns = Math.max(1, Math.min(ARSENAL_COLUMNS, layoutCount));
@@ -1327,7 +1328,7 @@ export class HUDScene extends Phaser.Scene {
     this.arsenalPanel.setPosition(LEFT_PANEL_LEFT, panelTop).setSize(panelWidth, panelHeight);
     this.arsenalTitleText
       .setPosition(LEFT_PANEL_LEFT + padding, panelTop + 5)
-      .setText(`出战武器  ${visibleCount}/${MAX_WEAPON_LOADOUT_SIZE}`);
+      .setText(`出战武器  ${visibleCount}/${slotLimit}`);
     this.arsenalSlots.forEach((slot, index) => {
       const column = index % ARSENAL_COLUMNS;
       const row = Math.floor(index / ARSENAL_COLUMNS);
@@ -1925,6 +1926,7 @@ export class HUDScene extends Phaser.Scene {
 
   private refreshArsenal(allowReactivationHighlight: boolean): void {
     const state = this.gameScene.getState();
+    const slotLimit = state.mode === 'level' ? getCampaignSlotLimit(state.levelId) : MAX_WEAPON_LOADOUT_SIZE;
     const statuses = this.gameScene.getWeaponStatuses();
     const currentStatus = statuses.find((status) => status.weaponId === state.player.currentWeaponId);
     const currentWeaponEmpty = currentStatus !== undefined && !currentStatus.usable;
@@ -1940,8 +1942,9 @@ export class HUDScene extends Phaser.Scene {
         slot.container.setVisible(true).setAlpha(0.58);
         slot.image.setVisible(false);
         slot.index.setText(String(index + 1)).setColor('#666d72');
-        slot.name.setText('空槽').setColor('#777f84');
-        slot.ammo.setText('待编入').setColor('#5f666b');
+        slot.name.setText(index >= slotLimit ? '未开放' : '空槽').setColor('#777f84');
+        slot.ammo.setText(index >= slotLimit ? '后续章节解锁' : '待编入').setColor('#5f666b');
+        fitTextWidth(slot.ammo, ARSENAL_SLOT_TEXT_WIDTH);
         slot.reloadBg.setVisible(false);
         slot.reloadFill.setVisible(false);
         slot.box.setFillStyle(0x191b20, 0.72).setStrokeStyle(1, 0xf4eedd, 0.12);
