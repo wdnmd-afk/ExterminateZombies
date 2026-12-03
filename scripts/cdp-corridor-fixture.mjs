@@ -67,9 +67,13 @@ export function attachCorridorFixture(game) {
       corridor: corridor ? { ...corridor } : null,
       status: scene.getCorridorStatus ? scene.getCorridorStatus() : null,
       skill: scene.getSkillStatus ? scene.getSkillStatus() : null,
+      weaponStatuses: scene.getWeaponStatuses(),
+      reloading: scene.isWeaponReloading(),
       boss: scene.getBossStatus ? scene.getBossStatus() : null,
       weapon: current ? resolveCorridorWeapon(EnhancementManager.resolveWeaponDef(current.player.currentWeaponId, current.player.activeEnhancements), corridor) : null,
       medicines: current?.player.medicines ?? null,
+      medicineUse: current?.player.medicineUse ?? null,
+      overTimeHeal: current?.player.overTimeHeal ?? null,
       ownedWeapons: current?.player.ownedWeapons ?? [],
       enhancements: current ? [...current.player.activeEnhancements] : [],
       selection: game.scene.isActive('CardSelectionScene') ? {

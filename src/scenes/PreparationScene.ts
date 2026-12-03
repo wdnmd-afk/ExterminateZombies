@@ -172,8 +172,7 @@ export class PreparationScene extends Phaser.Scene {
       fontFamily: UI_FONT_FAMILY,
       fontSize: '14px',
       color: '#fbc02d',
-      letterSpacing: 2,
-    });
+    }).setLetterSpacing(2);
     this.add.text(52, 51, '战前整备', {
       fontFamily: UI_FONT_FAMILY,
       fontStyle: 'bold',

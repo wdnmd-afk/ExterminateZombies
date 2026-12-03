@@ -206,8 +206,7 @@ export class WeaponLibraryScene extends Phaser.Scene {
       fontFamily: UI_FONT_FAMILY,
       fontSize: '12px',
       color: '#77747b',
-      letterSpacing: 1,
-    });
+    }).setLetterSpacing(1);
     this.acquisitionLabelText = this.add.text(panelLeft, 536, '', {
       fontFamily: UI_FONT_FAMILY,
       fontStyle: 'bold',
@@ -225,8 +224,7 @@ export class WeaponLibraryScene extends Phaser.Scene {
       fontFamily: UI_FONT_FAMILY,
       fontSize: '11px',
       color: '#5c5960',
-      letterSpacing: 1,
-    }).setOrigin(1, 0);
+    }).setLetterSpacing(1).setOrigin(1, 0);
 
     objects.push(
       ...frame.objects,

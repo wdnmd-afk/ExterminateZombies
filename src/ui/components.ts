@@ -66,8 +66,7 @@ export function createActionButton(
     fontStyle: primary ? 'normal' : 'bold',
     fontSize: fontSize ?? (primary ? '25px' : '16px'),
     color: primary ? '#0f0e13' : '#f4eedd',
-    letterSpacing: primary ? 1 : 0,
-  }).setOrigin(0.5);
+  }).setLetterSpacing(primary ? 1 : 0).setOrigin(0.5);
   const shortcutText = shortcut
     ? scene.add.text(x + width / 2 - 14, y, shortcut, {
       fontFamily: UI_FONT_FAMILY,

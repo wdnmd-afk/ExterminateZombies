@@ -1,0 +1,1088 @@
+{
+  "at": "2026-12-03T14:55:21.208Z",
+  "scope": "Read-only assessment using current configuration and one successful natural run per level.",
+  "noNewGameplayRuns": true,
+  "noGameplayChanges": true,
+  "character": "watcher",
+  "inputPolicy": "Source snapshots v7/v8/v9; prioritizes rifle and rifle enhancements, precise state-informed targeting and hazard avoidance.",
+  "limitations": [
+    "Selected clears only: excludes retained navigation stalls/timeouts and standalone level-30 death from statistical aggregates.",
+    "No human win-rate sample, no comparison across characters or low/medium/high skill cohorts.",
+    "Count includes planned scripted spawns and boss, excludes dynamic summons; some scripted spawns can be skipped.",
+    "Boss timing uses first sampled live boss to level clear, not exact spawn/death timestamp.",
+    "Enemy counts are sampled, not continuous maxima."
+  ],
+  "summary": {
+    "noDamageClears": [
+      1,
+      3,
+      4,
+      5,
+      7,
+      9,
+      11,
+      12,
+      14,
+      17,
+      19,
+      21,
+      23,
+      27
+    ],
+    "lastTenNoDamageClears": [
+      21,
+      23,
+      27
+    ],
+    "lastTenRifleOnlyClears": [
+      21,
+      22,
+      23,
+      24,
+      25,
+      27,
+      29
+    ],
+    "lastTenRifleUsagePercent": 98.270589790498,
+    "lastTenRecordedDamage": 490,
+    "lastTenFiniteUnavailableMs": 0,
+    "damageBufferFullInLevels": [],
+    "allFiniteAvailabilitySamplesScope": "These are completed runs driven by automated input, not player win-rate or balance certification."
+  },
+  "rows": [
+    {
+      "level": 1,
+      "battleSeconds": 77.478,
+      "kills": 44,
+      "finalHealth": 105,
+      "minSampleHealth": 105,
+      "minimumHealthObserved": 105,
+      "damageEvents": 0,
+      "damageBufferTruncated": false,
+      "totalRecordedDamage": 0,
+      "damageBySource": {},
+      "maxSampleEnemies": 11,
+      "meanSampleEnemies": 4.428571428571429,
+      "rifleUsageRatio": 0,
+      "weaponUsageMs": {
+        "pistol": 77478.02999999972
+      },
+      "remainingMedicines": {
+        "bandage": 4,
+        "medkit": 1,
+        "energy_drink": 1
+      },
+      "enhancementCount": 2,
+      "bossFirstSampleSeconds": null,
+      "bossFirstSampleToClearSeconds": null,
+      "bossLastSample": null,
+      "finiteWeaponsUnavailableMs": 0,
+      "resultPath": "docs/execution/evidence/2026-11-11-campaign-progress/progress-20261202-campaign-start-r01/progress-20261202-campaign-start-r01-level-1-result.json",
+      "resultSha256": "3656e3f1c4177d5f14fa7c2877939904e0991c1f78e406246eb6d13fed4662e0"
+    },
+    {
+      "level": 2,
+      "battleSeconds": 96.493,
+      "kills": 49,
+      "finalHealth": 85,
+      "minSampleHealth": 85,
+      "minimumHealthObserved": 85,
+      "damageEvents": 2,
+      "damageBufferTruncated": false,
+      "totalRecordedDamage": 20,
+      "damageBySource": {
+        "projectile": 20
+      },
+      "maxSampleEnemies": 8,
+      "meanSampleEnemies": 2.4545454545454546,
+      "rifleUsageRatio": 0,
+      "weaponUsageMs": {
+        "smg": 96493.38000000009
+      },
+      "remainingMedicines": {
+        "bandage": 4,
+        "medkit": 1,
+        "energy_drink": 2
+      },
+      "enhancementCount": 2,
+      "bossFirstSampleSeconds": null,
+      "bossFirstSampleToClearSeconds": null,
+      "bossLastSample": null,
+      "finiteWeaponsUnavailableMs": 0,
+      "resultPath": "docs/execution/evidence/2026-11-11-campaign-progress/progress-20261202-campaign-start-r01/progress-20261202-campaign-start-r01-level-2-result.json",
+      "resultSha256": "83bf8115084df9614f835604f3fdd693ae901d7e3aeb21ef65eb825eaba1400f"
+    },
+    {
+      "level": 3,
+      "battleSeconds": 117.842,
+      "kills": 81,
+      "finalHealth": 105,
+      "minSampleHealth": 105,
+      "minimumHealthObserved": 105,
+      "damageEvents": 0,
+      "damageBufferTruncated": false,
+      "totalRecordedDamage": 0,
+      "damageBySource": {},
+      "maxSampleEnemies": 16,
+      "meanSampleEnemies": 6.116071428571429,
+      "rifleUsageRatio": 0,
+      "weaponUsageMs": {
+        "smg": 117841.76000000008
+      },
+      "remainingMedicines": {
+        "bandage": 4,
+        "medkit": 2,
+        "energy_drink": 2
+      },
+      "enhancementCount": 6,
+      "bossFirstSampleSeconds": 113.04206999999998,
+      "bossFirstSampleToClearSeconds": 4.799690000000098,
+      "bossLastSample": {
+        "name": "毁灭爆破者",
+        "health": 0,
+        "maxHealth": 840,
+        "phase": 3,
+        "totalPhases": 3,
+        "phaseLabel": "饱和轰炸",
+        "recovery": {
+          "active": false,
+          "remaining": 0,
+          "damageMultiplier": 1
+        }
+      },
+      "finiteWeaponsUnavailableMs": 0,
+      "resultPath": "docs/execution/evidence/2026-11-11-campaign-progress/progress-20261202-campaign-chain-r01/level-3-attempt-1-result.json",
+      "resultSha256": "f0822bb5a2b7e86c381c2a716d3736abdd3529102c3e40c57fdc8c68f36ee2ee"
+    },
+    {
+      "level": 4,
+      "battleSeconds": 118.892,
+      "kills": 94,
+      "finalHealth": 105,
+      "minSampleHealth": 105,
+      "minimumHealthObserved": 105,
+      "damageEvents": 0,
+      "damageBufferTruncated": false,
+      "totalRecordedDamage": 0,
+      "damageBySource": {},
+      "maxSampleEnemies": 16,
+      "meanSampleEnemies": 5.575221238938053,
+      "rifleUsageRatio": 0,
+      "weaponUsageMs": {
+        "smg": 118891.80000000003
+      },
+      "remainingMedicines": {
+        "bandage": 4,
+        "medkit": 2,
+        "energy_drink": 1
+      },
+      "enhancementCount": 3,
+      "bossFirstSampleSeconds": null,
+      "bossFirstSampleToClearSeconds": null,
+      "bossLastSample": null,
+      "finiteWeaponsUnavailableMs": 0,
+      "resultPath": "docs/execution/evidence/2026-11-11-campaign-progress/progress-20261202-campaign-chain-r01/level-4-attempt-1-result.json",
+      "resultSha256": "6af39e5b38899f5bff3c2888c62205b95a428da512661c9fafed94c79ef88ae1"
+    },
+    {
+      "level": 5,
+      "battleSeconds": 117.159,
+      "kills": 93,
+      "finalHealth": 105,
+      "minSampleHealth": 105,
+      "minimumHealthObserved": 105,
+      "damageEvents": 0,
+      "damageBufferTruncated": false,
+      "totalRecordedDamage": 0,
+      "damageBySource": {},
+      "maxSampleEnemies": 16,
+      "meanSampleEnemies": 4.1875,
+      "rifleUsageRatio": 1,
+      "weaponUsageMs": {
+        "rifle": 117158.60999999807
+      },
+      "remainingMedicines": {
+        "bandage": 4,
+        "medkit": 2,
+        "energy_drink": 2
+      },
+      "enhancementCount": 5,
+      "bossFirstSampleSeconds": 113.65879999999812,
+      "bossFirstSampleToClearSeconds": 3.4998099999999397,
+      "bossLastSample": {
+        "name": "猩红猎杀者",
+        "health": 0,
+        "maxHealth": 1092,
+        "phase": 3,
+        "totalPhases": 3,
+        "phaseLabel": "尾刺散射",
+        "recovery": {
+          "active": false,
+          "remaining": 0,
+          "damageMultiplier": 1
+        }
+      },
+      "finiteWeaponsUnavailableMs": 0,
+      "resultPath": "docs/execution/evidence/2026-11-11-campaign-progress/progress-20261202-campaign-chain-r01/level-5-attempt-1-result.json",
+      "resultSha256": "0b54d23914bc95c0b64d4e20b5b52f213191f6741a4f6c8fda1d860bf9cdfb3c"
+    },
+    {
+      "level": 6,
+      "battleSeconds": 175.488,
+      "kills": 120,
+      "finalHealth": 89,
+      "minSampleHealth": 89,
+      "minimumHealthObserved": 89,
+      "damageEvents": 1,
+      "damageBufferTruncated": false,
+      "totalRecordedDamage": 16,
+      "damageBySource": {
+        "enemyBlast": 16
+      },
+      "maxSampleEnemies": 20,
+      "meanSampleEnemies": 6.446428571428571,
+      "rifleUsageRatio": 1,
+      "weaponUsageMs": {
+        "rifle": 175487.90000000005
+      },
+      "remainingMedicines": {
+        "bandage": 4,
+        "medkit": 2,
+        "energy_drink": 1
+      },
+      "enhancementCount": 8,
+      "bossFirstSampleSeconds": null,
+      "bossFirstSampleToClearSeconds": null,
+      "bossLastSample": null,
+      "finiteWeaponsUnavailableMs": 0,
+      "resultPath": "docs/execution/evidence/2026-11-11-campaign-progress/progress-20261202-campaign-chain-r01/level-6-attempt-1-result.json",
+      "resultSha256": "d380461174b3d804687102c99d88c92d76da4b551af11430b4724c2eee6ec345"
+    },
+    {
+      "level": 7,
+      "battleSeconds": 154.839,
+      "kills": 140,
+      "finalHealth": 105,
+      "minSampleHealth": 105,
+      "minimumHealthObserved": 105,
+      "damageEvents": 0,
+      "damageBufferTruncated": false,
+      "totalRecordedDamage": 0,
+      "damageBySource": {},
+      "maxSampleEnemies": 20,
+      "meanSampleEnemies": 7.535211267605634,
+      "rifleUsageRatio": 1,
+      "weaponUsageMs": {
+        "rifle": 154839.420000009
+      },
+      "remainingMedicines": {
+        "bandage": 4,
+        "medkit": 2,
+        "energy_drink": 1
+      },
+      "enhancementCount": 9,
+      "bossFirstSampleSeconds": null,
+      "bossFirstSampleToClearSeconds": null,
+      "bossLastSample": null,
+      "finiteWeaponsUnavailableMs": 0,
+      "resultPath": "docs/execution/evidence/2026-11-11-campaign-progress/progress-20261202-campaign-chain-r01/level-7-attempt-1-result.json",
+      "resultSha256": "e5f5c778f44d21ad13da2b8d3c36f3aa5c57c5caba5c87cafe1e5effc0cb357b"
+    },
+    {
+      "level": 8,
+      "battleSeconds": 196.453,
+      "kills": 154,
+      "finalHealth": 92,
+      "minSampleHealth": 92,
+      "minimumHealthObserved": 92,
+      "damageEvents": 1,
+      "damageBufferTruncated": false,
+      "totalRecordedDamage": 13,
+      "damageBySource": {
+        "projectile": 13
+      },
+      "maxSampleEnemies": 25,
+      "meanSampleEnemies": 9.349726775956285,
+      "rifleUsageRatio": 1,
+      "weaponUsageMs": {
+        "rifle": 196453.03000000384
+      },
+      "remainingMedicines": {
+        "bandage": 4,
+        "medkit": 2,
+        "energy_drink": 1
+      },
+      "enhancementCount": 8,
+      "bossFirstSampleSeconds": null,
+      "bossFirstSampleToClearSeconds": null,
+      "bossLastSample": null,
+      "finiteWeaponsUnavailableMs": 0,
+      "resultPath": "docs/execution/evidence/2026-11-11-campaign-progress/progress-20261202-campaign-chain-r01/level-8-attempt-1-result.json",
+      "resultSha256": "b12994114d248f09a4840c19377a80fb9d748dc295d771a252d394e3e4a77ff7"
+    },
+    {
+      "level": 9,
+      "battleSeconds": 221.735,
+      "kills": 220,
+      "finalHealth": 105,
+      "minSampleHealth": 105,
+      "minimumHealthObserved": 105,
+      "damageEvents": 0,
+      "damageBufferTruncated": false,
+      "totalRecordedDamage": 0,
+      "damageBySource": {},
+      "maxSampleEnemies": 30,
+      "meanSampleEnemies": 11.617224880382775,
+      "rifleUsageRatio": 0.9905298139462303,
+      "weaponUsageMs": {
+        "rifle": 219634.94999995333,
+        "ak47": 2099.8699999999812
+      },
+      "remainingMedicines": {
+        "bandage": 4,
+        "medkit": 2,
+        "energy_drink": 2
+      },
+      "enhancementCount": 7,
+      "bossFirstSampleSeconds": null,
+      "bossFirstSampleToClearSeconds": null,
+      "bossLastSample": null,
+      "finiteWeaponsUnavailableMs": 0,
+      "resultPath": "docs/execution/evidence/2026-11-11-campaign-progress/progress-20261202-campaign-chain-r01/level-9-attempt-1-result.json",
+      "resultSha256": "8f0883795a407e3158146411b06e7143e3ca80643bd00b96d1a54fd0ab035857"
+    },
+    {
+      "level": 10,
+      "battleSeconds": 318.178,
+      "kills": 225,
+      "finalHealth": 82,
+      "minSampleHealth": 82,
+      "minimumHealthObserved": 82,
+      "damageEvents": 1,
+      "damageBufferTruncated": false,
+      "totalRecordedDamage": 23,
+      "damageBySource": {
+        "enemyBlast": 23
+      },
+      "maxSampleEnemies": 33,
+      "meanSampleEnemies": 8.641891891891891,
+      "rifleUsageRatio": 1,
+      "weaponUsageMs": {
+        "rifle": 318177.9399999389
+      },
+      "remainingMedicines": {
+        "bandage": 4,
+        "medkit": 2,
+        "energy_drink": 2
+      },
+      "enhancementCount": 9,
+      "bossFirstSampleSeconds": 311.51172999993804,
+      "bossFirstSampleToClearSeconds": 6.666210000000831,
+      "bossLastSample": {
+        "name": "腐化母体",
+        "health": 0,
+        "maxHealth": 2080,
+        "phase": 3,
+        "totalPhases": 3,
+        "phaseLabel": "母巢产卵",
+        "recovery": {
+          "active": false,
+          "remaining": 0,
+          "damageMultiplier": 1
+        }
+      },
+      "finiteWeaponsUnavailableMs": 0,
+      "resultPath": "docs/execution/evidence/2026-11-11-campaign-progress/progress-20261202-campaign-chain-r01/level-10-attempt-1-result.json",
+      "resultSha256": "247080caf4cd5272623ea601926438ddfc8cae502175c72252169a6266aee5a0"
+    },
+    {
+      "level": 11,
+      "battleSeconds": 197.703,
+      "kills": 258,
+      "finalHealth": 105,
+      "minSampleHealth": 105,
+      "minimumHealthObserved": 105,
+      "damageEvents": 0,
+      "damageBufferTruncated": false,
+      "totalRecordedDamage": 0,
+      "damageBySource": {},
+      "maxSampleEnemies": 28,
+      "meanSampleEnemies": 10.427807486631016,
+      "rifleUsageRatio": 1,
+      "weaponUsageMs": {
+        "rifle": 197703.0999999655
+      },
+      "remainingMedicines": {
+        "bandage": 4,
+        "medkit": 2,
+        "energy_drink": 2
+      },
+      "enhancementCount": 12,
+      "bossFirstSampleSeconds": null,
+      "bossFirstSampleToClearSeconds": null,
+      "bossLastSample": null,
+      "finiteWeaponsUnavailableMs": 0,
+      "resultPath": "docs/execution/evidence/2026-11-11-campaign-progress/progress-20261202-campaign-chain-r01/level-11-attempt-1-result.json",
+      "resultSha256": "b4dc0ece067fb45c9903fb93da53793750574a19484ec0e30cabb5429e62715f"
+    },
+    {
+      "level": 12,
+      "battleSeconds": 245.25,
+      "kills": 300,
+      "finalHealth": 105,
+      "minSampleHealth": 105,
+      "minimumHealthObserved": 105,
+      "damageEvents": 0,
+      "damageBufferTruncated": false,
+      "totalRecordedDamage": 0,
+      "damageBySource": {},
+      "maxSampleEnemies": 27,
+      "meanSampleEnemies": 10.705627705627705,
+      "rifleUsageRatio": 1,
+      "weaponUsageMs": {
+        "rifle": 245249.6799999396
+      },
+      "remainingMedicines": {
+        "bandage": 4,
+        "medkit": 2,
+        "energy_drink": 2
+      },
+      "enhancementCount": 11,
+      "bossFirstSampleSeconds": null,
+      "bossFirstSampleToClearSeconds": null,
+      "bossLastSample": null,
+      "finiteWeaponsUnavailableMs": 0,
+      "resultPath": "docs/execution/evidence/2026-11-11-campaign-progress/progress-20261202-campaign-chain-r01/level-12-attempt-1-result.json",
+      "resultSha256": "4b6d094a891cfe203bf206a4925ba4463a2aa6db72ac4f2b1ae375194cfb96af"
+    },
+    {
+      "level": 13,
+      "battleSeconds": 252.216,
+      "kills": 324,
+      "finalHealth": 92,
+      "minSampleHealth": 12,
+      "minimumHealthObserved": 12,
+      "damageEvents": 5,
+      "damageBufferTruncated": false,
+      "totalRecordedDamage": 93,
+      "damageBySource": {
+        "enemyBlast": 16,
+        "melee": 77
+      },
+      "maxSampleEnemies": 34,
+      "meanSampleEnemies": 12.296137339055795,
+      "rifleUsageRatio": 0.9939871377702894,
+      "weaponUsageMs": {
+        "rifle": 250699.4499999789,
+        "ak47": 1516.5399999999927
+      },
+      "remainingMedicines": {
+        "bandage": 4,
+        "medkit": 2,
+        "energy_drink": 2
+      },
+      "enhancementCount": 12,
+      "bossFirstSampleSeconds": null,
+      "bossFirstSampleToClearSeconds": null,
+      "bossLastSample": null,
+      "finiteWeaponsUnavailableMs": 0,
+      "resultPath": "docs/execution/evidence/2026-11-11-campaign-progress/progress-20261202-campaign-chain-r01/level-13-attempt-1-result.json",
+      "resultSha256": "caf64dcc925ed04e5c1ea2cb4b7a78aced52efa100f50c1d4ca48f9702950c15"
+    },
+    {
+      "level": 14,
+      "battleSeconds": 221.735,
+      "kills": 343,
+      "finalHealth": 105,
+      "minSampleHealth": 105,
+      "minimumHealthObserved": 105,
+      "damageEvents": 0,
+      "damageBufferTruncated": false,
+      "totalRecordedDamage": 0,
+      "damageBySource": {},
+      "maxSampleEnemies": 35,
+      "meanSampleEnemies": 13.11111111111111,
+      "rifleUsageRatio": 1,
+      "weaponUsageMs": {
+        "rifle": 221734.6999999799
+      },
+      "remainingMedicines": {
+        "bandage": 4,
+        "medkit": 2,
+        "energy_drink": 2
+      },
+      "enhancementCount": 12,
+      "bossFirstSampleSeconds": null,
+      "bossFirstSampleToClearSeconds": null,
+      "bossLastSample": null,
+      "finiteWeaponsUnavailableMs": 0,
+      "resultPath": "docs/execution/evidence/2026-11-11-campaign-progress/progress-20261202-campaign-chain-r01/level-14-attempt-1-result.json",
+      "resultSha256": "7eba41f8c119b279b406bd56f9d1d99f0a2f30c1f04ebf7e9a4b7e22e31d6f9c"
+    },
+    {
+      "level": 15,
+      "battleSeconds": 363.125,
+      "kills": 290,
+      "finalHealth": 89,
+      "minSampleHealth": 89,
+      "minimumHealthObserved": 89,
+      "damageEvents": 1,
+      "damageBufferTruncated": false,
+      "totalRecordedDamage": 16,
+      "damageBySource": {
+        "enemyBlast": 16
+      },
+      "maxSampleEnemies": 38,
+      "meanSampleEnemies": 12.588757396449704,
+      "rifleUsageRatio": 1,
+      "weaponUsageMs": {
+        "rifle": 363124.9100000977
+      },
+      "remainingMedicines": {
+        "bandage": 4,
+        "medkit": 2,
+        "energy_drink": 2
+      },
+      "enhancementCount": 12,
+      "bossFirstSampleSeconds": 355.39214000008855,
+      "bossFirstSampleToClearSeconds": 7.732770000009168,
+      "bossLastSample": {
+        "name": "巨型坦克",
+        "health": 0,
+        "maxHealth": 2380,
+        "phase": 3,
+        "totalPhases": 3,
+        "phaseLabel": "破片风暴",
+        "recovery": {
+          "active": false,
+          "remaining": 0,
+          "damageMultiplier": 1
+        }
+      },
+      "finiteWeaponsUnavailableMs": 0,
+      "resultPath": "docs/execution/evidence/2026-11-11-campaign-progress/progress-20261202-campaign-chain-r01/level-15-attempt-1-result.json",
+      "resultSha256": "14768871983758b97df92242609d4c4ac100104b7fdc59bfa90fff7a0938fe26"
+    },
+    {
+      "level": 16,
+      "battleSeconds": 260.099,
+      "kills": 372,
+      "finalHealth": 79,
+      "minSampleHealth": 79,
+      "minimumHealthObserved": 79,
+      "damageEvents": 2,
+      "damageBufferTruncated": false,
+      "totalRecordedDamage": 26,
+      "damageBySource": {
+        "projectile": 10,
+        "enemyBlast": 16
+      },
+      "maxSampleEnemies": 42,
+      "meanSampleEnemies": 15.356846473029046,
+      "rifleUsageRatio": 1,
+      "weaponUsageMs": {
+        "rifle": 260098.69999997914
+      },
+      "remainingMedicines": {
+        "bandage": 4,
+        "medkit": 2,
+        "energy_drink": 2
+      },
+      "enhancementCount": 15,
+      "bossFirstSampleSeconds": null,
+      "bossFirstSampleToClearSeconds": null,
+      "bossLastSample": null,
+      "finiteWeaponsUnavailableMs": 0,
+      "resultPath": "docs/execution/evidence/2026-11-11-campaign-progress/progress-20261202-campaign-chain-r01/level-16-attempt-1-result.json",
+      "resultSha256": "c0bf3264d2f9eb0deaa406b7b450181a6fa645ad505de560c951d4eb18a3850c"
+    },
+    {
+      "level": 17,
+      "battleSeconds": 289.23,
+      "kills": 385,
+      "finalHealth": 105,
+      "minSampleHealth": 105,
+      "minimumHealthObserved": 105,
+      "damageEvents": 0,
+      "damageBufferTruncated": false,
+      "totalRecordedDamage": 0,
+      "damageBySource": {},
+      "maxSampleEnemies": 44,
+      "meanSampleEnemies": 16.29520295202952,
+      "rifleUsageRatio": 1,
+      "weaponUsageMs": {
+        "rifle": 289230.1800000111
+      },
+      "remainingMedicines": {
+        "bandage": 4,
+        "medkit": 2,
+        "energy_drink": 2
+      },
+      "enhancementCount": 13,
+      "bossFirstSampleSeconds": null,
+      "bossFirstSampleToClearSeconds": null,
+      "bossLastSample": null,
+      "finiteWeaponsUnavailableMs": 0,
+      "resultPath": "docs/execution/evidence/2026-11-11-campaign-progress/progress-20261202-campaign-chain-r01/level-17-attempt-1-result.json",
+      "resultSha256": "b5caca7d265de7c44e5b83ca4a26c19ea2788ac899f4d191ce92b8b8be1f558a"
+    },
+    {
+      "level": 18,
+      "battleSeconds": 416.638,
+      "kills": 354,
+      "finalHealth": 89,
+      "minSampleHealth": 89,
+      "minimumHealthObserved": 89,
+      "damageEvents": 1,
+      "damageBufferTruncated": false,
+      "totalRecordedDamage": 16,
+      "damageBySource": {
+        "enemyBlast": 16
+      },
+      "maxSampleEnemies": 43,
+      "meanSampleEnemies": 14.13076923076923,
+      "rifleUsageRatio": 1,
+      "weaponUsageMs": {
+        "rifle": 416637.9800001608
+      },
+      "remainingMedicines": {
+        "bandage": 4,
+        "medkit": 2,
+        "energy_drink": 2
+      },
+      "enhancementCount": 10,
+      "bossFirstSampleSeconds": null,
+      "bossFirstSampleToClearSeconds": null,
+      "bossLastSample": null,
+      "finiteWeaponsUnavailableMs": 0,
+      "resultPath": "docs/execution/evidence/2026-11-11-campaign-progress/progress-20261202-campaign-chain-r01/level-18-attempt-1-result.json",
+      "resultSha256": "cb5c9e0c812245c3718db03116c36038bd0483f3ea3eb92c0ce41d676cf26904"
+    },
+    {
+      "level": 19,
+      "battleSeconds": 301.946,
+      "kills": 463,
+      "finalHealth": 105,
+      "minSampleHealth": 105,
+      "minimumHealthObserved": 105,
+      "damageEvents": 0,
+      "damageBufferTruncated": false,
+      "totalRecordedDamage": 0,
+      "damageBySource": {},
+      "maxSampleEnemies": 47,
+      "meanSampleEnemies": 19.16370106761566,
+      "rifleUsageRatio": 0.9935975591379326,
+      "weaponUsageMs": {
+        "rifle": 300012.5900000182,
+        "ak47": 1933.1900000001808
+      },
+      "remainingMedicines": {
+        "bandage": 4,
+        "medkit": 2,
+        "energy_drink": 2
+      },
+      "enhancementCount": 15,
+      "bossFirstSampleSeconds": null,
+      "bossFirstSampleToClearSeconds": null,
+      "bossLastSample": null,
+      "finiteWeaponsUnavailableMs": 0,
+      "resultPath": "docs/execution/evidence/2026-11-11-campaign-progress/progress-20261202-campaign-chain-r01/level-19-attempt-1-result.json",
+      "resultSha256": "7efb10bc05de9d67388eb2b1286f083239f8f1cc2b3b20b1fb3a9265dbf99091"
+    },
+    {
+      "level": 20,
+      "battleSeconds": 333.56,
+      "kills": 678,
+      "finalHealth": 105,
+      "minSampleHealth": 41,
+      "minimumHealthObserved": 41,
+      "damageEvents": 5,
+      "damageBufferTruncated": false,
+      "totalRecordedDamage": 122,
+      "damageBySource": {
+        "environment": 40,
+        "fire": 18,
+        "enemyBlast": 64
+      },
+      "maxSampleEnemies": 47,
+      "meanSampleEnemies": 21.574675324675326,
+      "rifleUsageRatio": 1,
+      "weaponUsageMs": {
+        "rifle": 333560.2600000484
+      },
+      "remainingMedicines": {
+        "bandage": 4,
+        "medkit": 1,
+        "energy_drink": 2
+      },
+      "enhancementCount": 15,
+      "bossFirstSampleSeconds": 322.0610600000415,
+      "bossFirstSampleToClearSeconds": 11.499200000006908,
+      "bossLastSample": {
+        "name": "毁灭爆破者",
+        "health": 0,
+        "maxHealth": 2625,
+        "phase": 3,
+        "totalPhases": 3,
+        "phaseLabel": "饱和轰炸",
+        "recovery": {
+          "active": false,
+          "remaining": 0,
+          "damageMultiplier": 1
+        }
+      },
+      "finiteWeaponsUnavailableMs": 0,
+      "resultPath": "docs/execution/evidence/2026-11-11-campaign-progress/progress-20261202-campaign-chain-r01/level-20-attempt-1-result.json",
+      "resultSha256": "a5aee64a8f69ac07c732fe8f9955cd49135a0a3f0d196b7922b91f19a6d8ad4a"
+    },
+    {
+      "level": 21,
+      "battleSeconds": 299.563,
+      "kills": 594,
+      "finalHealth": 105,
+      "minSampleHealth": 105,
+      "minimumHealthObserved": 105,
+      "damageEvents": 0,
+      "damageBufferTruncated": false,
+      "totalRecordedDamage": 0,
+      "damageBySource": {},
+      "maxSampleEnemies": 52,
+      "meanSampleEnemies": 20.989473684210527,
+      "rifleUsageRatio": 1,
+      "weaponUsageMs": {
+        "rifle": 299562.7099999994
+      },
+      "remainingMedicines": {
+        "bandage": 4,
+        "medkit": 2,
+        "energy_drink": 2
+      },
+      "enhancementCount": 16,
+      "bossFirstSampleSeconds": null,
+      "bossFirstSampleToClearSeconds": null,
+      "bossLastSample": null,
+      "finiteWeaponsUnavailableMs": 0,
+      "resultPath": "docs/execution/evidence/2026-11-11-campaign-progress/progress-20261203-campaign-remaining-r01/level-21-attempt-1-result.json",
+      "resultSha256": "fded1e1b333343f5be86f98a676f05b260e8e0aadc6d2c93401656a936e186b6"
+    },
+    {
+      "level": 22,
+      "battleSeconds": 310.595,
+      "kills": 570,
+      "finalHealth": 83,
+      "minSampleHealth": 83,
+      "minimumHealthObserved": 83,
+      "damageEvents": 2,
+      "damageBufferTruncated": false,
+      "totalRecordedDamage": 22,
+      "damageBySource": {
+        "melee": 22
+      },
+      "maxSampleEnemies": 51,
+      "meanSampleEnemies": 23.023728813559323,
+      "rifleUsageRatio": 1,
+      "weaponUsageMs": {
+        "rifle": 310595.33999999147
+      },
+      "remainingMedicines": {
+        "bandage": 4,
+        "medkit": 2,
+        "energy_drink": 2
+      },
+      "enhancementCount": 13,
+      "bossFirstSampleSeconds": null,
+      "bossFirstSampleToClearSeconds": null,
+      "bossLastSample": null,
+      "finiteWeaponsUnavailableMs": 0,
+      "resultPath": "docs/execution/evidence/2026-11-11-campaign-progress/progress-20261203-campaign-remaining-r02/level-22-attempt-1-result.json",
+      "resultSha256": "2e243439526a44a8a5765ed210ccb17561d597bbdcaf80c9c6c7c027f9443557"
+    },
+    {
+      "level": 23,
+      "battleSeconds": 329.894,
+      "kills": 727,
+      "finalHealth": 105,
+      "minSampleHealth": 105,
+      "minimumHealthObserved": 105,
+      "damageEvents": 0,
+      "damageBufferTruncated": false,
+      "totalRecordedDamage": 0,
+      "damageBySource": {},
+      "maxSampleEnemies": 55,
+      "meanSampleEnemies": 27.07371794871795,
+      "rifleUsageRatio": 1,
+      "weaponUsageMs": {
+        "rifle": 329893.9599999513
+      },
+      "remainingMedicines": {
+        "bandage": 4,
+        "medkit": 2,
+        "energy_drink": 2
+      },
+      "enhancementCount": 18,
+      "bossFirstSampleSeconds": null,
+      "bossFirstSampleToClearSeconds": null,
+      "bossLastSample": null,
+      "finiteWeaponsUnavailableMs": 0,
+      "resultPath": "docs/execution/evidence/2026-11-11-campaign-progress/progress-20261203-campaign-remaining-r02/level-23-attempt-1-result.json",
+      "resultSha256": "c8eb664854a31b17785207cc1c83c50888dddd7aa3b7135f4578d42884dfcc96"
+    },
+    {
+      "level": 24,
+      "battleSeconds": 291.08,
+      "kills": 588,
+      "finalHealth": 105,
+      "minSampleHealth": 73,
+      "minimumHealthObserved": 73,
+      "damageEvents": 2,
+      "damageBufferTruncated": false,
+      "totalRecordedDamage": 32,
+      "damageBySource": {
+        "enemyBlast": 32
+      },
+      "maxSampleEnemies": 56,
+      "meanSampleEnemies": 25.76618705035971,
+      "rifleUsageRatio": 1,
+      "weaponUsageMs": {
+        "rifle": 291080.2199999796
+      },
+      "remainingMedicines": {
+        "bandage": 4,
+        "medkit": 1,
+        "energy_drink": 2
+      },
+      "enhancementCount": 18,
+      "bossFirstSampleSeconds": null,
+      "bossFirstSampleToClearSeconds": null,
+      "bossLastSample": null,
+      "finiteWeaponsUnavailableMs": 0,
+      "resultPath": "docs/execution/evidence/2026-11-11-campaign-progress/progress-20261203-campaign-remaining-r02/level-24-attempt-1-result.json",
+      "resultSha256": "54746b47d2b2b1f050ce83a0b4b56f781a66b6408fc6cb403976d44bd40def15"
+    },
+    {
+      "level": 25,
+      "battleSeconds": 314.095,
+      "kills": 593,
+      "finalHealth": 95,
+      "minSampleHealth": 44,
+      "minimumHealthObserved": 35,
+      "damageEvents": 10,
+      "damageBufferTruncated": false,
+      "totalRecordedDamage": 112,
+      "damageBySource": {
+        "enemyBlast": 48,
+        "melee": 64
+      },
+      "maxSampleEnemies": 57,
+      "meanSampleEnemies": 23.30743243243243,
+      "rifleUsageRatio": 1,
+      "weaponUsageMs": {
+        "rifle": 314095.14999994414
+      },
+      "remainingMedicines": {
+        "bandage": 4,
+        "medkit": 2,
+        "energy_drink": 2
+      },
+      "enhancementCount": 18,
+      "bossFirstSampleSeconds": 301.76267999994224,
+      "bossFirstSampleToClearSeconds": 12.332470000001933,
+      "bossLastSample": {
+        "name": "猩红猎杀者",
+        "health": 0,
+        "maxHealth": 3276,
+        "phase": 3,
+        "totalPhases": 3,
+        "phaseLabel": "尾刺散射",
+        "recovery": {
+          "active": false,
+          "remaining": 0,
+          "damageMultiplier": 1
+        }
+      },
+      "finiteWeaponsUnavailableMs": 0,
+      "resultPath": "docs/execution/evidence/2026-11-11-campaign-progress/progress-20261203-campaign-remaining-r02/level-25-attempt-1-result.json",
+      "resultSha256": "10cf0bdb250e6b72f52dda87e70e25d719a5199452c1284e3e05385f6b9568c9"
+    },
+    {
+      "level": 26,
+      "battleSeconds": 365.275,
+      "kills": 560,
+      "finalHealth": 97,
+      "minSampleHealth": 17,
+      "minimumHealthObserved": 17,
+      "damageEvents": 4,
+      "damageBufferTruncated": false,
+      "totalRecordedDamage": 88,
+      "damageBySource": {
+        "melee": 14,
+        "enemyBlast": 16,
+        "environment": 40,
+        "fire": 18
+      },
+      "maxSampleEnemies": 59,
+      "meanSampleEnemies": 26.66275659824047,
+      "rifleUsageRatio": 0.9608543426185633,
+      "weaponUsageMs": {
+        "rifle": 350976.069999946,
+        "tesla": 14298.929999999753
+      },
+      "remainingMedicines": {
+        "bandage": 4,
+        "medkit": 1,
+        "energy_drink": 2
+      },
+      "enhancementCount": 15,
+      "bossFirstSampleSeconds": null,
+      "bossFirstSampleToClearSeconds": null,
+      "bossLastSample": null,
+      "finiteWeaponsUnavailableMs": 0,
+      "resultPath": "docs/execution/evidence/2026-11-11-campaign-progress/progress-20261203-campaign-remaining-r02/level-26-attempt-1-result.json",
+      "resultSha256": "6e201a1a171b82320c0d185c49f64e05c5abc1c86e187082453cb0b975e7ee47"
+    },
+    {
+      "level": 27,
+      "battleSeconds": 362.342,
+      "kills": 628,
+      "finalHealth": 105,
+      "minSampleHealth": 105,
+      "minimumHealthObserved": 105,
+      "damageEvents": 0,
+      "damageBufferTruncated": false,
+      "totalRecordedDamage": 0,
+      "damageBySource": {},
+      "maxSampleEnemies": 63,
+      "meanSampleEnemies": 26.271137026239067,
+      "rifleUsageRatio": 1,
+      "weaponUsageMs": {
+        "rifle": 362342.0299999656
+      },
+      "remainingMedicines": {
+        "bandage": 4,
+        "medkit": 2,
+        "energy_drink": 2
+      },
+      "enhancementCount": 18,
+      "bossFirstSampleSeconds": null,
+      "bossFirstSampleToClearSeconds": null,
+      "bossLastSample": null,
+      "finiteWeaponsUnavailableMs": 0,
+      "resultPath": "docs/execution/evidence/2026-11-11-campaign-progress/progress-20261203-campaign-remaining-r03/level-27-attempt-1-result.json",
+      "resultSha256": "145ee8f915e22cd9a743fe947cf5893a8aa1d598ee6925a25b0c78eb691acd54"
+    },
+    {
+      "level": 28,
+      "battleSeconds": 355.293,
+      "kills": 616,
+      "finalHealth": 105,
+      "minSampleHealth": 63,
+      "minimumHealthObserved": 63,
+      "damageEvents": 3,
+      "damageBufferTruncated": false,
+      "totalRecordedDamage": 42,
+      "damageBySource": {
+        "enemyBlast": 32,
+        "projectile": 10
+      },
+      "maxSampleEnemies": 64,
+      "meanSampleEnemies": 28.11470588235294,
+      "rifleUsageRatio": 0.8978376436925769,
+      "weaponUsageMs": {
+        "rifle": 318994.98999995936,
+        "tesla": 36297.519999999946
+      },
+      "remainingMedicines": {
+        "bandage": 4,
+        "medkit": 2,
+        "energy_drink": 2
+      },
+      "enhancementCount": 18,
+      "bossFirstSampleSeconds": null,
+      "bossFirstSampleToClearSeconds": null,
+      "bossLastSample": null,
+      "finiteWeaponsUnavailableMs": 0,
+      "resultPath": "docs/execution/evidence/2026-11-11-campaign-progress/progress-20261203-campaign-remaining-r03/level-28-attempt-1-result.json",
+      "resultSha256": "c0e7f2d8314be2259c5341a00e09f75622053a8a6656f3e22d949b6faad2315c"
+    },
+    {
+      "level": 29,
+      "battleSeconds": 353.276,
+      "kills": 671,
+      "finalHealth": 89,
+      "minSampleHealth": 89,
+      "minimumHealthObserved": 89,
+      "damageEvents": 1,
+      "damageBufferTruncated": false,
+      "totalRecordedDamage": 16,
+      "damageBySource": {
+        "enemyBlast": 16
+      },
+      "maxSampleEnemies": 65,
+      "meanSampleEnemies": 28.284023668639055,
+      "rifleUsageRatio": 1,
+      "weaponUsageMs": {
+        "rifle": 353276.02999999624
+      },
+      "remainingMedicines": {
+        "bandage": 4,
+        "medkit": 2,
+        "energy_drink": 2
+      },
+      "enhancementCount": 18,
+      "bossFirstSampleSeconds": null,
+      "bossFirstSampleToClearSeconds": null,
+      "bossLastSample": null,
+      "finiteWeaponsUnavailableMs": 0,
+      "resultPath": "docs/execution/evidence/2026-11-11-campaign-progress/progress-20261203-campaign-remaining-r03/level-29-attempt-1-result.json",
+      "resultSha256": "3226a4b330be698882d7b25cc5d8fe015d6373752cff13d7f1b2bdcef51f5b73"
+    },
+    {
+      "level": 30,
+      "battleSeconds": 445.336,
+      "kills": 701,
+      "finalHealth": 102,
+      "minSampleHealth": 49,
+      "minimumHealthObserved": 49,
+      "damageEvents": 9,
+      "damageBufferTruncated": false,
+      "totalRecordedDamage": 178,
+      "damageBySource": {
+        "melee": 41,
+        "fire": 15,
+        "enemyBlast": 82,
+        "environment": 40
+      },
+      "maxSampleEnemies": 68,
+      "meanSampleEnemies": 26.581947743467932,
+      "rifleUsageRatio": 0.9805403207491139,
+      "weaponUsageMs": {
+        "rifle": 436670.11999996664,
+        "tesla": 8666.09999999999
+      },
+      "remainingMedicines": {
+        "bandage": 4,
+        "medkit": 1,
+        "energy_drink": 2
+      },
+      "enhancementCount": 18,
+      "bossFirstSampleSeconds": 421.171159999963,
+      "bossFirstSampleToClearSeconds": 24.1650600000051,
+      "bossLastSample": {
+        "name": "腐化母体",
+        "health": 0,
+        "maxHealth": 5824,
+        "phase": 3,
+        "totalPhases": 3,
+        "phaseLabel": "母巢产卵",
+        "recovery": {
+          "active": false,
+          "remaining": 0,
+          "damageMultiplier": 1
+        }
+      },
+      "finiteWeaponsUnavailableMs": 0,
+      "resultPath": "docs/execution/evidence/2026-11-11-campaign-progress/progress-20261203-campaign-remaining-r03/level-30-attempt-1-result.json",
+      "resultSha256": "a7fa8ad54a3fc7489998a6ffb803ce9ce353fcdf3b173a07960aeb6391b045f5"
+    }
+  ]
+}

@@ -481,24 +481,52 @@ async function runCombat(label, options = {}) {
 }
 
 async function campaign() {
+  const prepareLevel = async level => {
+    const levelId = `level_${level}`;
+    const available = await browser.evaluate(`(async () => {
+      const { SaveManager } = window.__ACCEPTANCE__;
+      const { getCampaignAvailableWeapons, getCampaignSlotLimit } = await import('/src/config/campaignProgression.ts');
+      return { owned: SaveManager.getCampaignLoadout(${JSON.stringify(levelId)}), available: getCampaignAvailableWeapons(${JSON.stringify(levelId)}, SaveManager.getUnlockedWeapons()), limit: getCampaignSlotLimit(${JSON.stringify(levelId)}), names: Object.fromEntries(Object.entries(window.__ACCEPTANCE__.WEAPONS).map(([id, weapon]) => [id, weapon.name])) };
+    })()`);
+    const priorities = ['rifle', 'tesla', 'aa12', 'ak47', 'smg', 'shotgun', 'gatling', 'barrett', 'rpg', 'm79', 'm16a4', 'dual_uzi', 'cryo_sprayer', 'railgun', 'flamethrower', 'golden_m249'];
+    const desired = ['pistol', ...priorities.filter(id => available.available.includes(id)).slice(0, available.limit - 1)];
+    await clickExact('PreparationScene', '编辑武器库');
+    await sleep(200);
+    for (const id of available.owned.filter(id => !desired.includes(id))) await clickExact('PreparationScene', available.names[id], text => text.y < 404);
+    for (const id of desired.filter(id => !available.owned.includes(id))) await clickExact('PreparationScene', available.names[id], text => text.y < 404);
+    await clickExact('PreparationScene', '应用编队  →');
+    const applied = await browser.evaluate(`window.__ACCEPTANCE__.SaveManager.getCampaignLoadout(${JSON.stringify(levelId)})`);
+    assert.deepEqual([...applied].sort(), [...desired].sort(), 'real loadout editor applies only permitted weapons');
+    await browser.screenshot(`level-${level}-preparation`);
+    if (desired.length > 1) await clickExact('PreparationScene', available.names[desired[1]], text => text.y > 575);
+    await browser.tap('Enter');
+    await waitScene('GameScene');
+    const initial = await inspect();
+    assert.equal(initial.state.levelId, levelId);
+    assert.deepEqual(initial.state.player.owned, applied);
+    assert.equal(initial.state.player.weapon, desired[1] ?? 'pistol');
+    await save(`level-${level}-loadout.json`, { inputOnly: true, available, desired, applied, initial });
+  };
+  await save('campaign-scope.json', { inputOnly: true, overrides: false, startLevel, lastLevel, resumedFrom: process.argv[7] ?? null, maximumAttemptsPerLevel: tactical ? 1 : 2, preparation: '真实武器库选择本关已解锁军械；逐关验证许可、槽位和出战装备', limit: '死亡或超时停止该批次，不改战斗数值或存档' });
   if (startLevel === 1) {
-    const loadout = process.env.EZ_ACCEPTANCE_LOADOUT ? JSON.parse(process.env.EZ_ACCEPTANCE_LOADOUT) : undefined;
-    if (loadout) assert.ok(Array.isArray(loadout) && loadout.length === 5 && loadout.every(name => typeof name === 'string') && new Set(loadout).size === 5, 'Expected five distinct preparation weapon names');
-    await save('campaign-scope.json', { inputOnly: true, overrides: false, startLevel, lastLevel, preparationWeapons: loadout ?? 'default', maximumAttemptsPerLevel: tactical ? 1 : 2, limit: '有限自然尝试，不改战斗数值或存档' });
-    await initialPreparation('进入战前整备', loadout);
+    await enterCampaignPreparation();
+    await prepareLevel(1);
   }
   else {
     const prior = await readSaves();
     assert.ok(prior.levels.includes(`level_${startLevel}`), 'Resume requires a genuinely unlocked level');
     for (let page = 0; page < 3; page++) {
-      const entry = (await browser.texts('MainMenuScene')).find(text => text.text === String(startLevel).padStart(2, '0'));
+      const texts = await browser.texts('MainMenuScene');
+      const entry = texts.find(text => text.text === String(startLevel).padStart(2, '0'));
       if (entry) { await browser.click('MainMenuScene', entry.x, entry.y); break; }
-      await browser.clickText('MainMenuScene', '‹ 上一页');
+      const visibleLevels = texts.filter(text => /^\d{2}$/.test(text.text)).map(text => Number(text.text));
+      assert.ok(visibleLevels.length > 0, 'campaign page exposes level numbers');
+      await browser.clickText('MainMenuScene', startLevel > Math.max(...visibleLevels) ? '下一页 ›' : '‹ 上一页');
+      await sleep(450);
     }
     await clickExact('MainMenuScene', '进入战前整备');
     await waitScene('PreparationScene');
-    await browser.tap('Enter');
-    await waitScene('GameScene');
+    await prepareLevel(startLevel);
   }
   for (let level = startLevel; level <= lastLevel; level++) {
     let cleared = false;
@@ -517,11 +545,15 @@ async function campaign() {
     if (level === lastLevel) break;
     await clickExact('LevelClearScene', '下一关整备');
     await waitScene('PreparationScene');
-    await browser.screenshot(`level-${level + 1}-preparation`);
-    await browser.tap('ArrowRight');
-    await browser.tap('Enter');
-    await waitScene('GameScene');
+    await prepareLevel(level + 1);
   }
+  const progress = await browser.evaluate('(async () => { const { SaveManager, SAVE_KEYS } = window.__ACCEPTANCE__; await SaveManager.flush(); return { levels: SaveManager.load(SAVE_KEYS.unlockedLevels, []), weapons: SaveManager.getUnlockedWeapons(), records: SaveManager.load(SAVE_KEYS.campaignRecords, {}) }; })()');
+  const timeOrigin = await browser.evaluate('performance.timeOrigin');
+  await browser.send('Page.reload');
+  await browser.wait(`performance.timeOrigin !== ${timeOrigin} && window.__GAME__?.scene.isActive('MainMenuScene')`, 'natural campaign save reload', 60000);
+  const restored = await browser.evaluate(`(async () => { const { SaveManager, SAVE_KEYS } = await import('/src/systems/SaveManager.ts'); return { levels: SaveManager.load(SAVE_KEYS.unlockedLevels, []), weapons: SaveManager.getUnlockedWeapons(), records: SaveManager.load(SAVE_KEYS.campaignRecords, {}) }; })()`);
+  assert.deepEqual(restored, progress, 'natural campaign progress survives reload');
+  await save('campaign-progress.json', { progress, restored, reloadPassed: true });
 }
 
 async function frenzy(presetIndexes = [1, 2, 3]) {

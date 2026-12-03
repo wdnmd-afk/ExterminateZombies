@@ -25,6 +25,9 @@ export default defineConfig(({ mode }) => {
     build: {
       target: 'es2020',
       outDir: 'dist',
+      // Phaser 3.80 的音频加载器要求 XHR ArrayBuffer，无法解码内联 data URL。
+      // 短音效也输出独立文件；其余资产保留 Vite 默认的内联规则。
+      assetsInlineLimit: (filePath) => /\.(?:mp3|wav|ogg|m4a|aac|flac|opus)$/i.test(filePath) ? false : undefined,
     },
     test: {
       /**

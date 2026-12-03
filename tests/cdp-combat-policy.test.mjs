@@ -253,6 +253,105 @@ describe('自然实景驱动的真实资源与危险决策', () => {
     const navigation = { goal: { ...target }, path: [waypoint] };
     assert.equal(chooseCombatMovement(data, target, [], navigation), waypoint);
   });
+  it('level 27 completes a detour when two distant occluded targets alternate', async () => {
+    const server = await createServer({ configFile: false, server: { middlewareMode: true, watch: null }, logLevel: 'error' });
+    try {
+      const { LEVELS } = await server.ssrLoadModule('/src/config/levels.ts');
+      const { buildRotatedRectTiles } = await server.ssrLoadModule('/src/utils/geometry.ts');
+      const { lineIsClear } = await import('../scripts/cdp-combat-policy.mjs');
+      const data = scenario();
+      data.pursue = true;
+      data.weapon = { id: 'rifle', range: 1200 };
+      data.diagnostics.player = { x: 776.5255061675385, y: 363.6873410052559 };
+      data.enemies = [
+        { id: 'crawler', token: 3, x: 950.9082115679057, y: 584.5599643069173, radius: 10, abilityKind: 'dash' },
+        { id: 'walker', token: 5, x: 1052.8232458831835, y: 396.21344041843014, radius: 14 },
+      ];
+      data.tiles = LEVELS.find(level => level.id === 'level_27').obstacles.flatMap(obstacle => buildRotatedRectTiles(obstacle.x, obstacle.y, obstacle.width, obstacle.height, obstacle.rotation));
+      const navigation = {};
+      let reached = false;
+      for (let step = 0; step < 160; step++) {
+        const player = data.diagnostics.player;
+        const target = selectCombatTarget(data);
+        if (lineIsClear(player, target, data.tiles)) { reached = true; break; }
+        const destination = chooseCombatMovement(data, target, [], navigation);
+        const distance = Math.hypot(destination.x - player.x, destination.y - player.y);
+        if (distance === 0) continue;
+        const fraction = Math.min(1, 10 / distance);
+        const next = { x: player.x + (destination.x - player.x) * fraction, y: player.y + (destination.y - player.y) * fraction };
+        assert.ok(lineIsClear(player, next, data.tiles, 16), 'detours must not cross obstacles');
+        Object.assign(player, next);
+      }
+      assert.equal(reached, true, 'a live occluded destination must remain stable while completing its detour');
+    } finally { await server.close(); }
+  });
+  it('abandons a detour for a visible threat even while the routed enemy is alive', () => {
+    const data = scenario(); data.pursue = true;
+    const routed = { id: 'walker', token: 3, x: 1000, y: 360, radius: 14 };
+    const threat = { id: 'crawler', token: 5, x: 650, y: 400, radius: 10 };
+    data.enemies = [routed, threat]; data.tiles = [{ x: 800, y: 360, width: 40, height: 140 }];
+    const navigation = { goal: { ...routed }, path: [{ x: 640, y: 320 }] };
+    chooseCombatMovement(data, threat, [], navigation);
+    assert.deepEqual(navigation.path, []);
+  });
+  it('does not retain a route to an enemy that disappeared', () => {
+    const data = scenario(); data.pursue = true;
+    const target = { id: 'crawler', token: 5, x: 1000, y: 560, radius: 10 };
+    data.enemies = [target]; data.tiles = [{ x: 800, y: 360, width: 40, height: 400 }];
+    const waypoint = { x: 600, y: 320 };
+    const navigation = { goal: { id: 'walker', token: 3, x: 1000, y: 360 }, path: [waypoint] };
+    assert.notEqual(chooseCombatMovement(data, target, [], navigation), waypoint);
+  });
+  it('retains a safe detour when another nearby occluded enemy becomes the target', () => {
+    const data = scenario(); data.pursue = true;
+    const target = { id: 'drifter', token: 7, x: 1000, y: 380, radius: 13 };
+    data.enemies = [target]; data.tiles = [{ x: 800, y: 360, width: 40, height: 140 }];
+    const waypoint = { x: 640, y: 320 };
+    const navigation = { goal: { id: 'walker', token: 3, x: 1000, y: 360 }, path: [waypoint] };
+    assert.equal(chooseCombatMovement(data, target, [], navigation), waypoint);
+  });
+  it('discards a detour when the target is outside the original firing region', () => {
+    const data = scenario(); data.pursue = true;
+    const target = { id: 'walker', token: 3, x: 1000, y: 360, radius: 14 };
+    data.enemies = [target]; data.tiles = [{ x: 800, y: 360, width: 40, height: 140 }];
+    const waypoint = { x: 600, y: 360 };
+    const navigation = { goal: { ...target, x: 1100 }, path: [waypoint] };
+    assert.notEqual(chooseCombatMovement(data, target, [], navigation), waypoint);
+  });
+  it('level 22 reaches a firing position when nearby occluded targets alternate', async () => {
+    const server = await createServer({ configFile: false, server: { middlewareMode: true, watch: null }, logLevel: 'error' });
+    try {
+      const { LEVELS } = await server.ssrLoadModule('/src/config/levels.ts');
+      const { buildRotatedRectTiles } = await server.ssrLoadModule('/src/utils/geometry.ts');
+      const { lineIsClear } = await import('../scripts/cdp-combat-policy.mjs');
+      const data = scenario();
+      data.pursue = true;
+      data.weapon = { id: 'rifle', range: 1200 };
+      data.diagnostics.player = { x: 632.4188204073299, y: 348.3152788052078 };
+      data.enemies = [
+        { id: 'walker', token: 15, x: 621.1429286499258, y: 609, radius: 14 },
+        { id: 'walker', token: 13, x: 584.1687640704076, y: 609, radius: 14 },
+        { id: 'walker', token: 9, x: 694.0908221202126, y: 609, radius: 14 },
+        { id: 'walker', token: 13, x: 657.1112758948195, y: 609, radius: 14 },
+      ];
+      data.tiles = LEVELS.find(level => level.id === 'level_22').obstacles.flatMap(obstacle => buildRotatedRectTiles(obstacle.x, obstacle.y, obstacle.width, obstacle.height, obstacle.rotation));
+      const navigation = {};
+      let reached = false;
+      for (let step = 0; step < 160; step++) {
+        const player = data.diagnostics.player;
+        const target = selectCombatTarget(data);
+        if (lineIsClear(player, target, data.tiles)) { reached = true; break; }
+        const destination = chooseCombatMovement(data, target, [], navigation);
+        const distance = Math.hypot(destination.x - player.x, destination.y - player.y);
+        if (distance === 0) continue;
+        const fraction = Math.min(1, 10 / distance);
+        const next = { x: player.x + (destination.x - player.x) * fraction, y: player.y + (destination.y - player.y) * fraction };
+        assert.ok(lineIsClear(player, next, data.tiles, 16), 'detours must not cross obstacles');
+        Object.assign(player, next);
+      }
+      assert.equal(reached, true, 'nearby target changes must not keep the driver oscillating in the center');
+    } finally { await server.close(); }
+  });
   it('缓存航点进入新红圈时必须废弃旧路线', () => {
     const data = scenario(); data.pursue = true;
     const target = { id: 'walker', token: 3, x: 1000, y: 360, radius: 14 };

@@ -185,9 +185,10 @@ export class MonsterLibraryScene extends Phaser.Scene {
     this.detailNameText = frame.name;
     this.detailMetaText = frame.subtitle;
     this.detailThreatText = frame.status;
-    const bossBadgePlate = this.add.rectangle(920, 176, 126, 24, 0xd32f2f)
+    // Keep the badge between the spaced dossier heading and the right-aligned entry index.
+    const bossBadgePlate = this.add.rectangle(1000, 176, 126, 24, 0xd32f2f)
       .setStrokeStyle(2, 0xff8a72, 0.9);
-    const bossBadgeLabel = this.add.text(920, 176, 'BOSS // 首领级', {
+    const bossBadgeLabel = this.add.text(1000, 176, 'BOSS // 首领级', {
       fontFamily: UI_FONT_FAMILY,
       fontStyle: 'bold',
       fontSize: '11px',
@@ -235,13 +236,13 @@ export class MonsterLibraryScene extends Phaser.Scene {
       fontSize: '14px',
       color: '#8f8b92',
     });
-    const archiveRule = this.add.rectangle(panelLeft, 495, panelRight - panelLeft, 2, 0xf4eedd, 0.1).setOrigin(0, 0.5);
-    const summaryLabel = this.add.text(panelLeft, 508, '档案介绍  //  PROFILE', {
+    const archiveRule = this.add.rectangle(panelLeft, 490, panelRight - panelLeft, 2, 0xf4eedd, 0.1).setOrigin(0, 0.5);
+    const summaryLabel = this.add.text(panelLeft, 498, '档案介绍  //  PROFILE', {
       fontFamily: UI_FONT_FAMILY,
       fontSize: '11px',
       color: '#77747b',
     });
-    this.detailSummaryText = this.add.text(panelLeft, 530, '', {
+    this.detailSummaryText = this.add.text(panelLeft, 518, '', {
       fontFamily: UI_FONT_FAMILY,
       fontSize: '15px',
       color: '#c7c2b9',
@@ -249,13 +250,14 @@ export class MonsterLibraryScene extends Phaser.Scene {
       wordWrap: { width: panelRight - panelLeft, useAdvancedWrap: true },
     });
 
-    const tacticRule = this.add.rectangle(panelLeft, 598, panelRight - panelLeft, 2, 0xf4eedd, 0.1).setOrigin(0, 0.5);
-    const tacticLabel = this.add.text(panelLeft, 611, '处置建议  //  RESPONSE', {
+    // Use the existing gap below the profile so three response lines clear the footer at full font size.
+    const tacticRule = this.add.rectangle(panelLeft, 582, panelRight - panelLeft, 2, 0xf4eedd, 0.1).setOrigin(0, 0.5);
+    const tacticLabel = this.add.text(panelLeft, 589, '处置建议  //  RESPONSE', {
       fontFamily: UI_FONT_FAMILY,
       fontSize: '11px',
       color: '#77747b',
     });
-    this.tacticText = this.add.text(panelLeft, 631, '', {
+    this.tacticText = this.add.text(panelLeft, 609, '', {
       fontFamily: UI_FONT_FAMILY,
       fontSize: '14px',
       color: '#f4eedd',

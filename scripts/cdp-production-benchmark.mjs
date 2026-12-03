@@ -18,19 +18,15 @@ const point = (x, y) => browser.evaluate(`(() => {
   return { x: rect.left + ((${x} + (logicalWidth - 1280) / 2) / logicalWidth) * rect.width, y: rect.top + ${y} / 720 * rect.height };
 })()`);
 const move = async (x, y) => { browser.mouse = await point(x, y); await browser.send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...browser.mouse, buttons: browser.firing ? 1 : 0 }); };
-const click = async (x, y) => { await move(x, y); await browser.fire(true); await sleep(80); await browser.fire(false); await sleep(180); };
 
 try {
   const build = files(dist).sort().map(path => { const bytes = readFileSync(path); return { path: relative(dist, path).replaceAll('\\', '/'), bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') }; });
   await save('build.json', { files: build, totalBytes: build.reduce((total, file) => total + file.bytes, 0), fingerprint: createHash('sha256').update(JSON.stringify(build)).digest('hex') });
-  await save('scope.json', { productionOnly: true, gameGlobals: false, inputOnly: true, durationSeconds: seconds, device: { os: platform(), release: release(), cpu: cpus()[0]?.model, memoryBytes: totalmem(), gpu: metadata.gpu }, limitations: '本机 Chrome/headless 浏览器 rAF 基线；不是 Phaser FPS、150 敌压力、真人流畅度或目标低端设备认证。自动截图本身有开销。是否实际进入战斗须人工复核保存的画面。' });
+  await save('scope.json', { productionOnly: true, gameGlobals: false, inputOnly: true, durationSeconds: seconds, browser: { executable: metadata.browserExecutable, version: metadata.browserVersion }, measurementContext: process.env.EZ_PERFORMANCE_CONTEXT ?? '未额外声明并发负载；不能据此推定设备空闲', device: { os: platform(), release: release(), cpu: cpus()[0]?.model, memoryBytes: totalmem(), gpu: metadata.gpu }, limitations: '本机 headless 浏览器生产短局；不是 Phaser FPS、150 敌压力、真人流畅度或目标低端设备认证。自动截图本身有开销。是否实际进入战斗须复核保存的画面。' });
+  assert.equal(browser.errors.length, 0, 'Production boot reported a browser exception');
   await browser.send('Performance.enable');
+  // 新存档仅有手枪，直接由无尽整备确认开局；不再尝试旧版六枪编队前置。
   await browser.tap('Digit2'); await sleep(700);
-  await browser.screenshot('production-first-loadout');
-  // 正式首次编队面板第一行：固定手枪之后的五把。坐标来自 PreparationScene 的六列布局。
-  for (const column of [1, 2, 3, 4, 5]) await click(146 + column * 196, 194);
-  await click(1138, 612);
-  await browser.tap('Digit1'); await browser.tap('ArrowRight'); await browser.tap('ArrowRight');
   await browser.screenshot('production-preparation');
   await browser.tap('Enter'); await sleep(1400);
   await browser.screenshot('production-gameplay-start');
@@ -47,13 +43,11 @@ try {
     window.__PRODUCTION_CADENCE__ = sample;
   })()`);
   const started = Date.now();
-  let movement = null, slot = null, nextCapture = 10000, nextHeal = 8000, nextSkill = 6000;
+  let movement = null, nextCapture = 10000, nextHeal = 8000, nextSkill = 6000;
   while (Date.now() - started < seconds * 1000) {
     const elapsed = Date.now() - started;
     const nextMovement = ['KeyD', 'KeyS', 'KeyA', 'KeyW'][Math.floor(elapsed / 2500) % 4];
     if (movement !== nextMovement) { if (movement) await browser.key(movement, false); await browser.key(nextMovement, true); movement = nextMovement; }
-    const nextSlot = [3, 4, 5, 6][Math.floor(elapsed / 6000) % 4];
-    if (slot !== nextSlot) { await browser.tap(`Digit${nextSlot}`); slot = nextSlot; }
     await move(640 + Math.cos(elapsed / 1200) * 500, 360 + Math.sin(elapsed / 1200) * 275);
     await browser.fire(true); await sleep(210); await browser.fire(false); await sleep(160);
     if (elapsed >= nextHeal) { await browser.tap(nextHeal > 16000 ? 'KeyX' : 'KeyZ'); nextHeal += 8000; }

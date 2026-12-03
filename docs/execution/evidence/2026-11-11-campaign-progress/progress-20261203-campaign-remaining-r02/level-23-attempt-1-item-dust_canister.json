@@ -1,0 +1,3017 @@
+{
+  "itemId": "dust_canister",
+  "before": {
+    "active": [
+      "GameScene",
+      "HUDScene"
+    ],
+    "at": 395761.8059999996,
+    "frame": 23063,
+    "fps": 60.518307613972055,
+    "canvas": {
+      "width": 3040,
+      "height": 1440
+    },
+    "sceneTime": 395749.5,
+    "diagnostics": {
+      "capturedAt": 395749.5,
+      "mode": "level",
+      "waveNumber": 1,
+      "gameEnded": false,
+      "pauseReason": null,
+      "player": {
+        "characterId": "watcher",
+        "health": 105,
+        "maxHealth": 105,
+        "x": 296.90450967674485,
+        "y": 452.3637518265725,
+        "currentWeaponId": "rifle",
+        "ownedWeapons": [
+          "pistol",
+          "smg",
+          "rifle",
+          "ak47",
+          "tesla",
+          "aa12"
+        ],
+        "ammoInMag": 11,
+        "ammoReserve": {
+          "light": 60,
+          "heavy": 30,
+          "shell": 36,
+          "explosive": 0,
+          "belt": 0,
+          "fuel": 0,
+          "energy": 24
+        }
+      },
+      "wave": {
+        "waveIndex": 0,
+        "segmentIndex": 2,
+        "segmentCount": 3,
+        "concurrentCap": 48,
+        "pendingInSegment": 0,
+        "state": "waiting_clear",
+        "endless": null
+      },
+      "overdrive": null,
+      "objects": {
+        "zombies": 38,
+        "bullets": 2,
+        "enemyProjectiles": 2,
+        "props": 3,
+        "damageNumbers": 7,
+        "corpses": 9,
+        "lingerZones": 0,
+        "enemyBlasts": 0
+      },
+      "activeEnemies": {
+        "walker": 20,
+        "bomber": 8,
+        "runner": 5,
+        "bloater": 1,
+        "lurker": 1,
+        "stalker": 1,
+        "crawler": 2
+      },
+      "damageEvents": []
+    },
+    "state": {
+      "mode": "level",
+      "levelId": "level_23",
+      "wave": 1,
+      "stats": {
+        "elapsedMs": 39113.91999999996,
+        "kills": 75,
+        "bossDefeated": false,
+        "bestKillStreak": 75,
+        "headshots": 14,
+        "executions": 0,
+        "pierceHits": 20,
+        "killsBySource": {
+          "direct": 37,
+          "headshot": 14,
+          "execute": 0,
+          "pierce": 17,
+          "explosion": 7,
+          "unknown": 0
+        },
+        "oilBarrelsTriggered": 2,
+        "flourBarrelsTriggered": 1,
+        "minesTriggered": 0,
+        "weaponUsageMs": {
+          "rifle": 39113.91999999996
+        },
+        "weaponAvailableMs": {
+          "smg": 39113.91999999996,
+          "rifle": 39113.91999999996,
+          "ak47": 39113.91999999996,
+          "tesla": 39113.91999999996,
+          "aa12": 39113.91999999996
+        },
+        "weaponEmptyEvents": {},
+        "ammoDropsByType": {
+          "light": 2,
+          "heavy": 12,
+          "shell": 6,
+          "explosive": 0,
+          "belt": 0,
+          "fuel": 0,
+          "energy": 3
+        },
+        "ammoAmountsByType": {
+          "light": 60,
+          "heavy": 144,
+          "shell": 36,
+          "explosive": 0,
+          "belt": 0,
+          "fuel": 0,
+          "energy": 24
+        },
+        "adaptiveAmmoDrops": 23,
+        "ammoPityTriggers": 0,
+        "highStockSuppressions": 21,
+        "finiteWeaponsUnavailableMs": 0
+      },
+      "player": {
+        "characterId": "watcher",
+        "health": 105,
+        "maxHealth": 105,
+        "weapon": "rifle",
+        "owned": [
+          "pistol",
+          "smg",
+          "rifle",
+          "ak47",
+          "tesla",
+          "aa12"
+        ],
+        "magazines": {
+          "pistol": 7,
+          "smg": 50,
+          "rifle": 11,
+          "ak47": 45,
+          "tesla": 24,
+          "aa12": 20
+        },
+        "reserve": {
+          "light": 60,
+          "heavy": 30,
+          "shell": 36,
+          "explosive": 0,
+          "belt": 0,
+          "fuel": 0,
+          "energy": 24
+        },
+        "medicines": {
+          "bandage": 4,
+          "medkit": 1,
+          "energy_drink": 2
+        },
+        "medicineUse": null,
+        "items": {
+          "mine": 5,
+          "barrel_oil": 2,
+          "firebomb": 0,
+          "dust_canister": 1
+        },
+        "currentItemId": "barrel_oil",
+        "enhancements": [
+          "ak47_high_cycle",
+          "rifle_less_spread"
+        ],
+        "endlessOverdrive": null
+      }
+    },
+    "scriptedMoments": {
+      "configured": [
+        "level_23_collapse_wait",
+        "level_23_collapse_crossing"
+      ],
+      "fired": [],
+      "props": []
+    },
+    "events": [],
+    "weapon": {
+      "id": "rifle",
+      "name": "M4A1",
+      "damage": 45,
+      "fireRate": 150,
+      "magazineSize": 30,
+      "reloadTime": 2000,
+      "bulletSpeed": 1500,
+      "spread": 3,
+      "pellets": 1,
+      "penetration": 6,
+      "auto": true,
+      "ammoType": "heavy",
+      "range": 1200,
+      "color": 8969727,
+      "infiniteAmmo": false,
+      "canHeadshot": true,
+      "headshotChanceBonus": 0,
+      "headshotMultiplier": 2,
+      "mobility": {
+        "carry": 0.95,
+        "reload": 0.75
+      },
+      "chainBonus": 1.2,
+      "markOnHit": {
+        "duration": 3000,
+        "damageFactor": 1.35
+      }
+    },
+    "weaponStatuses": [
+      {
+        "weaponId": "pistol",
+        "ammoInMag": 7,
+        "ammoReserve": null,
+        "infiniteAmmo": true,
+        "usable": true,
+        "reloading": false,
+        "reloadProgress": 0
+      },
+      {
+        "weaponId": "smg",
+        "ammoInMag": 50,
+        "ammoReserve": 60,
+        "infiniteAmmo": false,
+        "usable": true,
+        "reloading": false,
+        "reloadProgress": 0
+      },
+      {
+        "weaponId": "rifle",
+        "ammoInMag": 11,
+        "ammoReserve": 30,
+        "infiniteAmmo": false,
+        "usable": true,
+        "reloading": false,
+        "reloadProgress": 0
+      },
+      {
+        "weaponId": "ak47",
+        "ammoInMag": 45,
+        "ammoReserve": 30,
+        "infiniteAmmo": false,
+        "usable": true,
+        "reloading": false,
+        "reloadProgress": 0
+      },
+      {
+        "weaponId": "tesla",
+        "ammoInMag": 24,
+        "ammoReserve": 24,
+        "infiniteAmmo": false,
+        "usable": true,
+        "reloading": false,
+        "reloadProgress": 0
+      },
+      {
+        "weaponId": "aa12",
+        "ammoInMag": 20,
+        "ammoReserve": 36,
+        "infiniteAmmo": false,
+        "usable": true,
+        "reloading": false,
+        "reloadProgress": 0
+      }
+    ],
+    "weaponPose": {
+      "weaponId": "rifle",
+      "phase": "recoil",
+      "forward": -0.34570135555561954,
+      "side": 0,
+      "rotation": 0,
+      "recoil": 0.5140833333333528,
+      "reloadProgress": null,
+      "switchProgress": 1,
+      "reducedMotion": false,
+      "aimAngle": 0.7353568204852731,
+      "body": {
+        "x": -0.25636916156429773,
+        "y": -0.11191438125267664,
+        "angle": 0.7353568204852721
+      },
+      "hand": null,
+      "weapon": {
+        "x": 11.601902256660669,
+        "y": 9.06449008736731,
+        "angle": 0.7353568204852721
+      },
+      "muzzle": {
+        "x": 332.2373375957367,
+        "y": 482.8954999411987,
+        "angle": 0.7353568204852721
+      }
+    },
+    "weaponDefinitions": {
+      "pistol": {
+        "id": "pistol",
+        "name": "沙漠之鹰",
+        "damage": 50,
+        "fireRate": 450,
+        "magazineSize": 7,
+        "reloadTime": 1200,
+        "bulletSpeed": 900,
+        "spread": 1.5,
+        "pellets": 1,
+        "penetration": 0,
+        "auto": false,
+        "ammoType": "light",
+        "range": 700,
+        "color": 16772744,
+        "infiniteAmmo": true,
+        "canHeadshot": true,
+        "headshotChanceBonus": 0.1,
+        "headshotMultiplier": 2.5,
+        "mobility": {
+          "carry": 1,
+          "reload": 0.95
+        }
+      },
+      "smg": {
+        "id": "smg",
+        "name": "MP5",
+        "damage": 18,
+        "fireRate": 50,
+        "magazineSize": 50,
+        "reloadTime": 1300,
+        "bulletSpeed": 850,
+        "spread": 8,
+        "pellets": 1,
+        "penetration": 0,
+        "auto": true,
+        "ammoType": "light",
+        "range": 600,
+        "color": 16772744,
+        "infiniteAmmo": false,
+        "canHeadshot": true,
+        "headshotChanceBonus": 0,
+        "headshotMultiplier": 2,
+        "mobility": {
+          "carry": 1,
+          "reload": 0.9
+        },
+        "movementPenalty": 0.3
+      },
+      "rifle": {
+        "id": "rifle",
+        "name": "M4A1",
+        "damage": 45,
+        "fireRate": 150,
+        "magazineSize": 30,
+        "reloadTime": 2000,
+        "bulletSpeed": 1500,
+        "spread": 3,
+        "pellets": 1,
+        "penetration": 6,
+        "auto": true,
+        "ammoType": "heavy",
+        "range": 1200,
+        "color": 8969727,
+        "infiniteAmmo": false,
+        "canHeadshot": true,
+        "headshotChanceBonus": 0,
+        "headshotMultiplier": 2,
+        "mobility": {
+          "carry": 0.95,
+          "reload": 0.75
+        },
+        "chainBonus": 1.2,
+        "markOnHit": {
+          "duration": 3000,
+          "damageFactor": 1.35
+        }
+      },
+      "ak47": {
+        "id": "ak47",
+        "name": "AK-47",
+        "damage": 34,
+        "fireRate": 65.60000000000001,
+        "magazineSize": 45,
+        "reloadTime": 1850,
+        "bulletSpeed": 980,
+        "spread": 10,
+        "pellets": 1,
+        "penetration": 2,
+        "auto": true,
+        "ammoType": "heavy",
+        "range": 880,
+        "color": 16761707,
+        "infiniteAmmo": false,
+        "canHeadshot": true,
+        "headshotChanceBonus": 0,
+        "headshotMultiplier": 2,
+        "mobility": {
+          "carry": 0.92,
+          "reload": 0.72
+        },
+        "movementPenalty": 0.65,
+        "ammoChain": {
+          "interval": 8,
+          "bonusBurstCount": 2,
+          "damageFactor": 1.15
+        }
+      },
+      "tesla": {
+        "id": "tesla",
+        "name": "TESLA COIL",
+        "damage": 26,
+        "fireRate": 260,
+        "magazineSize": 24,
+        "reloadTime": 2200,
+        "bulletSpeed": 1250,
+        "spread": 3,
+        "pellets": 1,
+        "penetration": 0,
+        "auto": true,
+        "ammoType": "energy",
+        "range": 640,
+        "color": 8377599,
+        "infiniteAmmo": false,
+        "canHeadshot": false,
+        "headshotChanceBonus": 0,
+        "headshotMultiplier": 1,
+        "mobility": {
+          "carry": 0.94,
+          "reload": 0.7
+        },
+        "chainLightning": {
+          "jumps": 4,
+          "radius": 150,
+          "damageFactor": 0.72,
+          "color": 10478847
+        }
+      },
+      "aa12": {
+        "id": "aa12",
+        "name": "AA-12",
+        "damage": 19,
+        "fireRate": 270,
+        "magazineSize": 20,
+        "reloadTime": 2600,
+        "bulletSpeed": 680,
+        "spread": 15,
+        "pellets": 8,
+        "penetration": 1,
+        "auto": true,
+        "ammoType": "shell",
+        "range": 330,
+        "color": 16756838,
+        "infiniteAmmo": false,
+        "canHeadshot": true,
+        "headshotChanceBonus": 0,
+        "headshotMultiplier": 2,
+        "knockback": 95,
+        "executeThreshold": 0.22,
+        "mobility": {
+          "carry": 0.9,
+          "reload": 0.55,
+          "sustainedFire": 0.72,
+          "braceRampMs": 600
+        },
+        "movementPenalty": 0.8,
+        "damageDropoff": [
+          {
+            "distance": 0,
+            "multiplier": 1
+          },
+          {
+            "distance": 170,
+            "multiplier": 0.68
+          },
+          {
+            "distance": 270,
+            "multiplier": 0.34
+          }
+        ]
+      }
+    },
+    "character": {
+      "id": "watcher",
+      "codename": "守望者",
+      "role": "均衡生存",
+      "summary": "稳定处理每一种战况，在绝境中保留最后一次反击机会。",
+      "maxHealth": 105,
+      "moveSpeed": 120,
+      "damageMultiplier": 1,
+      "headshotChance": 0.1,
+      "passive": {
+        "kind": "lastStand",
+        "name": "绝境余生",
+        "description": "每局一次，致命伤害后保留 1 点生命并获得 2 秒无敌。",
+        "invulnerabilityMs": 2000
+      },
+      "active": {
+        "kind": "suppressionPulse",
+        "name": "压制脉冲",
+        "description": "向四周释放冲击波：230 伤害、推开周围感染体，并获得 1.2 秒无敌。",
+        "cooldownMs": 14000,
+        "durationMs": 0,
+        "radius": 190,
+        "damage": 230,
+        "knockback": 210,
+        "invulnerabilityMs": 1200
+      },
+      "textureKey": "character-watcher",
+      "portraitTextureKey": "character-portrait-watcher",
+      "handTextureKey": null,
+      "gripAnchor": {
+        "forward": 13,
+        "boreSide": -1
+      },
+      "spriteScale": 1.15,
+      "accentColor": 16498733
+    },
+    "reloading": false,
+    "reload": null,
+    "skill": {
+      "name": "压制脉冲",
+      "description": "向四周释放冲击波：230 伤害、推开周围感染体，并获得 1.2 秒无敌。",
+      "ready": true,
+      "active": false,
+      "cooldownRemaining": 0,
+      "cooldownProgress": 1,
+      "activeRemaining": 0,
+      "activeDuration": 0,
+      "accentColor": 16498733
+    },
+    "boss": null,
+    "performance": {
+      "fps": 61,
+      "zombies": 38,
+      "bullets": 2,
+      "enemyProjectiles": 2,
+      "props": 3,
+      "damageNumbers": 7,
+      "corpses": 9,
+      "wave": {
+        "waveIndex": 0,
+        "segmentIndex": 2,
+        "segmentCount": 3,
+        "concurrentCap": 48,
+        "pendingInSegment": 0,
+        "state": "waiting_clear",
+        "endless": null
+      },
+      "pools": {
+        "bullets": {
+          "peakActive": 8,
+          "capacity": 36,
+          "capHits": 0,
+          "maxSize": null
+        },
+        "enemyProjectiles": {
+          "peakActive": 2,
+          "capacity": 20,
+          "capHits": 0,
+          "maxSize": null
+        },
+        "zombies": {
+          "peakActive": 52,
+          "capacity": 52,
+          "capHits": 0,
+          "maxSize": null
+        },
+        "effectSprites": {
+          "peakActive": 11,
+          "capacity": 12,
+          "capHits": 0,
+          "maxSize": 48
+        },
+        "particleSprites": {
+          "peakActive": 59,
+          "capacity": 59,
+          "capHits": 0,
+          "maxSize": 96
+        }
+      }
+    },
+    "walls": [
+      {
+        "id": "level_23-level3-west-wall",
+        "health": 0,
+        "maxHealth": 260,
+        "stage": "collapsed",
+        "collisionTileCount": 0
+      },
+      {
+        "id": "level_23-level3-east-wall",
+        "health": 125,
+        "maxHealth": 260,
+        "stage": "cracked",
+        "collisionTileCount": 1
+      }
+    ],
+    "enemies": [
+      {
+        "id": "walker",
+        "token": 9,
+        "x": 542.3528376322156,
+        "y": 607.4917030794427,
+        "vx": -18.614089994704543,
+        "vy": -11.726706855253106,
+        "health": 50,
+        "maxHealth": 50,
+        "radius": 14,
+        "abilityKind": null,
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "walker",
+        "token": 5,
+        "x": 578.7941451451806,
+        "y": 430.35942823632325,
+        "vx": -19.44562537202991,
+        "vy": 6.42196721373613,
+        "health": 50,
+        "maxHealth": 50,
+        "radius": 14,
+        "abilityKind": null,
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "bomber",
+        "token": 3,
+        "x": 789.3264941303395,
+        "y": 219.27068772151225,
+        "vx": -23.228930083507397,
+        "vy": 8.92712540476624,
+        "health": 40,
+        "maxHealth": 40,
+        "radius": 13,
+        "abilityKind": null,
+        "deathExplosionRadius": 70,
+        "phase": null
+      },
+      {
+        "id": "runner",
+        "token": 7,
+        "x": 459.2680602478512,
+        "y": 129,
+        "vx": -23.145947636346563,
+        "vy": 46.564633661347564,
+        "health": 30,
+        "maxHealth": 30,
+        "radius": 11,
+        "abilityKind": "dash",
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "walker",
+        "token": 5,
+        "x": 144.35135817381087,
+        "y": 246.0690444141774,
+        "vx": 13.10001070235679,
+        "vy": 17.674550053626188,
+        "health": 50,
+        "maxHealth": 50,
+        "radius": 14,
+        "abilityKind": null,
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "walker",
+        "token": 7,
+        "x": 1093.0713344518956,
+        "y": 109.0534237052678,
+        "vx": -20.184081114639444,
+        "vy": 8.752306527861974,
+        "health": 50,
+        "maxHealth": 50,
+        "radius": 14,
+        "abilityKind": null,
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "bloater",
+        "token": 5,
+        "x": 1003.6352143246053,
+        "y": 541.0450613111205,
+        "vx": -18.756775458376314,
+        "vy": -2.322363968901534,
+        "health": 884,
+        "maxHealth": 884,
+        "radius": 23,
+        "abilityKind": "summon",
+        "deathExplosionRadius": 72,
+        "phase": null
+      },
+      {
+        "id": "bomber",
+        "token": 1,
+        "x": 468.579219539988,
+        "y": 286.89599414440136,
+        "vx": -21.433161564446454,
+        "vy": 20.990940554256618,
+        "health": 40,
+        "maxHealth": 40,
+        "radius": 13,
+        "abilityKind": null,
+        "deathExplosionRadius": 70,
+        "phase": null
+      },
+      {
+        "id": "walker",
+        "token": 3,
+        "x": 765.5188981852747,
+        "y": 306.2625019931848,
+        "vx": -20.98027696822393,
+        "vy": 6.620270261599033,
+        "health": 50,
+        "maxHealth": 50,
+        "radius": 14,
+        "abilityKind": null,
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "bomber",
+        "token": 3,
+        "x": 734.5528040338938,
+        "y": 508.94242949482395,
+        "vx": -29.76245844302862,
+        "vy": -3.767766901892187,
+        "health": 40,
+        "maxHealth": 40,
+        "radius": 13,
+        "abilityKind": null,
+        "deathExplosionRadius": 70,
+        "phase": null
+      },
+      {
+        "id": "lurker",
+        "token": 7,
+        "x": 517.5635763721124,
+        "y": 652.7392236105987,
+        "vx": -19.994075122652724,
+        "vy": -18.14488798504194,
+        "health": 35,
+        "maxHealth": 80,
+        "radius": 15,
+        "abilityKind": "ranged",
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "walker",
+        "token": 1,
+        "x": 711.8808762469748,
+        "y": 291.86565721681916,
+        "vx": -20.19065890294898,
+        "vy": 8.737121554881053,
+        "health": 50,
+        "maxHealth": 50,
+        "radius": 14,
+        "abilityKind": null,
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "walker",
+        "token": 1,
+        "x": 1181.2979812832991,
+        "y": 197.56942324150563,
+        "vx": -21.128325020036296,
+        "vy": 6.1313849860947585,
+        "health": 50,
+        "maxHealth": 50,
+        "radius": 14,
+        "abilityKind": null,
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "bomber",
+        "token": 3,
+        "x": 750.7595237100787,
+        "y": 106.79425403404386,
+        "vx": -23.808455276115488,
+        "vy": 18.252601386246525,
+        "health": 40,
+        "maxHealth": 40,
+        "radius": 13,
+        "abilityKind": null,
+        "deathExplosionRadius": 70,
+        "phase": null
+      },
+      {
+        "id": "walker",
+        "token": 5,
+        "x": 728.9280404643688,
+        "y": 55.11998248412043,
+        "vx": -16.146265140052765,
+        "vy": 14.943163052952237,
+        "health": 5,
+        "maxHealth": 50,
+        "radius": 14,
+        "abilityKind": null,
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "stalker",
+        "token": 5,
+        "x": 478.359584080835,
+        "y": 457.0770404917405,
+        "vx": 314.0457942063834,
+        "vy": 154.5161452447022,
+        "health": 602.75,
+        "maxHealth": 884,
+        "radius": 13,
+        "abilityKind": "dash",
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "runner",
+        "token": 1,
+        "x": 575.4173849789083,
+        "y": 335.7960276915788,
+        "vx": -47.84976154728421,
+        "vy": 20.35682489653141,
+        "health": 30,
+        "maxHealth": 30,
+        "radius": 11,
+        "abilityKind": "dash",
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "walker",
+        "token": 7,
+        "x": 1144.4365932026976,
+        "y": 413.6973218229406,
+        "vx": -21.97544840107643,
+        "vy": 1.0390705325565195,
+        "health": 50,
+        "maxHealth": 50,
+        "radius": 14,
+        "abilityKind": null,
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "walker",
+        "token": 3,
+        "x": 511.14159896031475,
+        "y": 564.5864148881253,
+        "vx": -18.039277848082058,
+        "vy": -12.593031990735835,
+        "health": 50,
+        "maxHealth": 50,
+        "radius": 14,
+        "abilityKind": null,
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "walker",
+        "token": 5,
+        "x": 202.40030179673474,
+        "y": 584.0281017101379,
+        "vx": 13.055169047147658,
+        "vy": -17.7076977936263,
+        "health": 50,
+        "maxHealth": 50,
+        "radius": 14,
+        "abilityKind": null,
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "walker",
+        "token": 1,
+        "x": 729.070479194217,
+        "y": 256.63373448261325,
+        "vx": -20.05463255322062,
+        "vy": 8.83064507203352,
+        "health": 50,
+        "maxHealth": 50,
+        "radius": 14,
+        "abilityKind": null,
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "bomber",
+        "token": 3,
+        "x": 1103.3364834436156,
+        "y": 477.9821800660049,
+        "vx": -29.986373168780137,
+        "vy": -0.9041151379457624,
+        "health": 40,
+        "maxHealth": 40,
+        "radius": 13,
+        "abilityKind": null,
+        "deathExplosionRadius": 70,
+        "phase": null
+      },
+      {
+        "id": "walker",
+        "token": 1,
+        "x": 752.8708826158293,
+        "y": 225.27542946082357,
+        "vx": -20.174643528659804,
+        "vy": 8.774038892750884,
+        "health": 5,
+        "maxHealth": 50,
+        "radius": 14,
+        "abilityKind": null,
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "bomber",
+        "token": 3,
+        "x": 635.7637031598341,
+        "y": 302.27438113728886,
+        "vx": -27.371180436784098,
+        "vy": 12.280817623310249,
+        "health": 40,
+        "maxHealth": 40,
+        "radius": 13,
+        "abilityKind": null,
+        "deathExplosionRadius": 70,
+        "phase": null
+      },
+      {
+        "id": "runner",
+        "token": 7,
+        "x": 727.9409414934806,
+        "y": 581.9448775761074,
+        "vx": -49.82836598606773,
+        "vy": -14.870573060863782,
+        "health": 30,
+        "maxHealth": 30,
+        "radius": 11,
+        "abilityKind": "dash",
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "bomber",
+        "token": 5,
+        "x": 495.5790759495158,
+        "y": 598.3113282376061,
+        "vx": -25.398902970079426,
+        "vy": -15.109700379800808,
+        "health": 40,
+        "maxHealth": 40,
+        "radius": 13,
+        "abilityKind": null,
+        "deathExplosionRadius": 70,
+        "phase": null
+      },
+      {
+        "id": "walker",
+        "token": 1,
+        "x": 670.6363511538814,
+        "y": 457.1643720184464,
+        "vx": -21.993000219181248,
+        "vy": -0.5549246427161303,
+        "health": 50,
+        "maxHealth": 50,
+        "radius": 14,
+        "abilityKind": null,
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "walker",
+        "token": 3,
+        "x": 27.56759189659033,
+        "y": 152.5287827203113,
+        "vx": 14.705811972048318,
+        "vy": 16.362734925517806,
+        "health": 50,
+        "maxHealth": 50,
+        "radius": 14,
+        "abilityKind": null,
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "walker",
+        "token": 1,
+        "x": 785.8494435307339,
+        "y": 126,
+        "vx": -18.262894179255632,
+        "vy": 12.266486709621086,
+        "health": 50,
+        "maxHealth": 50,
+        "radius": 14,
+        "abilityKind": null,
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "walker",
+        "token": 1,
+        "x": 781.1508940413937,
+        "y": 255.03030883118603,
+        "vx": -19.18605768770693,
+        "vy": 10.765462851358581,
+        "health": 50,
+        "maxHealth": 50,
+        "radius": 14,
+        "abilityKind": null,
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "walker",
+        "token": 5,
+        "x": 33.115885112678,
+        "y": 551.4338842143894,
+        "vx": 20.642437261246023,
+        "vy": -7.608533624524624,
+        "health": 50,
+        "maxHealth": 50,
+        "radius": 14,
+        "abilityKind": null,
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "walker",
+        "token": 3,
+        "x": 260.26312163483084,
+        "y": 571.4050162248833,
+        "vx": 6.780935996340056,
+        "vy": -20.92890123760776,
+        "health": 50,
+        "maxHealth": 50,
+        "radius": 14,
+        "abilityKind": null,
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "walker",
+        "token": 1,
+        "x": 701.3933894543063,
+        "y": 482.1346913929365,
+        "vx": -21.500179630280368,
+        "vy": -1.1852937801496732,
+        "health": 50,
+        "maxHealth": 50,
+        "radius": 14,
+        "abilityKind": null,
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "bomber",
+        "token": 1,
+        "x": 936.8878159015219,
+        "y": 136.38115512769326,
+        "vx": -26.866258259363324,
+        "vy": 13.349313358416294,
+        "health": 40,
+        "maxHealth": 40,
+        "radius": 13,
+        "abilityKind": null,
+        "deathExplosionRadius": 70,
+        "phase": null
+      },
+      {
+        "id": "crawler",
+        "token": 3,
+        "x": 950,
+        "y": 393.49901844829003,
+        "vx": -58.81595249901175,
+        "vy": 3.3140927516482708,
+        "health": 28,
+        "maxHealth": 28,
+        "radius": 10,
+        "abilityKind": "dash",
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "runner",
+        "token": 5,
+        "x": 951,
+        "y": 425.33625191687383,
+        "vx": -51.815507810326984,
+        "vy": 4.3764312353723485,
+        "health": 30,
+        "maxHealth": 30,
+        "radius": 11,
+        "abilityKind": "dash",
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "crawler",
+        "token": 3,
+        "x": 562.5232582303574,
+        "y": 401.4240051402038,
+        "vx": -58.62456715143699,
+        "vy": 6.645308593786622,
+        "health": 28,
+        "maxHealth": 28,
+        "radius": 10,
+        "abilityKind": "dash",
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "runner",
+        "token": 1,
+        "x": 619.8734421383864,
+        "y": 342.4324862723148,
+        "vx": 0,
+        "vy": 0,
+        "health": 30,
+        "maxHealth": 30,
+        "radius": 11,
+        "abilityKind": "dash",
+        "deathExplosionRadius": 0,
+        "phase": null
+      }
+    ],
+    "projectiles": [
+      {
+        "x": 275.70770783210264,
+        "y": 263.657122759805,
+        "vx": -123.93647621029767,
+        "vy": -39.23964659084381,
+        "radius": 8,
+        "kind": "normal",
+        "damage": 10,
+        "sourceId": null
+      },
+      {
+        "x": 385.7845922851097,
+        "y": 466.3297886890977,
+        "vx": -77.0649887370291,
+        "vy": -104.69473487698214,
+        "radius": 8,
+        "kind": "normal",
+        "damage": 10,
+        "sourceId": null
+      }
+    ],
+    "props": [
+      {
+        "id": "firebomb",
+        "x": 344.35137469436296,
+        "y": 96.01470811272367,
+        "radius": 70,
+        "lingering": {
+          "kind": "fire",
+          "duration": 6000,
+          "radius": 110,
+          "tickDamage": 18,
+          "tickRate": 400,
+          "color": 16742954
+        }
+      },
+      {
+        "id": "barrel_flour",
+        "x": 920,
+        "y": 250,
+        "radius": 100,
+        "lingering": {
+          "kind": "dust",
+          "duration": 4000,
+          "radius": 90,
+          "blocksEnemies": true,
+          "slowFactor": 0,
+          "color": 14540253
+        }
+      },
+      {
+        "id": "barrel_oil",
+        "x": 1080,
+        "y": 500,
+        "radius": 90,
+        "lingering": {
+          "kind": "fire",
+          "duration": 3000,
+          "radius": 70,
+          "tickDamage": 15,
+          "tickRate": 400,
+          "color": 16737826
+        }
+      }
+    ],
+    "tiles": [
+      {
+        "x": 920,
+        "y": 420,
+        "width": 40.00000000000001,
+        "height": 118
+      },
+      {
+        "x": 500,
+        "y": 160,
+        "width": 150,
+        "height": 40
+      },
+      {
+        "x": 800,
+        "y": 160,
+        "width": 150,
+        "height": 40
+      },
+      {
+        "x": 124.11667749364784,
+        "y": 543.0258294582029,
+        "width": 6.598549783161057,
+        "height": 32.44630104266923
+      },
+      {
+        "x": 130.71522727680892,
+        "y": 554.1908117574147,
+        "width": 6.598549783161057,
+        "height": 57.581395748927434
+      },
+      {
+        "x": 137.31377705996996,
+        "y": 553.3243680122132,
+        "width": 6.598549783161057,
+        "height": 58.65363836635879
+      },
+      {
+        "x": 143.912326843131,
+        "y": 551.921802958296,
+        "width": 6.598549783161057,
+        "height": 58.65363836635868
+      },
+      {
+        "x": 150.51087662629206,
+        "y": 550.5192379043789,
+        "width": 6.598549783161057,
+        "height": 58.65363836635879
+      },
+      {
+        "x": 157.10942640945314,
+        "y": 549.1166728504617,
+        "width": 6.598549783161057,
+        "height": 58.65363836635879
+      },
+      {
+        "x": 163.70797619261418,
+        "y": 547.7141077965446,
+        "width": 6.598549783161057,
+        "height": 58.65363836635868
+      },
+      {
+        "x": 170.30652597577523,
+        "y": 546.3115427426274,
+        "width": 6.598549783161057,
+        "height": 58.65363836635868
+      },
+      {
+        "x": 176.9050757589363,
+        "y": 544.9089776887101,
+        "width": 6.598549783161057,
+        "height": 58.65363836635879
+      },
+      {
+        "x": 183.50362554209735,
+        "y": 543.5064126347929,
+        "width": 6.598549783161057,
+        "height": 58.65363836635879
+      },
+      {
+        "x": 190.10217532525843,
+        "y": 542.1038475808757,
+        "width": 6.598549783161057,
+        "height": 58.65363836635879
+      },
+      {
+        "x": 196.70072510841948,
+        "y": 540.7012825269585,
+        "width": 6.598549783161057,
+        "height": 58.65363836635868
+      },
+      {
+        "x": 203.29927489158052,
+        "y": 539.2987174730414,
+        "width": 6.598549783161057,
+        "height": 58.653638366358734
+      },
+      {
+        "x": 209.89782467474157,
+        "y": 537.8961524191242,
+        "width": 6.598549783161057,
+        "height": 58.653638366358734
+      },
+      {
+        "x": 216.49637445790265,
+        "y": 536.4935873652071,
+        "width": 6.598549783161057,
+        "height": 58.65363836635868
+      },
+      {
+        "x": 223.0949242410637,
+        "y": 535.0910223112899,
+        "width": 6.598549783161057,
+        "height": 58.65363836635879
+      },
+      {
+        "x": 229.69347402422477,
+        "y": 533.6884572573726,
+        "width": 6.598549783161057,
+        "height": 58.653638366358734
+      },
+      {
+        "x": 236.29202380738582,
+        "y": 532.2858922034554,
+        "width": 6.598549783161057,
+        "height": 58.653638366358734
+      },
+      {
+        "x": 242.89057359054686,
+        "y": 530.8833271495382,
+        "width": 6.598549783161057,
+        "height": 58.65363836635868
+      },
+      {
+        "x": 249.4891233737079,
+        "y": 529.4807620956211,
+        "width": 6.598549783161057,
+        "height": 58.65363836635879
+      },
+      {
+        "x": 256.087673156869,
+        "y": 528.0781970417039,
+        "width": 6.598549783161057,
+        "height": 58.65363836635879
+      },
+      {
+        "x": 262.68622294003006,
+        "y": 526.6756319877867,
+        "width": 6.598549783161057,
+        "height": 58.653638366358734
+      },
+      {
+        "x": 269.2847727231911,
+        "y": 525.8091882425852,
+        "width": 6.598549783161057,
+        "height": 57.58139574892738
+      },
+      {
+        "x": 275.88332250635216,
+        "y": 536.9741705417971,
+        "width": 6.598549783161057,
+        "height": 32.44630104266923
+      },
+      {
+        "x": 1009.8385128350014,
+        "y": 154.53129540179287,
+        "width": 6.970564101304224,
+        "height": 40.76113198202469
+      },
+      {
+        "x": 1016.8090769363057,
+        "y": 147.33724430846337,
+        "width": 6.970564101304224,
+        "height": 57.60743121231927
+      },
+      {
+        "x": 1023.7796410376097,
+        "y": 148.323564042731,
+        "width": 6.970564101304224,
+        "height": 58.0929887874195
+      },
+      {
+        "x": 1030.7502051389142,
+        "y": 149.55266256454883,
+        "width": 6.970564101304224,
+        "height": 58.09298878741953
+      },
+      {
+        "x": 1037.7207692402183,
+        "y": 150.78176108636657,
+        "width": 6.970564101304224,
+        "height": 58.092988787419515
+      },
+      {
+        "x": 1044.6913333415225,
+        "y": 152.01085960818438,
+        "width": 6.970564101304224,
+        "height": 58.09298878741953
+      },
+      {
+        "x": 1051.6618974428268,
+        "y": 153.23995813000218,
+        "width": 6.970564101304224,
+        "height": 58.09298878741953
+      },
+      {
+        "x": 1058.632461544131,
+        "y": 154.46905665181998,
+        "width": 6.970564101304224,
+        "height": 58.09298878741954
+      },
+      {
+        "x": 1065.6030256454353,
+        "y": 155.69815517363776,
+        "width": 6.970564101304224,
+        "height": 58.09298878741953
+      },
+      {
+        "x": 1072.5735897467393,
+        "y": 156.92725369545553,
+        "width": 6.970564101304224,
+        "height": 58.09298878741954
+      },
+      {
+        "x": 1079.5441538480436,
+        "y": 158.1563522172733,
+        "width": 6.970564101304224,
+        "height": 58.09298878741953
+      },
+      {
+        "x": 1086.5147179493479,
+        "y": 159.3854507390911,
+        "width": 6.970564101304224,
+        "height": 58.09298878741953
+      },
+      {
+        "x": 1093.4852820506521,
+        "y": 160.61454926090892,
+        "width": 6.970564101304224,
+        "height": 58.09298878741956
+      },
+      {
+        "x": 1100.4558461519564,
+        "y": 161.8436477827267,
+        "width": 6.970564101304224,
+        "height": 58.09298878741953
+      },
+      {
+        "x": 1107.4264102532607,
+        "y": 163.0727463045445,
+        "width": 6.970564101304224,
+        "height": 58.09298878741953
+      },
+      {
+        "x": 1114.396974354565,
+        "y": 164.3018448263623,
+        "width": 6.970564101304224,
+        "height": 58.09298878741953
+      },
+      {
+        "x": 1121.367538455869,
+        "y": 165.53094334818005,
+        "width": 6.970564101304224,
+        "height": 58.09298878741953
+      },
+      {
+        "x": 1128.3381025571732,
+        "y": 166.76004186999785,
+        "width": 6.970564101304224,
+        "height": 58.09298878741953
+      },
+      {
+        "x": 1135.3086666584775,
+        "y": 167.98914039181562,
+        "width": 6.970564101304224,
+        "height": 58.09298878741956
+      },
+      {
+        "x": 1142.2792307597817,
+        "y": 169.21823891363343,
+        "width": 6.970564101304224,
+        "height": 58.09298878741953
+      },
+      {
+        "x": 1149.249794861086,
+        "y": 170.44733743545123,
+        "width": 6.970564101304224,
+        "height": 58.09298878741953
+      },
+      {
+        "x": 1156.22035896239,
+        "y": 171.67643595726898,
+        "width": 6.970564101304224,
+        "height": 58.09298878741953
+      },
+      {
+        "x": 1163.1909230636943,
+        "y": 172.66275569153663,
+        "width": 6.970564101304224,
+        "height": 57.607431212319256
+      },
+      {
+        "x": 1170.1614871649986,
+        "y": 165.46870459820715,
+        "width": 6.970564101304224,
+        "height": 40.76113198202472
+      },
+      {
+        "x": 640,
+        "y": 570,
+        "width": 150,
+        "height": 70
+      }
+    ],
+    "cores": [],
+    "blastWarnings": []
+  },
+  "after": {
+    "active": [
+      "GameScene",
+      "HUDScene"
+    ],
+    "at": 396195.2059999996,
+    "frame": 23089,
+    "fps": 60.518307613972055,
+    "canvas": {
+      "width": 3040,
+      "height": 1440
+    },
+    "sceneTime": 396182.9,
+    "diagnostics": {
+      "capturedAt": 396182.9,
+      "mode": "level",
+      "waveNumber": 1,
+      "gameEnded": false,
+      "pauseReason": null,
+      "player": {
+        "characterId": "watcher",
+        "health": 105,
+        "maxHealth": 105,
+        "x": 296.90450967674485,
+        "y": 452.3637518265725,
+        "currentWeaponId": "rifle",
+        "ownedWeapons": [
+          "pistol",
+          "smg",
+          "rifle",
+          "ak47",
+          "tesla",
+          "aa12"
+        ],
+        "ammoInMag": 11,
+        "ammoReserve": {
+          "light": 60,
+          "heavy": 30,
+          "shell": 36,
+          "explosive": 0,
+          "belt": 0,
+          "fuel": 0,
+          "energy": 24
+        }
+      },
+      "wave": {
+        "waveIndex": 0,
+        "segmentIndex": 2,
+        "segmentCount": 3,
+        "concurrentCap": 48,
+        "pendingInSegment": 0,
+        "state": "waiting_clear",
+        "endless": null
+      },
+      "overdrive": null,
+      "objects": {
+        "zombies": 35,
+        "bullets": 0,
+        "enemyProjectiles": 2,
+        "props": 4,
+        "damageNumbers": 3,
+        "corpses": 11,
+        "lingerZones": 0,
+        "enemyBlasts": 0
+      },
+      "activeEnemies": {
+        "walker": 18,
+        "bomber": 7,
+        "runner": 5,
+        "bloater": 1,
+        "lurker": 1,
+        "stalker": 1,
+        "crawler": 2
+      },
+      "damageEvents": []
+    },
+    "state": {
+      "mode": "level",
+      "levelId": "level_23",
+      "wave": 1,
+      "stats": {
+        "elapsedMs": 39547.26999999994,
+        "kills": 78,
+        "bossDefeated": false,
+        "bestKillStreak": 78,
+        "headshots": 14,
+        "executions": 0,
+        "pierceHits": 20,
+        "killsBySource": {
+          "direct": 38,
+          "headshot": 14,
+          "execute": 0,
+          "pierce": 17,
+          "explosion": 9,
+          "unknown": 0
+        },
+        "oilBarrelsTriggered": 2,
+        "flourBarrelsTriggered": 1,
+        "minesTriggered": 0,
+        "weaponUsageMs": {
+          "rifle": 39547.26999999994
+        },
+        "weaponAvailableMs": {
+          "smg": 39547.26999999994,
+          "rifle": 39547.26999999994,
+          "ak47": 39547.26999999994,
+          "tesla": 39547.26999999994,
+          "aa12": 39547.26999999994
+        },
+        "weaponEmptyEvents": {},
+        "ammoDropsByType": {
+          "light": 2,
+          "heavy": 12,
+          "shell": 6,
+          "explosive": 0,
+          "belt": 0,
+          "fuel": 0,
+          "energy": 3
+        },
+        "ammoAmountsByType": {
+          "light": 60,
+          "heavy": 144,
+          "shell": 36,
+          "explosive": 0,
+          "belt": 0,
+          "fuel": 0,
+          "energy": 24
+        },
+        "adaptiveAmmoDrops": 23,
+        "ammoPityTriggers": 0,
+        "highStockSuppressions": 21,
+        "finiteWeaponsUnavailableMs": 0
+      },
+      "player": {
+        "characterId": "watcher",
+        "health": 105,
+        "maxHealth": 105,
+        "weapon": "rifle",
+        "owned": [
+          "pistol",
+          "smg",
+          "rifle",
+          "ak47",
+          "tesla",
+          "aa12"
+        ],
+        "magazines": {
+          "pistol": 7,
+          "smg": 50,
+          "rifle": 11,
+          "ak47": 45,
+          "tesla": 24,
+          "aa12": 20
+        },
+        "reserve": {
+          "light": 60,
+          "heavy": 30,
+          "shell": 36,
+          "explosive": 0,
+          "belt": 0,
+          "fuel": 0,
+          "energy": 24
+        },
+        "medicines": {
+          "bandage": 4,
+          "medkit": 1,
+          "energy_drink": 2
+        },
+        "medicineUse": null,
+        "items": {
+          "mine": 5,
+          "barrel_oil": 2,
+          "firebomb": 0,
+          "dust_canister": 0
+        },
+        "currentItemId": "barrel_oil",
+        "enhancements": [
+          "ak47_high_cycle",
+          "rifle_less_spread"
+        ],
+        "endlessOverdrive": null
+      }
+    },
+    "scriptedMoments": {
+      "configured": [
+        "level_23_collapse_wait",
+        "level_23_collapse_crossing"
+      ],
+      "fired": [],
+      "props": []
+    },
+    "events": [],
+    "weapon": {
+      "id": "rifle",
+      "name": "M4A1",
+      "damage": 45,
+      "fireRate": 150,
+      "magazineSize": 30,
+      "reloadTime": 2000,
+      "bulletSpeed": 1500,
+      "spread": 3,
+      "pellets": 1,
+      "penetration": 6,
+      "auto": true,
+      "ammoType": "heavy",
+      "range": 1200,
+      "color": 8969727,
+      "infiniteAmmo": false,
+      "canHeadshot": true,
+      "headshotChanceBonus": 0,
+      "headshotMultiplier": 2,
+      "mobility": {
+        "carry": 0.95,
+        "reload": 0.75
+      },
+      "chainBonus": 1.2,
+      "markOnHit": {
+        "duration": 3000,
+        "damageFactor": 1.35
+      }
+    },
+    "weaponStatuses": [
+      {
+        "weaponId": "pistol",
+        "ammoInMag": 7,
+        "ammoReserve": null,
+        "infiniteAmmo": true,
+        "usable": true,
+        "reloading": false,
+        "reloadProgress": 0
+      },
+      {
+        "weaponId": "smg",
+        "ammoInMag": 50,
+        "ammoReserve": 60,
+        "infiniteAmmo": false,
+        "usable": true,
+        "reloading": false,
+        "reloadProgress": 0
+      },
+      {
+        "weaponId": "rifle",
+        "ammoInMag": 11,
+        "ammoReserve": 30,
+        "infiniteAmmo": false,
+        "usable": true,
+        "reloading": false,
+        "reloadProgress": 0
+      },
+      {
+        "weaponId": "ak47",
+        "ammoInMag": 45,
+        "ammoReserve": 30,
+        "infiniteAmmo": false,
+        "usable": true,
+        "reloading": false,
+        "reloadProgress": 0
+      },
+      {
+        "weaponId": "tesla",
+        "ammoInMag": 24,
+        "ammoReserve": 24,
+        "infiniteAmmo": false,
+        "usable": true,
+        "reloading": false,
+        "reloadProgress": 0
+      },
+      {
+        "weaponId": "aa12",
+        "ammoInMag": 20,
+        "ammoReserve": 36,
+        "infiniteAmmo": false,
+        "usable": true,
+        "reloading": false,
+        "reloadProgress": 0
+      }
+    ],
+    "weaponPose": {
+      "weaponId": "rifle",
+      "phase": "idle",
+      "forward": 0.5,
+      "side": 0,
+      "rotation": 0,
+      "recoil": 0,
+      "reloadProgress": null,
+      "switchProgress": 1,
+      "reducedMotion": false,
+      "aimAngle": 0.7356781022135844,
+      "body": {
+        "x": 0.3706879281236335,
+        "y": 0.45554501924988844,
+        "angle": 0.7356781022135834
+      },
+      "hand": null,
+      "weapon": {
+        "x": 12.226010523295017,
+        "y": 9.63575886013719,
+        "angle": 0.7356781022135834
+      },
+      "muzzle": {
+        "x": 332.85454759995247,
+        "y": 483.4743919187025,
+        "angle": 0.7356781022135834
+      }
+    },
+    "weaponDefinitions": {
+      "pistol": {
+        "id": "pistol",
+        "name": "沙漠之鹰",
+        "damage": 50,
+        "fireRate": 450,
+        "magazineSize": 7,
+        "reloadTime": 1200,
+        "bulletSpeed": 900,
+        "spread": 1.5,
+        "pellets": 1,
+        "penetration": 0,
+        "auto": false,
+        "ammoType": "light",
+        "range": 700,
+        "color": 16772744,
+        "infiniteAmmo": true,
+        "canHeadshot": true,
+        "headshotChanceBonus": 0.1,
+        "headshotMultiplier": 2.5,
+        "mobility": {
+          "carry": 1,
+          "reload": 0.95
+        }
+      },
+      "smg": {
+        "id": "smg",
+        "name": "MP5",
+        "damage": 18,
+        "fireRate": 50,
+        "magazineSize": 50,
+        "reloadTime": 1300,
+        "bulletSpeed": 850,
+        "spread": 8,
+        "pellets": 1,
+        "penetration": 0,
+        "auto": true,
+        "ammoType": "light",
+        "range": 600,
+        "color": 16772744,
+        "infiniteAmmo": false,
+        "canHeadshot": true,
+        "headshotChanceBonus": 0,
+        "headshotMultiplier": 2,
+        "mobility": {
+          "carry": 1,
+          "reload": 0.9
+        },
+        "movementPenalty": 0.3
+      },
+      "rifle": {
+        "id": "rifle",
+        "name": "M4A1",
+        "damage": 45,
+        "fireRate": 150,
+        "magazineSize": 30,
+        "reloadTime": 2000,
+        "bulletSpeed": 1500,
+        "spread": 3,
+        "pellets": 1,
+        "penetration": 6,
+        "auto": true,
+        "ammoType": "heavy",
+        "range": 1200,
+        "color": 8969727,
+        "infiniteAmmo": false,
+        "canHeadshot": true,
+        "headshotChanceBonus": 0,
+        "headshotMultiplier": 2,
+        "mobility": {
+          "carry": 0.95,
+          "reload": 0.75
+        },
+        "chainBonus": 1.2,
+        "markOnHit": {
+          "duration": 3000,
+          "damageFactor": 1.35
+        }
+      },
+      "ak47": {
+        "id": "ak47",
+        "name": "AK-47",
+        "damage": 34,
+        "fireRate": 65.60000000000001,
+        "magazineSize": 45,
+        "reloadTime": 1850,
+        "bulletSpeed": 980,
+        "spread": 10,
+        "pellets": 1,
+        "penetration": 2,
+        "auto": true,
+        "ammoType": "heavy",
+        "range": 880,
+        "color": 16761707,
+        "infiniteAmmo": false,
+        "canHeadshot": true,
+        "headshotChanceBonus": 0,
+        "headshotMultiplier": 2,
+        "mobility": {
+          "carry": 0.92,
+          "reload": 0.72
+        },
+        "movementPenalty": 0.65,
+        "ammoChain": {
+          "interval": 8,
+          "bonusBurstCount": 2,
+          "damageFactor": 1.15
+        }
+      },
+      "tesla": {
+        "id": "tesla",
+        "name": "TESLA COIL",
+        "damage": 26,
+        "fireRate": 260,
+        "magazineSize": 24,
+        "reloadTime": 2200,
+        "bulletSpeed": 1250,
+        "spread": 3,
+        "pellets": 1,
+        "penetration": 0,
+        "auto": true,
+        "ammoType": "energy",
+        "range": 640,
+        "color": 8377599,
+        "infiniteAmmo": false,
+        "canHeadshot": false,
+        "headshotChanceBonus": 0,
+        "headshotMultiplier": 1,
+        "mobility": {
+          "carry": 0.94,
+          "reload": 0.7
+        },
+        "chainLightning": {
+          "jumps": 4,
+          "radius": 150,
+          "damageFactor": 0.72,
+          "color": 10478847
+        }
+      },
+      "aa12": {
+        "id": "aa12",
+        "name": "AA-12",
+        "damage": 19,
+        "fireRate": 270,
+        "magazineSize": 20,
+        "reloadTime": 2600,
+        "bulletSpeed": 680,
+        "spread": 15,
+        "pellets": 8,
+        "penetration": 1,
+        "auto": true,
+        "ammoType": "shell",
+        "range": 330,
+        "color": 16756838,
+        "infiniteAmmo": false,
+        "canHeadshot": true,
+        "headshotChanceBonus": 0,
+        "headshotMultiplier": 2,
+        "knockback": 95,
+        "executeThreshold": 0.22,
+        "mobility": {
+          "carry": 0.9,
+          "reload": 0.55,
+          "sustainedFire": 0.72,
+          "braceRampMs": 600
+        },
+        "movementPenalty": 0.8,
+        "damageDropoff": [
+          {
+            "distance": 0,
+            "multiplier": 1
+          },
+          {
+            "distance": 170,
+            "multiplier": 0.68
+          },
+          {
+            "distance": 270,
+            "multiplier": 0.34
+          }
+        ]
+      }
+    },
+    "character": {
+      "id": "watcher",
+      "codename": "守望者",
+      "role": "均衡生存",
+      "summary": "稳定处理每一种战况，在绝境中保留最后一次反击机会。",
+      "maxHealth": 105,
+      "moveSpeed": 120,
+      "damageMultiplier": 1,
+      "headshotChance": 0.1,
+      "passive": {
+        "kind": "lastStand",
+        "name": "绝境余生",
+        "description": "每局一次，致命伤害后保留 1 点生命并获得 2 秒无敌。",
+        "invulnerabilityMs": 2000
+      },
+      "active": {
+        "kind": "suppressionPulse",
+        "name": "压制脉冲",
+        "description": "向四周释放冲击波：230 伤害、推开周围感染体，并获得 1.2 秒无敌。",
+        "cooldownMs": 14000,
+        "durationMs": 0,
+        "radius": 190,
+        "damage": 230,
+        "knockback": 210,
+        "invulnerabilityMs": 1200
+      },
+      "textureKey": "character-watcher",
+      "portraitTextureKey": "character-portrait-watcher",
+      "handTextureKey": null,
+      "gripAnchor": {
+        "forward": 13,
+        "boreSide": -1
+      },
+      "spriteScale": 1.15,
+      "accentColor": 16498733
+    },
+    "reloading": false,
+    "reload": null,
+    "skill": {
+      "name": "压制脉冲",
+      "description": "向四周释放冲击波：230 伤害、推开周围感染体，并获得 1.2 秒无敌。",
+      "ready": true,
+      "active": false,
+      "cooldownRemaining": 0,
+      "cooldownProgress": 1,
+      "activeRemaining": 0,
+      "activeDuration": 0,
+      "accentColor": 16498733
+    },
+    "boss": null,
+    "performance": {
+      "fps": 61,
+      "zombies": 35,
+      "bullets": 0,
+      "enemyProjectiles": 2,
+      "props": 4,
+      "damageNumbers": 3,
+      "corpses": 11,
+      "wave": {
+        "waveIndex": 0,
+        "segmentIndex": 2,
+        "segmentCount": 3,
+        "concurrentCap": 48,
+        "pendingInSegment": 0,
+        "state": "waiting_clear",
+        "endless": null
+      },
+      "pools": {
+        "bullets": {
+          "peakActive": 8,
+          "capacity": 36,
+          "capHits": 0,
+          "maxSize": null
+        },
+        "enemyProjectiles": {
+          "peakActive": 2,
+          "capacity": 20,
+          "capHits": 0,
+          "maxSize": null
+        },
+        "zombies": {
+          "peakActive": 52,
+          "capacity": 52,
+          "capHits": 0,
+          "maxSize": null
+        },
+        "effectSprites": {
+          "peakActive": 11,
+          "capacity": 12,
+          "capHits": 0,
+          "maxSize": 48
+        },
+        "particleSprites": {
+          "peakActive": 59,
+          "capacity": 59,
+          "capHits": 0,
+          "maxSize": 96
+        }
+      }
+    },
+    "walls": [
+      {
+        "id": "level_23-level3-west-wall",
+        "health": 0,
+        "maxHealth": 260,
+        "stage": "collapsed",
+        "collisionTileCount": 0
+      },
+      {
+        "id": "level_23-level3-east-wall",
+        "health": 125,
+        "maxHealth": 260,
+        "stage": "cracked",
+        "collisionTileCount": 1
+      }
+    ],
+    "enemies": [
+      {
+        "id": "walker",
+        "token": 9,
+        "x": 534.2938355835977,
+        "y": 602.3988724974365,
+        "vx": -18.597040452513273,
+        "vy": -11.753726490249157,
+        "health": 50,
+        "maxHealth": 50,
+        "radius": 14,
+        "abilityKind": null,
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "walker",
+        "token": 5,
+        "x": 569.5408096495268,
+        "y": 431.5046827857216,
+        "vx": -21.93589179322079,
+        "vy": 1.678288186250714,
+        "health": 50,
+        "maxHealth": 50,
+        "radius": 14,
+        "abilityKind": null,
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "bomber",
+        "token": 3,
+        "x": 779.5483795979467,
+        "y": 223.16530013242556,
+        "vx": -21.938081171064745,
+        "vy": 9.159165470989265,
+        "health": 40,
+        "maxHealth": 40,
+        "radius": 13,
+        "abilityKind": null,
+        "deathExplosionRadius": 70,
+        "phase": null
+      },
+      {
+        "id": "runner",
+        "token": 7,
+        "x": 449.3827364544059,
+        "y": 129,
+        "vx": -22.222131943607337,
+        "vy": 47.01251803382697,
+        "health": 30,
+        "maxHealth": 30,
+        "radius": 11,
+        "abilityKind": "dash",
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "walker",
+        "token": 5,
+        "x": 150.01998546819945,
+        "y": 253.73397135674563,
+        "vx": 13.080703971181,
+        "vy": 17.688843478823866,
+        "health": 50,
+        "maxHealth": 50,
+        "radius": 14,
+        "abilityKind": null,
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "walker",
+        "token": 7,
+        "x": 1084.3174780991474,
+        "y": 112.82892756769087,
+        "vx": -20.20189230284304,
+        "vy": 8.711116311032194,
+        "health": 50,
+        "maxHealth": 50,
+        "radius": 14,
+        "abilityKind": null,
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "bloater",
+        "token": 5,
+        "x": 995.5088772999209,
+        "y": 540.0258754220359,
+        "vx": -18.75293777250951,
+        "vy": -2.353152120111687,
+        "health": 884,
+        "maxHealth": 884,
+        "radius": 23,
+        "abilityKind": "summon",
+        "deathExplosionRadius": 72,
+        "phase": null
+      },
+      {
+        "id": "bomber",
+        "token": 1,
+        "x": 459.2218234070605,
+        "y": 295.92033553323733,
+        "vx": -21.600438288696186,
+        "vy": 20.818767152168924,
+        "health": 40,
+        "maxHealth": 40,
+        "radius": 13,
+        "abilityKind": null,
+        "deathExplosionRadius": 70,
+        "phase": null
+      },
+      {
+        "id": "walker",
+        "token": 3,
+        "x": 756.4180106689519,
+        "y": 309.10120788008385,
+        "vx": -21.002919634298202,
+        "vy": 6.54808115673677,
+        "health": 50,
+        "maxHealth": 50,
+        "radius": 14,
+        "abilityKind": null,
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "bomber",
+        "token": 3,
+        "x": 721.6599327265749,
+        "y": 507.2769488543537,
+        "vx": -29.752392337877776,
+        "vy": -3.846446434436835,
+        "health": 40,
+        "maxHealth": 40,
+        "radius": 13,
+        "abilityKind": null,
+        "deathExplosionRadius": 70,
+        "phase": null
+      },
+      {
+        "id": "lurker",
+        "token": 7,
+        "x": 508.9018184746824,
+        "y": 644.8738596876159,
+        "vx": -19.98845560847446,
+        "vy": -18.151078270671572,
+        "health": 35,
+        "maxHealth": 80,
+        "radius": 15,
+        "abilityKind": "ranged",
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "walker",
+        "token": 1,
+        "x": 703.1172668441949,
+        "y": 295.6184616181564,
+        "vx": -20.22735851028691,
+        "vy": 8.651818750778576,
+        "health": 50,
+        "maxHealth": 50,
+        "radius": 14,
+        "abilityKind": null,
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "walker",
+        "token": 1,
+        "x": 1180.6762051143464,
+        "y": 200.36688564114388,
+        "vx": -21.156109366414302,
+        "vy": 6.034818677998278,
+        "health": 50,
+        "maxHealth": 50,
+        "radius": 14,
+        "abilityKind": null,
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "stalker",
+        "token": 5,
+        "x": 488.82777722104777,
+        "y": 462.2275786665639,
+        "vx": 0,
+        "vy": 0,
+        "health": 602.75,
+        "maxHealth": 884,
+        "radius": 13,
+        "abilityKind": "dash",
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "runner",
+        "token": 1,
+        "x": 554.6330446654531,
+        "y": 344.50014521550645,
+        "vx": -47.96843990073141,
+        "vy": 20.0755765419058,
+        "health": 30,
+        "maxHealth": 30,
+        "radius": 11,
+        "abilityKind": "dash",
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "walker",
+        "token": 7,
+        "x": 1134.9131936656688,
+        "y": 414.1324039568733,
+        "vx": -21.977140981584288,
+        "vy": 1.002633669676244,
+        "health": 50,
+        "maxHealth": 50,
+        "radius": 14,
+        "abilityKind": null,
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "walker",
+        "token": 3,
+        "x": 503.2745474809815,
+        "y": 559.2021471925315,
+        "vx": -18.28748640724104,
+        "vy": -12.229793166892655,
+        "health": 50,
+        "maxHealth": 50,
+        "radius": 14,
+        "abilityKind": null,
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "walker",
+        "token": 5,
+        "x": 208.06943876546998,
+        "y": 582.6255366562207,
+        "vx": 12.417416475840998,
+        "vy": -18.160610343970063,
+        "health": 50,
+        "maxHealth": 50,
+        "radius": 14,
+        "abilityKind": null,
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "walker",
+        "token": 1,
+        "x": 720.3697259693956,
+        "y": 260.42630104838315,
+        "vx": -20.062800843940067,
+        "vy": 8.73427644925861,
+        "health": 50,
+        "maxHealth": 50,
+        "radius": 14,
+        "abilityKind": null,
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "bomber",
+        "token": 3,
+        "x": 1090.3430135567007,
+        "y": 477.5702043716467,
+        "vx": -29.98487276363712,
+        "vy": -0.952578263710095,
+        "health": 40,
+        "maxHealth": 40,
+        "radius": 13,
+        "abilityKind": null,
+        "deathExplosionRadius": 70,
+        "phase": null
+      },
+      {
+        "id": "walker",
+        "token": 1,
+        "x": 744.0890269488302,
+        "y": 228.9851233916699,
+        "vx": -20.319872922858142,
+        "vy": 8.432245513438064,
+        "health": 5,
+        "maxHealth": 50,
+        "radius": 14,
+        "abilityKind": null,
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "bomber",
+        "token": 3,
+        "x": 623.8784070960645,
+        "y": 307.54122015390783,
+        "vx": -27.429866494039608,
+        "vy": 12.149173803973804,
+        "health": 40,
+        "maxHealth": 40,
+        "radius": 13,
+        "abilityKind": null,
+        "deathExplosionRadius": 70,
+        "phase": null
+      },
+      {
+        "id": "runner",
+        "token": 7,
+        "x": 726,
+        "y": 575.5670720060511,
+        "vx": -49.973178312618806,
+        "vy": -14.376419906750264,
+        "health": 30,
+        "maxHealth": 30,
+        "radius": 11,
+        "abilityKind": "dash",
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "bomber",
+        "token": 5,
+        "x": 484.59621517534094,
+        "y": 591.6180907540186,
+        "vx": -25.314486529983128,
+        "vy": -15.739499839032366,
+        "health": 40,
+        "maxHealth": 40,
+        "radius": 13,
+        "abilityKind": null,
+        "deathExplosionRadius": 70,
+        "phase": null
+      },
+      {
+        "id": "walker",
+        "token": 1,
+        "x": 661.1068572179886,
+        "y": 456.89390538462703,
+        "vx": -21.991216608439522,
+        "vy": -0.6216044406966172,
+        "health": 50,
+        "maxHealth": 50,
+        "radius": 14,
+        "abilityKind": null,
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "walker",
+        "token": 3,
+        "x": 33.938395544689456,
+        "y": 159.6208420199231,
+        "vx": 14.701696126490765,
+        "vy": 16.366433056849207,
+        "health": 50,
+        "maxHealth": 50,
+        "radius": 14,
+        "abilityKind": null,
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "walker",
+        "token": 1,
+        "x": 772.7866443652291,
+        "y": 259.6042987391013,
+        "vx": -19.395042524495583,
+        "vy": 10.38423446735521,
+        "health": 50,
+        "maxHealth": 50,
+        "radius": 14,
+        "abilityKind": null,
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "walker",
+        "token": 5,
+        "x": 42.04131953907249,
+        "y": 548.0841173416063,
+        "vx": 20.595342654981042,
+        "vy": -7.735105747429597,
+        "health": 50,
+        "maxHealth": 50,
+        "radius": 14,
+        "abilityKind": null,
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "walker",
+        "token": 3,
+        "x": 263.4725397803893,
+        "y": 571.0522558209187,
+        "vx": 5.964914443285206,
+        "vy": -21.17592490741048,
+        "health": 50,
+        "maxHealth": 50,
+        "radius": 14,
+        "abilityKind": null,
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "walker",
+        "token": 1,
+        "x": 692.0802620601371,
+        "y": 481.59115696685143,
+        "vx": -21.488175572824204,
+        "vy": -1.2617969870494938,
+        "health": 50,
+        "maxHealth": 50,
+        "radius": 14,
+        "abilityKind": null,
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "bomber",
+        "token": 1,
+        "x": 925.2317518478033,
+        "y": 142.13755425139664,
+        "vx": -26.899904340276585,
+        "vy": 13.281383455196561,
+        "health": 40,
+        "maxHealth": 40,
+        "radius": 13,
+        "abilityKind": null,
+        "deathExplosionRadius": 70,
+        "phase": null
+      },
+      {
+        "id": "crawler",
+        "token": 3,
+        "x": 950,
+        "y": 394.97243104187123,
+        "vx": -58.825254569486795,
+        "vy": 3.4961124255234655,
+        "health": 28,
+        "maxHealth": 28,
+        "radius": 10,
+        "abilityKind": "dash",
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "runner",
+        "token": 5,
+        "x": 951,
+        "y": 427.0391776525149,
+        "vx": -51.869073654875486,
+        "vy": 3.6877090700191637,
+        "health": 30,
+        "maxHealth": 30,
+        "radius": 11,
+        "abilityKind": "dash",
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "crawler",
+        "token": 3,
+        "x": 537.3496058305645,
+        "y": 405.8400406113861,
+        "vx": -57.92564252752811,
+        "vy": 11.208030057642876,
+        "health": 28,
+        "maxHealth": 28,
+        "radius": 10,
+        "abilityKind": "dash",
+        "deathExplosionRadius": 0,
+        "phase": null
+      },
+      {
+        "id": "runner",
+        "token": 1,
+        "x": 610.0281380020937,
+        "y": 345.7836034686967,
+        "vx": -49.2265206814665,
+        "vy": 16.755585981909153,
+        "health": 30,
+        "maxHealth": 30,
+        "radius": 11,
+        "abilityKind": "dash",
+        "deathExplosionRadius": 0,
+        "phase": null
+      }
+    ],
+    "projectiles": [
+      {
+        "x": 222.00190147430683,
+        "y": 246.6532759037726,
+        "vx": -123.93647621029767,
+        "vy": -39.23964659084381,
+        "radius": 8,
+        "kind": "normal",
+        "damage": 10,
+        "sourceId": null
+      },
+      {
+        "x": 352.38976383239657,
+        "y": 420.9620702424059,
+        "vx": -77.0649887370291,
+        "vy": -104.69473487698214,
+        "radius": 8,
+        "kind": "normal",
+        "damage": 10,
+        "sourceId": null
+      }
+    ],
+    "props": [
+      {
+        "id": "firebomb",
+        "x": 344.35137469436296,
+        "y": 96.01470811272367,
+        "radius": 70,
+        "lingering": {
+          "kind": "fire",
+          "duration": 6000,
+          "radius": 110,
+          "tickDamage": 18,
+          "tickRate": 400,
+          "color": 16742954
+        }
+      },
+      {
+        "id": "dust_canister",
+        "x": 296.90450967674485,
+        "y": 452.3637518265725,
+        "radius": 0,
+        "lingering": {
+          "kind": "dust",
+          "duration": 5000,
+          "radius": 120,
+          "blocksEnemies": true,
+          "color": 14540253
+        }
+      },
+      {
+        "id": "barrel_flour",
+        "x": 920,
+        "y": 250,
+        "radius": 100,
+        "lingering": {
+          "kind": "dust",
+          "duration": 4000,
+          "radius": 90,
+          "blocksEnemies": true,
+          "slowFactor": 0,
+          "color": 14540253
+        }
+      },
+      {
+        "id": "barrel_oil",
+        "x": 1080,
+        "y": 500,
+        "radius": 90,
+        "lingering": {
+          "kind": "fire",
+          "duration": 3000,
+          "radius": 70,
+          "tickDamage": 15,
+          "tickRate": 400,
+          "color": 16737826
+        }
+      }
+    ],
+    "tiles": [
+      {
+        "x": 920,
+        "y": 420,
+        "width": 40.00000000000001,
+        "height": 118
+      },
+      {
+        "x": 500,
+        "y": 160,
+        "width": 150,
+        "height": 40
+      },
+      {
+        "x": 800,
+        "y": 160,
+        "width": 150,
+        "height": 40
+      },
+      {
+        "x": 124.11667749364784,
+        "y": 543.0258294582029,
+        "width": 6.598549783161057,
+        "height": 32.44630104266923
+      },
+      {
+        "x": 130.71522727680892,
+        "y": 554.1908117574147,
+        "width": 6.598549783161057,
+        "height": 57.581395748927434
+      },
+      {
+        "x": 137.31377705996996,
+        "y": 553.3243680122132,
+        "width": 6.598549783161057,
+        "height": 58.65363836635879
+      },
+      {
+        "x": 143.912326843131,
+        "y": 551.921802958296,
+        "width": 6.598549783161057,
+        "height": 58.65363836635868
+      },
+      {
+        "x": 150.51087662629206,
+        "y": 550.5192379043789,
+        "width": 6.598549783161057,
+        "height": 58.65363836635879
+      },
+      {
+        "x": 157.10942640945314,
+        "y": 549.1166728504617,
+        "width": 6.598549783161057,
+        "height": 58.65363836635879
+      },
+      {
+        "x": 163.70797619261418,
+        "y": 547.7141077965446,
+        "width": 6.598549783161057,
+        "height": 58.65363836635868
+      },
+      {
+        "x": 170.30652597577523,
+        "y": 546.3115427426274,
+        "width": 6.598549783161057,
+        "height": 58.65363836635868
+      },
+      {
+        "x": 176.9050757589363,
+        "y": 544.9089776887101,
+        "width": 6.598549783161057,
+        "height": 58.65363836635879
+      },
+      {
+        "x": 183.50362554209735,
+        "y": 543.5064126347929,
+        "width": 6.598549783161057,
+        "height": 58.65363836635879
+      },
+      {
+        "x": 190.10217532525843,
+        "y": 542.1038475808757,
+        "width": 6.598549783161057,
+        "height": 58.65363836635879
+      },
+      {
+        "x": 196.70072510841948,
+        "y": 540.7012825269585,
+        "width": 6.598549783161057,
+        "height": 58.65363836635868
+      },
+      {
+        "x": 203.29927489158052,
+        "y": 539.2987174730414,
+        "width": 6.598549783161057,
+        "height": 58.653638366358734
+      },
+      {
+        "x": 209.89782467474157,
+        "y": 537.8961524191242,
+        "width": 6.598549783161057,
+        "height": 58.653638366358734
+      },
+      {
+        "x": 216.49637445790265,
+        "y": 536.4935873652071,
+        "width": 6.598549783161057,
+        "height": 58.65363836635868
+      },
+      {
+        "x": 223.0949242410637,
+        "y": 535.0910223112899,
+        "width": 6.598549783161057,
+        "height": 58.65363836635879
+      },
+      {
+        "x": 229.69347402422477,
+        "y": 533.6884572573726,
+        "width": 6.598549783161057,
+        "height": 58.653638366358734
+      },
+      {
+        "x": 236.29202380738582,
+        "y": 532.2858922034554,
+        "width": 6.598549783161057,
+        "height": 58.653638366358734
+      },
+      {
+        "x": 242.89057359054686,
+        "y": 530.8833271495382,
+        "width": 6.598549783161057,
+        "height": 58.65363836635868
+      },
+      {
+        "x": 249.4891233737079,
+        "y": 529.4807620956211,
+        "width": 6.598549783161057,
+        "height": 58.65363836635879
+      },
+      {
+        "x": 256.087673156869,
+        "y": 528.0781970417039,
+        "width": 6.598549783161057,
+        "height": 58.65363836635879
+      },
+      {
+        "x": 262.68622294003006,
+        "y": 526.6756319877867,
+        "width": 6.598549783161057,
+        "height": 58.653638366358734
+      },
+      {
+        "x": 269.2847727231911,
+        "y": 525.8091882425852,
+        "width": 6.598549783161057,
+        "height": 57.58139574892738
+      },
+      {
+        "x": 275.88332250635216,
+        "y": 536.9741705417971,
+        "width": 6.598549783161057,
+        "height": 32.44630104266923
+      },
+      {
+        "x": 1009.8385128350014,
+        "y": 154.53129540179287,
+        "width": 6.970564101304224,
+        "height": 40.76113198202469
+      },
+      {
+        "x": 1016.8090769363057,
+        "y": 147.33724430846337,
+        "width": 6.970564101304224,
+        "height": 57.60743121231927
+      },
+      {
+        "x": 1023.7796410376097,
+        "y": 148.323564042731,
+        "width": 6.970564101304224,
+        "height": 58.0929887874195
+      },
+      {
+        "x": 1030.7502051389142,
+        "y": 149.55266256454883,
+        "width": 6.970564101304224,
+        "height": 58.09298878741953
+      },
+      {
+        "x": 1037.7207692402183,
+        "y": 150.78176108636657,
+        "width": 6.970564101304224,
+        "height": 58.092988787419515
+      },
+      {
+        "x": 1044.6913333415225,
+        "y": 152.01085960818438,
+        "width": 6.970564101304224,
+        "height": 58.09298878741953
+      },
+      {
+        "x": 1051.6618974428268,
+        "y": 153.23995813000218,
+        "width": 6.970564101304224,
+        "height": 58.09298878741953
+      },
+      {
+        "x": 1058.632461544131,
+        "y": 154.46905665181998,
+        "width": 6.970564101304224,
+        "height": 58.09298878741954
+      },
+      {
+        "x": 1065.6030256454353,
+        "y": 155.69815517363776,
+        "width": 6.970564101304224,
+        "height": 58.09298878741953
+      },
+      {
+        "x": 1072.5735897467393,
+        "y": 156.92725369545553,
+        "width": 6.970564101304224,
+        "height": 58.09298878741954
+      },
+      {
+        "x": 1079.5441538480436,
+        "y": 158.1563522172733,
+        "width": 6.970564101304224,
+        "height": 58.09298878741953
+      },
+      {
+        "x": 1086.5147179493479,
+        "y": 159.3854507390911,
+        "width": 6.970564101304224,
+        "height": 58.09298878741953
+      },
+      {
+        "x": 1093.4852820506521,
+        "y": 160.61454926090892,
+        "width": 6.970564101304224,
+        "height": 58.09298878741956
+      },
+      {
+        "x": 1100.4558461519564,
+        "y": 161.8436477827267,
+        "width": 6.970564101304224,
+        "height": 58.09298878741953
+      },
+      {
+        "x": 1107.4264102532607,
+        "y": 163.0727463045445,
+        "width": 6.970564101304224,
+        "height": 58.09298878741953
+      },
+      {
+        "x": 1114.396974354565,
+        "y": 164.3018448263623,
+        "width": 6.970564101304224,
+        "height": 58.09298878741953
+      },
+      {
+        "x": 1121.367538455869,
+        "y": 165.53094334818005,
+        "width": 6.970564101304224,
+        "height": 58.09298878741953
+      },
+      {
+        "x": 1128.3381025571732,
+        "y": 166.76004186999785,
+        "width": 6.970564101304224,
+        "height": 58.09298878741953
+      },
+      {
+        "x": 1135.3086666584775,
+        "y": 167.98914039181562,
+        "width": 6.970564101304224,
+        "height": 58.09298878741956
+      },
+      {
+        "x": 1142.2792307597817,
+        "y": 169.21823891363343,
+        "width": 6.970564101304224,
+        "height": 58.09298878741953
+      },
+      {
+        "x": 1149.249794861086,
+        "y": 170.44733743545123,
+        "width": 6.970564101304224,
+        "height": 58.09298878741953
+      },
+      {
+        "x": 1156.22035896239,
+        "y": 171.67643595726898,
+        "width": 6.970564101304224,
+        "height": 58.09298878741953
+      },
+      {
+        "x": 1163.1909230636943,
+        "y": 172.66275569153663,
+        "width": 6.970564101304224,
+        "height": 57.607431212319256
+      },
+      {
+        "x": 1170.1614871649986,
+        "y": 165.46870459820715,
+        "width": 6.970564101304224,
+        "height": 40.76113198202472
+      },
+      {
+        "x": 640,
+        "y": 570,
+        "width": 150,
+        "height": 70
+      }
+    ],
+    "cores": [],
+    "blastWarnings": []
+  },
+  "naturalDrop": true
+}

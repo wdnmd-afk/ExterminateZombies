@@ -8,6 +8,7 @@ function createDisplayObject() {
     width: 100,
     handlers,
     setOrigin: () => display,
+    setLetterSpacing: () => display,
     setStrokeStyle: () => display,
     setAlpha: () => display,
     setScale: vi.fn(() => display),

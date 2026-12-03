@@ -1,5 +1,5 @@
 export const distanceBetween = (first, second) => Math.hypot(first.x - second.x, first.y - second.y);
-export const COMBAT_POLICY_VERSION = 7;
+export const COMBAT_POLICY_VERSION = 9;
 
 export function weaponExplosionRadius(weapon) {
   const impact = weapon.impactEffect?.radius ?? 0;
@@ -175,12 +175,19 @@ export function chooseCombatMovement(data, target, hazards, navigation) {
   const objective = data.frenzyTargets?.filter(entry => entry.status === 'alive' && entry.enemy)
     .sort((first, second) => distanceBetween(player, first.enemy) - distanceBetween(player, second.enemy))[0]?.enemy;
   const boss = data.state.frenzy?.phase === 'boss' ? data.enemies.find(enemy => enemy.id.endsWith('_boss')) : null;
-  const goal = core ?? objective ?? boss ?? target;
+  // 没有可射击目标时先完成当前绕行，避免两个不同掩体后的敌人交替抢占导航。
+  // 目标必须仍存活且未远离原位置；出现可见威胁时立即交回正常选敌。
+  const routedEnemy = data.pursue && navigation?.path?.length && navigation.goal && target && !lineIsClear(player, target, data.tiles)
+    ? data.enemies.find(enemy => enemy.id === navigation.goal.id && enemy.token === navigation.goal.token && distanceBetween(enemy, navigation.goal) < 80)
+    : null;
+  const goal = core ?? objective ?? boss ?? (data.mechanismRange ? null : routedEnemy) ?? target;
   const primary = data.state.frenzy ? data.weaponStatuses.find(status => status.usable && status.weaponId !== 'pistol') : null;
   const navigationWeapon = primary ? data.weaponDefinitions?.[primary.weaponId] ?? data.weapon : data.weapon;
   const needsRoute = navigation && data.pursue && goal && Number.isInteger(goal.token) && !core && !data.mechanismRange && !lineIsClear(player, goal, data.tiles);
   if (navigation) {
-    const sameGoal = needsRoute && navigation.goal?.id === goal.id && navigation.goal.token === goal.token && distanceBetween(navigation.goal, goal) < 80;
+    // 绕障路径通向一个射击区域；相邻敌人交替成为目标时仍复用路线，避免反复折返。
+    // 下方仍逐步检查障碍、敌人、红圈和弹道，目标远移或视线打开也会清空路径。
+    const sameGoal = needsRoute && navigation.goal && distanceBetween(navigation.goal, goal) < 80;
     if (!sameGoal) navigation.path = [];
     while (navigation.path?.length && distanceBetween(player, navigation.path[0]) < 12) navigation.path.shift();
     const waypoint = navigation.path?.[0];

@@ -108,8 +108,7 @@ export function createArchiveBackdrop(scene: Phaser.Scene, kind: ArchiveKind): v
     fontFamily: UI_FONT_FAMILY,
     fontSize: '17px',
     color: '#f4eedd',
-    letterSpacing: 5,
-  }).setOrigin(0.5).setRotation(Math.PI / 2).setAlpha(0.15);
+  }).setLetterSpacing(5).setOrigin(0.5).setRotation(Math.PI / 2).setAlpha(0.15);
 }
 
 export function createArchiveHeader(scene: Phaser.Scene, options: ArchiveHeaderOptions): ArchiveHeaderRefs {
@@ -117,8 +116,7 @@ export function createArchiveHeader(scene: Phaser.Scene, options: ArchiveHeaderO
     fontFamily: UI_FONT_FAMILY,
     fontSize: '14px',
     color: '#fbc02d',
-    letterSpacing: 2,
-  });
+  }).setLetterSpacing(2);
   const title = scene.add.text(62, 48, options.title, {
     fontFamily: UI_FONT_FAMILY,
     fontStyle: 'bold',
@@ -178,8 +176,7 @@ export function createArchiveIndexHeading(
     fontFamily: UI_FONT_FAMILY,
     fontSize: '22px',
     color: '#f4eedd',
-    letterSpacing: 1,
-  });
+  }).setLetterSpacing(1);
   const hint = scene.add.text(layout.indexLeft + layout.indexWidth, 174, summary, {
     fontFamily: UI_FONT_FAMILY,
     fontSize: '13px',
@@ -245,8 +242,7 @@ export function createArchiveDetailFrame(scene: Phaser.Scene, options: ArchiveDe
     fontFamily: UI_FONT_FAMILY,
     fontSize: '13px',
     color: '#fbc02d',
-    letterSpacing: 2,
-  });
+  }).setLetterSpacing(2);
   const index = scene.add.text(panelRight, 168, '', {
     fontFamily: UI_FONT_FAMILY,
     fontSize: '13px',
@@ -257,21 +253,18 @@ export function createArchiveDetailFrame(scene: Phaser.Scene, options: ArchiveDe
     fontStyle: weapon ? 'normal' : 'bold',
     fontSize: weapon ? '39px' : '38px',
     color: '#f4eedd',
-    letterSpacing: weapon ? 1 : 0,
-  });
+  }).setLetterSpacing(weapon ? 1 : 0);
   const subtitle = scene.add.text(panelLeft, weapon ? 242 : 241, '', {
     fontFamily: UI_FONT_FAMILY,
     fontSize: weapon ? '15px' : '13px',
     color: '#98949b',
-    letterSpacing: weapon ? 0 : 1,
-  });
+  }).setLetterSpacing(weapon ? 0 : 1);
   const status = scene.add.text(panelRight, weapon ? 205 : 242, '', {
     fontFamily: UI_FONT_FAMILY,
     fontStyle: weapon ? 'normal' : 'bold',
     fontSize: '12px',
     color: weapon ? '#fbc02d' : '#d32f2f',
-    letterSpacing: 1,
-  }).setOrigin(1, 0);
+  }).setLetterSpacing(1).setOrigin(1, 0);
   const previewPlane = scene.add.rectangle(
     preview.centerX, preview.centerY, preview.width, preview.height, 0x16161b,
   ).setStrokeStyle(1, 0xf4eedd, 0.08);

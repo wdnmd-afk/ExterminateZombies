@@ -1,0 +1,123 @@
+{
+  "status": "passed-scoped-engineering-validation",
+  "vitest": {
+    "files": 74,
+    "passed": 1333
+  },
+  "nodeTests": {
+    "files": 9,
+    "passed": 78
+  },
+  "typecheck": true,
+  "productionBuild": true,
+  "coreVersions": {
+    "phaser": "3.80.1",
+    "vite": "6.4.6",
+    "vitest": "4.1.12"
+  },
+  "ui": {
+    "run": "text-layout-r04",
+    "snapshots": 26,
+    "errors": 0,
+    "failedRequests": 0,
+    "visuallyReviewed": true
+  },
+  "production": {
+    "run": "build1125-prod-r03",
+    "errors": 0,
+    "failedRequests": 0,
+    "visuallyReviewed": true,
+    "buildFiles": 126,
+    "totalBytes": 92900474,
+    "fingerprint": "4fb854dafdbdf035b0625aa1cc9a373a69b6eab91ef56034ad67d53e0e15f65d"
+  },
+  "cleanup": [
+    {
+      "run": "text-layout-r01",
+      "browserClosed": true,
+      "serverClosed": true
+    },
+    {
+      "run": "text-layout-r02",
+      "browserClosed": true,
+      "serverClosed": true
+    },
+    {
+      "run": "text-layout-r03",
+      "browserClosed": true,
+      "serverClosed": true
+    },
+    {
+      "run": "text-layout-r04",
+      "browserClosed": true,
+      "serverClosed": true
+    },
+    {
+      "run": "build1125-prod-r01",
+      "browserClosed": true,
+      "serverClosed": true
+    },
+    {
+      "run": "build1125-prod-r02",
+      "browserClosed": true,
+      "serverClosed": true
+    },
+    {
+      "run": "build1125-prod-r03",
+      "browserClosed": true,
+      "serverClosed": true
+    }
+  ],
+  "temporaryInstallCleanup": "blocked by execution policy; directories retained",
+  "notCovered": [
+    "latest campaign 1-30 natural chain",
+    "lane-v5 natural three-boss clear",
+    "target-device performance",
+    "human playtest",
+    "public release"
+  ],
+  "commands": [
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "durationMs": 9094
+    },
+    {
+      "command": [
+        "G:\\Node\\node.exe",
+        "--test",
+        "tests/cdp-boss-hud-layout.test.mjs",
+        "tests/cdp-boss-observer.test.mjs",
+        "tests/cdp-combat-policy.test.mjs",
+        "tests/cdp-event-recording.test.mjs",
+        "tests/cdp-menu-navigation.test.mjs",
+        "tests/image-api.test.mjs",
+        "tests/local-release.test.mjs",
+        "tests/runtime-inventory.test.mjs",
+        "tests/weapon-reward-followup.test.mjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 1492
+    },
+    {
+      "command": "npm run typecheck",
+      "exitCode": 0,
+      "durationMs": 7926
+    },
+    {
+      "command": "npm run build",
+      "exitCode": 0,
+      "durationMs": 14728
+    },
+    {
+      "command": "pnpm install --frozen-lockfile",
+      "exitCode": 0,
+      "durationMs": 558
+    },
+    {
+      "command": "npm ci --no-audit --no-fund",
+      "exitCode": 0,
+      "durationMs": 8499
+    }
+  ]
+}

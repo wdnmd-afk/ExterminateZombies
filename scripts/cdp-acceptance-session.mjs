@@ -48,9 +48,10 @@ export async function startAcceptanceSession(runId, port, options = {}) {
   if (existsSync(directory) || (!options.resumeRunId && existsSync(profile))) throw new Error('Run directory already exists; preserve it and choose a new id');
   if (options.resumeRunId && !existsSync(profile)) throw new Error('Requested natural-save profile does not exist');
   if (relative(workspace, profile).startsWith('..')) throw new Error('Profile is outside workspace');
-  const chromePath = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+  const chromePath = resolve(process.env.EZ_BROWSER_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe');
+  if (!existsSync(chromePath)) throw new Error(`Browser executable does not exist: ${chromePath}`);
   const endpoint = `http://127.0.0.1:${port}`;
-  const metadata = { runId, startedAt: new Date().toISOString(), profile, endpoint, errors: [], independentProfile: true, resumedFrom: options.resumeRunId ?? null };
+  const metadata = { runId, startedAt: new Date().toISOString(), profile, endpoint, browserExecutable: chromePath, errors: [], independentProfile: true, resumedFrom: options.resumeRunId ?? null };
   metadata.sourceHashes = Object.fromEntries([...new Set(['src/scenes/GameScene.ts', 'src/scenes/SettingsScene.ts', 'src/scenes/PreparationScene.ts', 'src/scenes/MainMenuScene.ts', 'src/scenes/CardSelectionScene.ts', 'src/entities/Player.ts', 'src/systems/WeaponManager.ts', 'src/systems/WeaponPoseRules.ts', 'src/systems/ScriptedMomentSystem.ts', 'src/config/scriptedMoments.ts', 'src/config/uiVisuals.ts', 'src/systems/BattlefieldRenderer.ts', 'src/ui/components.ts', 'src/ui/bitmapFrame.ts', 'src/ui/debrief.ts', 'src/config/testing.ts', 'scripts/cdp-scene-acceptance.mjs', 'scripts/cdp-acceptance-session.mjs', 'scripts/cdp-combat-policy.mjs', 'scripts/cdp-boss-observer.mjs', relative(workspace, resolve(process.argv[1])).replaceAll('\\', '/')])].map(path => [path, createHash('sha256').update(readFileSync(join(workspace, path))).digest('hex')]));
   let devServer;
   let chrome;
@@ -62,6 +63,7 @@ export async function startAcceptanceSession(runId, port, options = {}) {
   metadata.sourceHashes['src/scenes/HUDScene.ts'] = createHash('sha256').update(readFileSync(join(workspace, 'src/scenes/HUDScene.ts'))).digest('hex');
   metadata.sourceHashes['src/entities/Bullet.ts'] = createHash('sha256').update(readFileSync(join(workspace, 'src/entities/Bullet.ts'))).digest('hex');
   metadata.sourceHashes['src/config/campaignElites.ts'] = createHash('sha256').update(readFileSync(join(workspace, 'src/config/campaignElites.ts'))).digest('hex');
+  if (existsSync(join(workspace, 'scripts/cdp-corridor-policy.mjs'))) metadata.sourceHashes['scripts/cdp-corridor-policy.mjs'] = createHash('sha256').update(readFileSync(join(workspace, 'scripts/cdp-corridor-policy.mjs'))).digest('hex');
   for (const path of ['src/systems/BrowserSaveDatabase.ts', 'src/systems/SaveManager.ts', 'src/systems/CampaignProgress.ts', 'src/systems/GameState.ts', 'src/config/campaignProgression.ts', 'src/config/campaign.ts', 'src/systems/WaveManager.ts', 'src/scenes/BootScene.ts', 'src/scenes/LevelClearScene.ts']) {
     if (existsSync(join(workspace, path))) metadata.sourceHashes[path] = createHash('sha256').update(readFileSync(join(workspace, path))).digest('hex');
   }
@@ -129,14 +131,14 @@ export async function startAcceptanceSession(runId, port, options = {}) {
     const deadline = Date.now() + 20000;
     let ready = false;
     while (Date.now() < deadline && !ready) {
-      if (chrome.exitCode !== null || metadata.errors.length) throw new Error('Chrome launch failed');
+      if (chrome.exitCode !== null || metadata.errors.length) throw new Error('Browser launch failed');
       try {
         const targets = await (await fetch(`${endpoint}/json/list`, { signal: AbortSignal.timeout(1000) })).json();
         ready = targets.some((target) => target.type === 'page' && target.url === 'about:blank');
       } catch {}
       if (!ready) await sleep(200);
     }
-    if (!ready) throw new Error('Isolated Chrome did not become ready');
+    if (!ready) throw new Error('Isolated browser did not become ready');
     process.env.EZ_EVIDENCE_DIR = directory;
     process.env.EZ_CDP_ENDPOINT = endpoint;
     const { CampaignBrowser } = await import('./cdp-campaign-browser.mjs');

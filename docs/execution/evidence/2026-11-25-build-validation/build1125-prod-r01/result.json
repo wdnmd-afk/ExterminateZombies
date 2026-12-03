@@ -1,0 +1,170 @@
+{
+  "automatedChecksPassed": false,
+  "requiresScreenshotReview": true,
+  "measuredMilliseconds": 30330.5,
+  "samples": 1819,
+  "rafHz": 60.004288376849466,
+  "frameIntervalMs": {
+    "mean": 16.665475536008767,
+    "p50": 16.69999999999709,
+    "p95": 16.80000000000291,
+    "p99": 16.900000000001455,
+    "maximum": 17
+  },
+  "intervalsOver50Ms": 0,
+  "longTasks": 0,
+  "errors": [
+    {
+      "exceptionId": 1,
+      "text": "Uncaught (in promise)",
+      "lineNumber": 3502,
+      "columnNumber": 444,
+      "scriptId": "4",
+      "url": "http://127.0.0.1:10598/assets/index-Bg5UOJba.js",
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "onProcess",
+            "scriptId": "4",
+            "url": "http://127.0.0.1:10598/assets/index-Bg5UOJba.js",
+            "lineNumber": 3502,
+            "columnNumber": 444
+          },
+          {
+            "functionName": "nextFile",
+            "scriptId": "4",
+            "url": "http://127.0.0.1:10598/assets/index-Bg5UOJba.js",
+            "lineNumber": 3418,
+            "columnNumber": 4186
+          },
+          {
+            "functionName": "onBase64Load",
+            "scriptId": "4",
+            "url": "http://127.0.0.1:10598/assets/index-Bg5UOJba.js",
+            "lineNumber": 3406,
+            "columnNumber": 1919
+          },
+          {
+            "functionName": "v",
+            "scriptId": "4",
+            "url": "http://127.0.0.1:10598/assets/index-Bg5UOJba.js",
+            "lineNumber": 3430,
+            "columnNumber": 158
+          },
+          {
+            "functionName": "load",
+            "scriptId": "4",
+            "url": "http://127.0.0.1:10598/assets/index-Bg5UOJba.js",
+            "lineNumber": 3406,
+            "columnNumber": 1418
+          },
+          {
+            "functionName": "",
+            "scriptId": "4",
+            "url": "http://127.0.0.1:10598/assets/index-Bg5UOJba.js",
+            "lineNumber": 3418,
+            "columnNumber": 3960
+          },
+          {
+            "functionName": "each",
+            "scriptId": "4",
+            "url": "http://127.0.0.1:10598/assets/index-Bg5UOJba.js",
+            "lineNumber": 5289,
+            "columnNumber": 666
+          },
+          {
+            "functionName": "checkLoadQueue",
+            "scriptId": "4",
+            "url": "http://127.0.0.1:10598/assets/index-Bg5UOJba.js",
+            "lineNumber": 3418,
+            "columnNumber": 3746
+          },
+          {
+            "functionName": "start",
+            "scriptId": "4",
+            "url": "http://127.0.0.1:10598/assets/index-Bg5UOJba.js",
+            "lineNumber": 3418,
+            "columnNumber": 3372
+          },
+          {
+            "functionName": "bootScene",
+            "scriptId": "4",
+            "url": "http://127.0.0.1:10598/assets/index-Bg5UOJba.js",
+            "lineNumber": 5005,
+            "columnNumber": 2927
+          },
+          {
+            "functionName": "start",
+            "scriptId": "4",
+            "url": "http://127.0.0.1:10598/assets/index-Bg5UOJba.js",
+            "lineNumber": 5005,
+            "columnNumber": 6824
+          },
+          {
+            "functionName": "processQueue",
+            "scriptId": "4",
+            "url": "http://127.0.0.1:10598/assets/index-Bg5UOJba.js",
+            "lineNumber": 5005,
+            "columnNumber": 1615
+          },
+          {
+            "functionName": "update",
+            "scriptId": "4",
+            "url": "http://127.0.0.1:10598/assets/index-Bg5UOJba.js",
+            "lineNumber": 5005,
+            "columnNumber": 3156
+          },
+          {
+            "functionName": "step",
+            "scriptId": "4",
+            "url": "http://127.0.0.1:10598/assets/index-Bg5UOJba.js",
+            "lineNumber": 465,
+            "columnNumber": 1767
+          },
+          {
+            "functionName": "step",
+            "scriptId": "4",
+            "url": "http://127.0.0.1:10598/assets/index-Bg5UOJba.js",
+            "lineNumber": 469,
+            "columnNumber": 2713
+          },
+          {
+            "functionName": "e",
+            "scriptId": "4",
+            "url": "http://127.0.0.1:10598/assets/index-Bg5UOJba.js",
+            "lineNumber": 1035,
+            "columnNumber": 185
+          }
+        ]
+      },
+      "exception": {
+        "type": "object",
+        "subtype": "error",
+        "className": "TypeError",
+        "description": "TypeError: Failed to execute 'decodeAudioData' on 'BaseAudioContext': parameter 1 is not of type 'ArrayBuffer'.\n    at initialize.onProcess (http://127.0.0.1:10598/assets/index-Bg5UOJba.js:3503:445)\n    at initialize.nextFile (http://127.0.0.1:10598/assets/index-Bg5UOJba.js:3419:4187)\n    at initialize.onBase64Load (http://127.0.0.1:10598/assets/index-Bg5UOJba.js:3407:1920)\n    at v (http://127.0.0.1:10598/assets/index-Bg5UOJba.js:3431:159)\n    at initialize.load (http://127.0.0.1:10598/assets/index-Bg5UOJba.js:3407:1419)\n    at initialize.<anonymous> (http://127.0.0.1:10598/assets/index-Bg5UOJba.js:3419:3961)\n    at initialize.each (http://127.0.0.1:10598/assets/index-Bg5UOJba.js:5290:667)\n    at initialize.checkLoadQueue (http://127.0.0.1:10598/assets/index-Bg5UOJba.js:3419:3747)\n    at initialize.start (http://127.0.0.1:10598/assets/index-Bg5UOJba.js:3419:3373)\n    at initialize.bootScene (http://127.0.0.1:10598/assets/index-Bg5UOJba.js:5006:2928)",
+        "objectId": "-8895779425470372621.2.1",
+        "preview": {
+          "type": "object",
+          "subtype": "error",
+          "description": "TypeError: Failed to execute 'decodeAudioData' on 'BaseAudioContext': parameter 1 is not of type 'ArrayBuffer'.\n    at initialize.onProcess (http://127.0.0.1:10598/assets/index-Bg5UOJba.js:3503:445)\n    at initialize.nextFile (http://127.0.0.1:10598/assets/index-Bg5UOJba.js:3419:4187)\n    at initialize.onBase64Load (http://127.0.0.1:10598/assets/index-Bg5UOJba.js:3407:1920)\n    at v (http://127.0.0.1:10598/assets/index-Bg5UOJba.js:3431:159)\n    at initialize.load (http://127.0.0.1:10598/assets/index-Bg5UOJba.js:3407:1419)\n    at initialize.<anonymous> (http://127.0.0.1:10598/assets/index-Bg5UOJba.js:3419:3961)\n    at initialize.each (http://127.0.0.1:10598/assets/index-Bg5UOJba.js:5290:667)\n    at initialize.checkLoadQueue (http://127.0.0.1:10598/assets/index-Bg5UOJba.js:3419:3747)\n    at initialize.start (http://127.0.0.1:10598/assets/index-Bg5UOJba.js:3419:3373)\n    at initialize.bootScene (http://127.0.0.1:10598/assets/index-Bg5UOJba.js:5006:2928)",
+          "overflow": false,
+          "properties": [
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Failed to execute 'decodeAudioData' on 'BaseAudioContext': parameter 1 is not of type 'ArrayBuffer'."
+            },
+            {
+              "name": "stack",
+              "type": "string",
+              "value": "TypeError: parameter 1 is not of type 'ArrayBuffer…7.0.0.1:10598/assets/index-Bg5UOJba.js:5006:2928)"
+            }
+          ]
+        }
+      },
+      "executionContextId": 2
+    }
+  ],
+  "failedRequests": [],
+  "certification": "local-baseline-only"
+}

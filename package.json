@@ -30,13 +30,16 @@
     "test:image-api": "node --test tests/image-api.test.mjs",
     "typecheck": "tsc --noEmit"
   },
+  "overrides": {
+    "vite": "$vite"
+  },
   "dependencies": {
-    "phaser": "^3.80.1"
+    "phaser": "3.80.1"
   },
   "devDependencies": {
     "@types/node": "^22.20.1",
     "typescript": "^5.5.4",
-    "vite": "^5.4.2",
-    "vitest": "^4.1.10"
+    "vite": "6.4.6",
+    "vitest": "4.1.12"
   }
 }

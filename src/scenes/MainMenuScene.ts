@@ -174,8 +174,8 @@ export class MainMenuScene extends Phaser.Scene {
         fontFamily: UI_FONT_FAMILY,
         fontSize: "18px",
         color: "#f4eedd",
-        letterSpacing: 5,
       })
+      .setLetterSpacing(5)
       .setOrigin(0.5)
       .setRotation(Math.PI / 2)
       .setAlpha(0.22);
@@ -196,9 +196,8 @@ export class MainMenuScene extends Phaser.Scene {
         fontFamily: UI_FONT_FAMILY,
         fontSize: "15px",
         color: "#fbc02d",
-        letterSpacing: 2,
       },
-    );
+    ).setLetterSpacing(2);
     const title = this.add.text(68, 68, "消灭僵尸", {
       fontFamily: UI_FONT_FAMILY,
       fontStyle: "bold",
@@ -211,14 +210,12 @@ export class MainMenuScene extends Phaser.Scene {
       fontFamily: UI_FONT_FAMILY,
       fontSize: "24px",
       color: "#d32f2f",
-      letterSpacing: 6,
-    });
+    }).setLetterSpacing(6);
     const tagline = this.add.text(72, 198, "守住防线。利用环境。活到下一波。", {
       fontFamily: UI_FONT_FAMILY,
       fontSize: "18px",
       color: "#bdb8af",
-      letterSpacing: 1,
-    });
+    }).setLetterSpacing(1);
     const copy = this.add.container(0, 0, [
       kicker,
       title,
@@ -233,8 +230,8 @@ export class MainMenuScene extends Phaser.Scene {
         fontFamily: UI_FONT_FAMILY,
         fontSize: "11px",
         color: "#0f0e13",
-        letterSpacing: 1,
       })
+      .setLetterSpacing(1)
       .setOrigin(0.5);
     this.missionNumberText = this.add
       .text(1094, 103, "01", {
@@ -289,8 +286,7 @@ export class MainMenuScene extends Phaser.Scene {
       fontFamily: UI_FONT_FAMILY,
       fontSize: "28px",
       color: "#f4eedd",
-      letterSpacing: 1,
-    });
+    }).setLetterSpacing(1);
     const counter = this.add
       .text(startX + listWidth, 286, `${LEVELS.length} 个任务区域`, {
         fontFamily: UI_FONT_FAMILY,
@@ -450,8 +446,7 @@ export class MainMenuScene extends Phaser.Scene {
       fontFamily: UI_FONT_FAMILY,
       fontSize: "14px",
       color: "#fbc02d",
-      letterSpacing: 2,
-    });
+    }).setLetterSpacing(2);
     this.missionNameText = this.add.text(panelLeft, 310, "", {
       fontFamily: UI_FONT_FAMILY,
       fontStyle: "bold",
@@ -560,8 +555,8 @@ export class MainMenuScene extends Phaser.Scene {
         fontFamily: UI_FONT_FAMILY,
         fontSize: "11px",
         color: "#4f4d54",
-        letterSpacing: 1,
       })
+      .setLetterSpacing(1)
       .setOrigin(1, 0);
 
     return this.add.container(0, 0, [rule, archiveStatus, modules, build]);

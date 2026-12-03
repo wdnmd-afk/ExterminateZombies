@@ -1,6 +1,30 @@
 # 消灭僵尸 · 实测与可玩性验证说明
 
-## 通道 v3 与全局无震屏（2026-11-10 收尾）
+## 2026-12-03 剩余战役关卡完成
+
+同一新存档的 1—30 自然链已通过，本批补齐 21—30，最终存档刷新保留 30 关成绩与 17 把武器许可。169 次强化冻结、20 处战术事件、十张结算图及零浏览器异常／失败请求已核对，详见[执行记录](execution/2026-12-03-campaign-remaining.md)。第 22 关停滞与第 27 关超时保留，修正对象是验收驾驶器的绕障目标切换；产品数值未改。
+
+当前战斗策略为 v9：无可射击目标时完成已有安全绕障，遇可见威胁、目标消失／远移或新危险仍可中断。第 22／27 关地图坐标回归与相关菜单／事件检查共 49 项通过。复验必须在失败证据、诊断及回归通过后以新编号执行，不用反复重试掩盖失败。原自然 profile 和 origin 保留；后续复玩不再列为“缺少完整自然链”，真人手感与目标设备仍独立验收。
+
+## 2026-12-02 自然流程接续
+
+当前工程和本地候选结果见[本地推进记录](execution/2026-12-02-local-progress.md)。本机自然对局使用 `EZ_CHROME_RENDERER=auto`；默认 SwiftShader 的读数不能作为设备性能结论。每批使用新的运行编号，关键证据归档；需要继续自然链的隔离存档明确保留，已用完的临时调试配置及时清理。
+
+用户于 2026-12-02 要求及时清理使用完成的调试文件。`scripts/cleanup-debug.ps1` 默认仅预览，加 `-Apply` 才删除已闲置的 `.debug-scene-*`、临时 npm 安装验证目录和三个旧布局检查的浏览器 profile；它核验工作区路径、拒绝链接／联接点和已跟踪文件，并检查活动进程。可用 `-KeepName` 保留后续续验需要的存档目录。正式证据、源文件、`dist` 和本地候选不在该脚本的清理名单中。执行记录写入 `docs/execution/evidence/debug-cleanup/`。
+
+生产短局支持用 `EZ_BROWSER_PATH` 指向本机已有的 Chrome／Edge 可执行文件，实际路径与版本写入会话。通过 `EZ_PERFORMANCE_CONTEXT` 记录并发负载等测量条件。12-02 Edge 短局详情见[接续验证](execution/2026-12-02-resume-validation.md)；该入口不自动安装浏览器，也不覆盖 Firefox 或主观听测。
+
+- 战役接续：设置 `EZ_EVIDENCE_ROOT` 为原批次的证据根目录、`EZ_ACCEPTANCE_TACTICAL=1`，运行 `node scripts/cdp-scene-acceptance.mjs campaign <新编号> <原CDP端口> <终止关卡> <已自然解锁的起始关卡> <原存档编号>`。必须保持原页面 origin；驱动通过真实武器库选择本关许可范围内的装备，逐关记录实际槽位、配装和结局，最后核对刷新后的进度。每关一次自然尝试，阵亡或超时停止该批。
+- 通道续战：运行 `node scripts/cdp-corridor-natural.mjs <新编号> <CDP端口> 420 1 explosive --continue-check`。只有自然击败三首领并清场到达检查点后才点击继续；核对军械、强化、队友和累计分数继承，再运行至少 15 秒真实战斗，检查新击杀、分数增长、截图和浏览器错误。该项证明下一轮可正常推进，不代表第二轮完整清场或三预设平衡通过。
+- 修改验收驱动后的定向检查：`node --test tests/cdp-menu-navigation.test.mjs tests/cdp-combat-policy.test.mjs tests/cdp-event-recording.test.mjs`，本轮 43 项通过；新整备路径和续战路径仍须由对应实景结果证明。
+
+## 2026-11-25 标准入口恢复
+
+使用 Vite 6.4.6、Vitest 4.1.12、Phaser 3.80.1，标准 `npm test`、`npm run typecheck`、`npm run build` 已恢复；不再调用 `.ignored` 工具。两份锁文件及 npm 全新安装／pnpm 冻结安装已核验。当前结果、生产音频黑屏修复及界面复验见[执行记录](execution/2026-11-25-build-validation.md)。
+
+当前通道是 lane-v5，以下 v2／v3 脚本与批次结果保留作历史，不覆盖新版选枪、满槽强化和精英玩法。
+
+## 通道 v3 与全局无震屏（2026-11-10 历史）
 
 最新以 `docs/execution/2026-11-09-corridor-v3.md` 为准。`node scripts/cdp-corridor-v3-acceptance.mjs <新编号> <端口>` 检查真实首领技能、护盾、满编换卡、扫线、零震屏及设置入口；它有明确受控前置，不冒称自然通关。自然试玩沿用 `cdp-corridor-natural.mjs` 并记录 Boss／护盾／扫线和截图。旧 v1/v2 验证报告不覆盖新平衡。
 
