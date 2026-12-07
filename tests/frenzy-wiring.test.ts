@@ -137,7 +137,7 @@ describe('狂潮 GameScene 真实方法接线', () => {
 
   it('驻守目标追击玩家不停在诱饵半径之外，原有诱饵停靠距离不变', () => {
     const update = sceneMethod('updateZombies', { LURE_SETTINGS: { arrivalRadius: 24 } });
-    const zombie = { def: { radius: 14 }, blocked: false, updateAbility: () => null, seek: vi.fn() };
+    const zombie = { x: 100, y: 100, body: { center: { x: 100, y: 100 } }, def: { radius: 14 }, blocked: false, updateAbility: () => null, seek: vi.fn() };
     const player = { x: 200, y: 200 };
     const target = vi.fn<() => { x: number; y: number } | null>(() => player);
     const lure = vi.fn<() => { x: number; y: number } | null>(() => null);

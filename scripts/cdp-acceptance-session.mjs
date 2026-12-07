@@ -63,6 +63,7 @@ export async function startAcceptanceSession(runId, port, options = {}) {
   metadata.sourceHashes['src/scenes/HUDScene.ts'] = createHash('sha256').update(readFileSync(join(workspace, 'src/scenes/HUDScene.ts'))).digest('hex');
   metadata.sourceHashes['src/entities/Bullet.ts'] = createHash('sha256').update(readFileSync(join(workspace, 'src/entities/Bullet.ts'))).digest('hex');
   metadata.sourceHashes['src/config/campaignElites.ts'] = createHash('sha256').update(readFileSync(join(workspace, 'src/config/campaignElites.ts'))).digest('hex');
+  if (existsSync(join(workspace, 'src/systems/EnemyNavigation.ts'))) metadata.sourceHashes['src/systems/EnemyNavigation.ts'] = createHash('sha256').update(readFileSync(join(workspace, 'src/systems/EnemyNavigation.ts'))).digest('hex');
   if (existsSync(join(workspace, 'scripts/cdp-corridor-policy.mjs'))) metadata.sourceHashes['scripts/cdp-corridor-policy.mjs'] = createHash('sha256').update(readFileSync(join(workspace, 'scripts/cdp-corridor-policy.mjs'))).digest('hex');
   for (const path of ['src/systems/BrowserSaveDatabase.ts', 'src/systems/SaveManager.ts', 'src/systems/CampaignProgress.ts', 'src/systems/GameState.ts', 'src/config/campaignProgression.ts', 'src/config/campaign.ts', 'src/systems/WaveManager.ts', 'src/scenes/BootScene.ts', 'src/scenes/LevelClearScene.ts']) {
     if (existsSync(join(workspace, path))) metadata.sourceHashes[path] = createHash('sha256').update(readFileSync(join(workspace, path))).digest('hex');

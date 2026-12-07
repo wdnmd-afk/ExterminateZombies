@@ -1,0 +1,27 @@
+
+ RUN  v4.1.12 G:/github/ExterminateZombies
+
+ ❯ tests/frenzy-wiring.test.ts (16 tests | 1 failed) 1142ms
+     × 驻守目标追击玩家不停在诱饵半径之外，原有诱饵停靠距离不变 58ms
+
+ Test Files  1 failed | 74 passed (75)
+      Tests  1 failed | 1349 passed (1350)
+   Start at  23:21:14
+   Duration  7.26s (transform 10.33s, setup 0ms, import 29.37s, tests 11.59s, environment 10ms)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/frenzy-wiring.test.ts > 狂潮 GameScene 真实方法接线 > 驻守目标追击玩家不停在诱饵半径之外，原有诱饵停靠距离不变
+TypeError: Cannot read properties of undefined (reading 'center')
+ ❯ Object.updateZombies tests/helpers/scene-method.ts:16:10
+     14|   if (!method) throw new Error(`场景方法缺失：${name}`);
+     15|   const compiled = transpileModule(`class Subject { ${method.getText(m…
+     16|   return new Function(...Object.keys(bindings), `${compiled}\nreturn S…
+       |          ^
+     17| }
+     18|
+ ❯ tests/frenzy-wiring.test.ts:150:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

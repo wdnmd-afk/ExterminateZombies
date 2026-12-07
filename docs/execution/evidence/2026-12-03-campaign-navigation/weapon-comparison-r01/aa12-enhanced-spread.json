@@ -1,0 +1,112 @@
+{
+  "label": "aa12-enhanced-spread",
+  "initial": {
+    "weaponId": "aa12",
+    "enhanced": true,
+    "formation": "spread",
+    "magazine": 40,
+    "reserve": 600,
+    "targetHealth": [
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120
+    ],
+    "weapon": {
+      "id": "aa12",
+      "name": "AA-12",
+      "damage": 79.8,
+      "fireRate": 310.5,
+      "magazineSize": 40,
+      "reloadTime": 3250,
+      "bulletSpeed": 680,
+      "spread": 5.25,
+      "pellets": 1,
+      "penetration": 4,
+      "auto": true,
+      "ammoType": "shell",
+      "range": 330,
+      "color": 16756838,
+      "infiniteAmmo": false,
+      "canHeadshot": true,
+      "headshotChanceBonus": 0,
+      "headshotMultiplier": 2,
+      "knockback": 95,
+      "executeThreshold": 0.22,
+      "mobility": {
+        "carry": 0.9,
+        "reload": 0.55,
+        "sustainedFire": 0.72,
+        "braceRampMs": 600
+      },
+      "movementPenalty": 0.8,
+      "damageDropoff": [
+        {
+          "distance": 0,
+          "multiplier": 1
+        },
+        {
+          "distance": 170,
+          "multiplier": 0.68
+        },
+        {
+          "distance": 270,
+          "multiplier": 0.34
+        }
+      ],
+      "ammoChain": {
+        "interval": 6,
+        "bonusBurstCount": 1,
+        "damageFactor": 1.3
+      },
+      "killExplosion": {
+        "kind": "explosion",
+        "damage": 90,
+        "radius": 78,
+        "lingering": {
+          "kind": "fire",
+          "duration": 1400,
+          "radius": 52,
+          "tickDamage": 8,
+          "tickRate": 240,
+          "color": 16747066,
+          "stackMode": "refresh-nearby",
+          "refreshDistance": 46,
+          "damagesPlayer": false,
+          "playLoop": false
+        }
+      }
+    },
+    "modifiers": [
+      "aa12_drum",
+      "aa12_slug",
+      "aa12_dragon"
+    ]
+  },
+  "final": {
+    "started": 366.6199999999982,
+    "now": 3483.109999999993,
+    "killedAt": 3483.109999999993,
+    "remaining": [],
+    "magazine": 30,
+    "reserve": {
+      "light": 600,
+      "heavy": 600,
+      "shell": 600,
+      "explosive": 600,
+      "belt": 600,
+      "fuel": 600,
+      "energy": 600
+    },
+    "weapon": "aa12",
+    "reloading": false,
+    "hp": 105
+  },
+  "outcome": "cleared",
+  "elapsedSeconds": 3.116489999999995,
+  "fixtureOnly": true
+}

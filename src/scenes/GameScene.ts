@@ -43,6 +43,7 @@ import { createWaveRewardNotice, formatWeaponRewardLabel } from '../systems/Wave
 import { SoundManager } from '../systems/SoundManager';
 import { WeaponEffectManager } from '../systems/WeaponEffectManager';
 import { EnemyAbilitySystem } from '../systems/EnemyAbilitySystem';
+import { EnemyNavigation } from '../systems/EnemyNavigation';
 import { FlameConeSystem } from '../systems/FlameConeSystem';
 import type { AabbTile } from '../utils/geometry';
 import { EnhancementManager } from '../systems/EnhancementManager';
@@ -275,6 +276,7 @@ export class GameScene extends Phaser.Scene {
    */
   private obstacleTiles: AabbTile[] = [];
   private readonly enemySpatialHash = new SpatialHash<Zombie>(96);
+  private readonly enemyNavigation = new EnemyNavigation(GAME_WIDTH, GAME_HEIGHT);
   private gameEnded = false;
   private pauseReason: PauseReason | null = null;
   /**
@@ -397,6 +399,7 @@ export class GameScene extends Phaser.Scene {
     this.obstacles = [];
     this.obstacleTiles = [];
     this.enemySpatialHash.clear();
+    this.enemyNavigation.clear();
     SoundManager.setMusic(this.battleMusicMode);
     SoundManager.pauseMusic(false);
 
@@ -1858,11 +1861,18 @@ export class GameScene extends Phaser.Scene {
         : frenzyTarget
           ? frenzyTarget === this.player ? 0 : 16
           : lureTarget ? LURE_SETTINGS.arrivalRadius + zombie.def.radius : 0;
+      const destination = seekTarget ?? this.player;
+      const center = zombie.body.center;
+      const offsetX = center.x - zombie.x, offsetY = center.y - zombie.y;
+      const navigationTarget = { x: destination.x + offsetX, y: destination.y + offsetY };
+      const waypoint = this.mode === 'level' && !isBossZombie(zombie.def.id)
+        ? this.enemyNavigation.getWaypoint(center, navigationTarget, zombie.def.radius)
+        : navigationTarget;
       zombie.seek(
         this.time.now,
-        corridorTarget?.x ?? seekTarget?.x ?? this.player.x,
-        corridorTarget?.y ?? seekTarget?.y ?? this.player.y,
-        separationX, separationY, arrivalRadius,
+        waypoint.x - offsetX,
+        waypoint.y - offsetY,
+        separationX, separationY, waypoint === center ? 1 : waypoint === navigationTarget ? arrivalRadius : 0,
       );
     }
   }
@@ -1909,6 +1919,7 @@ export class GameScene extends Phaser.Scene {
         });
       }
     }
+    this.enemyNavigation.setObstacles(this.obstacleTiles);
   }
 
   /** 对爆炸覆盖范围内的危墙结算结构伤害；遍历障碍对象而不是碰撞砖，避免重复扣血。 */
@@ -3354,6 +3365,7 @@ export class GameScene extends Phaser.Scene {
     this.destroyMedicineUseProgress();
     this.targetMarks.clear();
     this.enemySpatialHash.clear();
+    this.enemyNavigation.clear();
     SoundManager.pauseMusic(false);
     this.heartbeatEvent?.remove(false);
     this.heartbeatEvent = null;

@@ -1,0 +1,33 @@
+
+ RUN  v4.1.12 G:/github/ExterminateZombies
+
+ ❯ tests/enemy-navigation.test.ts (18 tests | 1 failed) 79ms
+     × 冲锋后已嵌入斜墙的刚体先退出重叠，再恢复正常追击 8ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 passed (18)
+   Start at  23:28:30
+   Duration  1.08s (transform 202ms, setup 0ms, import 771ms, tests 79ms, environment 0ms)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/enemy-navigation.test.ts > 战役敌人绕障 > 冲锋后已嵌入斜墙的刚体先退出重叠，再恢复正常追击
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/enemy-navigation.test.ts:102:21
+    100|       from.x += (next.x - from.x) * fraction; from.y += (next.y - from…
+    101|     }
+    102|     expect(escaped).toBe(true);
+       |                     ^
+    103|     expect(pursue(navigation, from, target, 10, tiles)).toBeLessThan(6…
+    104|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

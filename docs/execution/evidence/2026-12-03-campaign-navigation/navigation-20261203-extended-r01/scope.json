@@ -1,0 +1,12 @@
+{
+  "fixtureOnly": true,
+  "inputOnly": false,
+  "controls": [
+    "Real menu for initial entry; direct restart to levels 22 and 27.",
+    "Natural spawning/scripted events disabled; one enemy and stationary player placed at recorded stall positions.",
+    "First 3 seconds use the old direct-seek navigation output for comparison, then restore production routing.",
+    "No health, speed, damage or collision override; actual Zombie abilities and Arcade physics run.",
+    "Pause uses real Escape key; observations use body centers and collision tiles."
+  ],
+  "expected": "Each formerly obstructed enemy closes to within 45px in 55s without crossing solid tiles; pause freezes position; no browser exceptions."
+}

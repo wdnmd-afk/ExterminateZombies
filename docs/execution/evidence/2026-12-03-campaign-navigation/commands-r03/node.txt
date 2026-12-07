@@ -1,0 +1,621 @@
+TAP version 13
+# Subtest: Boss HUD真实CSS验收判据
+    # Subtest: 接受三行16逻辑像素且960宽仍达10 CSS像素的标题
+    ok 1 - 接受三行16逻辑像素且960宽仍达10 CSS像素的标题
+      ---
+      duration_ms: 6.4678
+      type: 'test'
+      ...
+    # Subtest: 拒绝虽在边界内但被整体缩成细线的旧标题
+    ok 2 - 拒绝虽在边界内但被整体缩成细线的旧标题
+      ---
+      duration_ms: 1.859
+      type: 'test'
+      ...
+    # Subtest: 逻辑字号正常也不能用高DPR冒充可见CSS字号
+    ok 3 - 逻辑字号正常也不能用高DPR冒充可见CSS字号
+      ---
+      duration_ms: 0.4318
+      type: 'test'
+      ...
+    # Subtest: 按可见画布而非高分辨率渲染缓冲检查越界
+    ok 4 - 按可见画布而非高分辨率渲染缓冲检查越界
+      ---
+      duration_ms: 0.2925
+      type: 'test'
+      ...
+    # Subtest: 拒绝标题与血条交叠
+    ok 5 - 拒绝标题与血条交叠
+      ---
+      duration_ms: 0.2688
+      type: 'test'
+      ...
+    # Subtest: 反击提示不能超出原固定槽
+    ok 6 - 反击提示不能超出原固定槽
+      ---
+      duration_ms: 0.3688
+      type: 'test'
+      ...
+    # Subtest: 分行后仍必须保留左右内容内边距
+    ok 7 - 分行后仍必须保留左右内容内边距
+      ---
+      duration_ms: 0.3075
+      type: 'test'
+      ...
+    1..7
+ok 1 - Boss HUD真实CSS验收判据
+  ---
+  duration_ms: 11.4399
+  type: 'suite'
+  ...
+# Subtest: Boss实景只读观察的通过边界
+    # Subtest: 爆破阶段观测期间不向仍在飞行的击返弹开火，以免真实反伤跨过整个阶段
+    ok 1 - 爆破阶段观测期间不向仍在飞行的击返弹开火，以免真实反伤跨过整个阶段
+      ---
+      duration_ms: 6.1449
+      type: 'test'
+      ...
+    # Subtest: 没有弹体但已在前摇时仍须停火，避免子弹撞上刚出生的击返弹
+    ok 2 - 没有弹体但已在前摇时仍须停火，避免子弹撞上刚出生的击返弹
+      ---
+      duration_ms: 1.1439
+      type: 'test'
+      ...
+    # Subtest: 只出现预警文字不能宣称技能实际执行
+    ok 3 - 只出现预警文字不能宣称技能实际执行
+      ---
+      duration_ms: 0.3921
+      type: 'test'
+      ...
+    # Subtest: 真实红圈出现后到期消退，且Boss仍活跃，才算震荡执行
+    ok 4 - 真实红圈出现后到期消退，且Boss仍活跃，才算震荡执行
+      ---
+      duration_ms: 0.5201
+      type: 'test'
+      ...
+    # Subtest: 环射必须采到对应速度和出生位置的全部14弹
+    ok 5 - 环射必须采到对应速度和出生位置的全部14弹
+      ---
+      duration_ms: 0.6159
+      type: 'test'
+      ...
+    # Subtest: 第二阶段逐项检查新增技能，不能只验其中一个
+    ok 6 - 第二阶段逐项检查新增技能，不能只验其中一个
+      ---
+      duration_ms: 0.5243
+      type: 'test'
+      ...
+    # Subtest: TTK使用冻结后的战斗时间，单阶段不冒称三阶段全过
+    ok 7 - TTK使用冻结后的战斗时间，单阶段不冒称三阶段全过
+      ---
+      duration_ms: 0.4303
+      type: 'test'
+      ...
+    1..7
+ok 2 - Boss实景只读观察的通过边界
+  ---
+  duration_ms: 11.5512
+  type: 'suite'
+  ...
+# Subtest: 验收渲染器选择
+    # Subtest: 默认软件、系统自动、Canvas 回退互不混淆
+    ok 1 - 默认软件、系统自动、Canvas 回退互不混淆
+      ---
+      duration_ms: 1.5311
+      type: 'test'
+      ...
+    1..1
+ok 3 - 验收渲染器选择
+  ---
+  duration_ms: 2.5227
+  type: 'suite'
+  ...
+# Subtest: 慢速爆炸弹的提前量与截弹安全
+    # Subtest: 静止目标不提前，横移目标按交会时间而非半秒上限瞄准
+    ok 1 - 静止目标不提前，横移目标按交会时间而非半秒上限瞄准
+      ---
+      duration_ms: 0.4629
+      type: 'test'
+      ...
+    # Subtest: 不可追及目标不产生 NaN 或反向提前量
+    ok 2 - 不可追及目标不产生 NaN 或反向提前量
+      ---
+      duration_ms: 0.2031
+      type: 'test'
+      ...
+    # Subtest: 普通敌人在枪后不会被固定宽走廊误判截弹
+    ok 3 - 普通敌人在枪后不会被固定宽走廊误判截弹
+      ---
+      duration_ms: 0.4177
+      type: 'test'
+      ...
+    # Subtest: 近处沿射线或正在横穿的敌人仍禁止开火
+    ok 4 - 近处沿射线或正在横穿的敌人仍禁止开火
+      ---
+      duration_ms: 0.2303
+      type: 'test'
+      ...
+    # Subtest: 横向远离射线可开火，但枪后死亡爆炸仍保留安全禁火
+    ok 5 - 横向远离射线可开火，但枪后死亡爆炸仍保留安全禁火
+      ---
+      duration_ms: 0.135
+      type: 'test'
+      ...
+    1..5
+ok 4 - 慢速爆炸弹的提前量与截弹安全
+  ---
+  duration_ms: 1.7035
+  type: 'suite'
+  ...
+# Subtest: 暂停采样不把恢复后输入延迟当作泄漏
+    # Subtest: 续用浏览器 profile 仍须固定 localStorage 的协议、域名和端口
+    ok 1 - 续用浏览器 profile 仍须固定 localStorage 的协议、域名和端口
+      ---
+      duration_ms: 0.3637
+      type: 'test'
+      ...
+    # Subtest: 恢复后2500ms才取到读数，只要暂停进度冻结且冷却守恒就通过
+    ok 2 - 恢复后2500ms才取到读数，只要暂停进度冻结且冷却守恒就通过
+      ---
+      duration_ms: 0.308
+      type: 'test'
+      ...
+    # Subtest: 暂停内部推进1ms也必须失败
+    ok 3 - 暂停内部推进1ms也必须失败
+      ---
+      duration_ms: 0.1902
+      type: 'test'
+      ...
+    # Subtest: 过载错误消耗暂停时间必须失败，不放宽成只看游戏总时长
+    ok 4 - 过载错误消耗暂停时间必须失败，不放宽成只看游戏总时长
+      ---
+      duration_ms: 0.2035
+      type: 'test'
+      ...
+    1..4
+ok 5 - 暂停采样不把恢复后输入延迟当作泄漏
+  ---
+  duration_ms: 1.3338
+  type: 'suite'
+  ...
+# Subtest: 自然实景驱动的真实资源与危险决策
+    # Subtest: 有储备的空匣步枪可正常选中再按R，不退回无限手枪
+    ok 1 - 有储备的空匣步枪可正常选中再按R，不退回无限手枪
+      ---
+      duration_ms: 0.3402
+      type: 'test'
+      ...
+    # Subtest: 无弹不可用武器不被选择
+    ok 2 - 无弹不可用武器不被选择
+      ---
+      duration_ms: 0.0754
+      type: 'test'
+      ...
+    # Subtest: 不取消正在进行的有限武器换弹
+    ok 3 - 不取消正在进行的有限武器换弹
+      ---
+      duration_ms: 0.0617
+      type: 'test'
+      ...
+    # Subtest: 狂潮爆破已有储备且正在换弹时，不因瞬时禁火反复切手枪取消装填
+    ok 4 - 狂潮爆破已有储备且正在换弹时，不因瞬时禁火反复切手枪取消装填
+      ---
+      duration_ms: 0.0728
+      type: 'test'
+      ...
+    # Subtest: 技能使用真实就绪状态而非固定20秒，贴身敌人不被远处目标遮蔽
+    ok 5 - 技能使用真实就绪状态而非固定20秒，贴身敌人不被远处目标遮蔽
+      ---
+      duration_ms: 0.1084
+      type: 'test'
+      ...
+    # Subtest: 检测穿过玩家的弹道，而不是只看预测末端
+    ok 6 - 检测穿过玩家的弹道，而不是只看预测末端
+      ---
+      duration_ms: 0.1517
+      type: 'test'
+      ...
+    # Subtest: 狂潮优先真实猎杀目标，不停在中场刷最近杂兵
+    ok 7 - 狂潮优先真实猎杀目标，不停在中场刷最近杂兵
+      ---
+      duration_ms: 0.3172
+      type: 'test'
+      ...
+    # Subtest: 导航主动接近可见核心但不越过世界边界
+    ok 8 - 导航主动接近可见核心但不越过世界边界
+      ---
+      duration_ms: 5.9141
+      type: 'test'
+      ...
+    # Subtest: 当前位置处于红圈时向外移动
+    ok 9 - 当前位置处于红圈时向外移动
+      ---
+      duration_ms: 4.5302
+      type: 'test'
+      ...
+    # Subtest: 爆破安全距离包含二次破片的偏移和半径
+    ok 10 - 爆破安全距离包含二次破片的偏移和半径
+      ---
+      duration_ms: 0.3524
+      type: 'test'
+      ...
+    # Subtest: 70px死亡爆炸范围内不开火，退开后才允许击杀
+    ok 11 - 70px死亡爆炸范围内不开火，退开后才允许击杀
+      ---
+      duration_ms: 0.1905
+      type: 'test'
+      ...
+    # Subtest: 电链死亡爆炸不能因目标在远处而忽略身边可被连锁的敌人
+    ok 12 - 电链死亡爆炸不能因目标在远处而忽略身边可被连锁的敌人
+      ---
+      duration_ms: 0.1634
+      type: 'test'
+      ...
+    # Subtest: RPG前方近敌会提前引爆，即使瞄准远处也禁火
+    ok 13 - RPG前方近敌会提前引爆，即使瞄准远处也禁火
+      ---
+      duration_ms: 0.263
+      type: 'test'
+      ...
+    # Subtest: 狂潮没有安全火箭目标时正常切回已装备手枪
+    ok 14 - 狂潮没有安全火箭目标时正常切回已装备手枪
+      ---
+      duration_ms: 0.1986
+      type: 'test'
+      ...
+    # Subtest: 三个核心收齐后优先首领而不是中距离杂兵
+    ok 15 - 三个核心收齐后优先首领而不是中距离杂兵
+      ---
+      duration_ms: 0.1356
+      type: 'test'
+      ...
+    # Subtest: 爆破首领期不能因为远处杂兵可射就切回无法射首领的火箭
+    ok 16 - 爆破首领期不能因为远处杂兵可射就切回无法射首领的火箭
+      ---
+      duration_ms: 0.1952
+      type: 'test'
+      ...
+    # Subtest: 爆破清近敌时不把导航目标从首领切换成杂兵
+    ok 17 - 爆破清近敌时不把导航目标从首领切换成杂兵
+      ---
+      duration_ms: 6.1877
+      type: 'test'
+      ...
+    # Subtest: 爆破手枪防身时仍先退到主武器的安全距离
+    ok 18 - 爆破手枪防身时仍先退到主武器的安全距离
+      ---
+      duration_ms: 5.3786
+      type: 'test'
+      ...
+    # Subtest: 相位疾冲评估完整240px落点，不能只看40px局部航点
+    ok 19 - 相位疾冲评估完整240px落点，不能只看40px局部航点
+      ---
+      duration_ms: 0.7395
+      type: 'test'
+      ...
+    # Subtest: 导航远离会死亡爆炸的贴身敌人
+    ok 20 - 导航远离会死亡爆炸的贴身敌人
+      ---
+      duration_ms: 6.385
+      type: 'test'
+      ...
+    # Subtest: 第30关障碍后两敌的真实坐标不能让导航持续四步循环
+    ok 21 - 第30关障碍后两敌的真实坐标不能让导航持续四步循环
+      ---
+      duration_ms: 251.4574
+      type: 'test'
+      ...
+    # Subtest: 遮挡目标未变时沿缓存路线走，不每帧重选两侧
+    ok 22 - 遮挡目标未变时沿缓存路线走，不每帧重选两侧
+      ---
+      duration_ms: 0.2081
+      type: 'test'
+      ...
+    # Subtest: level 27 completes a detour when two distant occluded targets alternate
+    ok 23 - level 27 completes a detour when two distant occluded targets alternate
+      ---
+      duration_ms: 78.6594
+      type: 'test'
+      ...
+    # Subtest: abandons a detour for a visible threat even while the routed enemy is alive
+    ok 24 - abandons a detour for a visible threat even while the routed enemy is alive
+      ---
+      duration_ms: 4.521
+      type: 'test'
+      ...
+    # Subtest: does not retain a route to an enemy that disappeared
+    ok 25 - does not retain a route to an enemy that disappeared
+      ---
+      duration_ms: 2.875
+      type: 'test'
+      ...
+    # Subtest: retains a safe detour when another nearby occluded enemy becomes the target
+    ok 26 - retains a safe detour when another nearby occluded enemy becomes the target
+      ---
+      duration_ms: 0.1424
+      type: 'test'
+      ...
+    # Subtest: discards a detour when the target is outside the original firing region
+    ok 27 - discards a detour when the target is outside the original firing region
+      ---
+      duration_ms: 5.5057
+      type: 'test'
+      ...
+    # Subtest: level 22 reaches a firing position when nearby occluded targets alternate
+    ok 28 - level 22 reaches a firing position when nearby occluded targets alternate
+      ---
+      duration_ms: 73.7805
+      type: 'test'
+      ...
+    # Subtest: 缓存航点进入新红圈时必须废弃旧路线
+    ok 29 - 缓存航点进入新红圈时必须废弃旧路线
+      ---
+      duration_ms: 3.5361
+      type: 'test'
+      ...
+    # Subtest: 视线打开后释放绕障路径，不继续走过时航点
+    ok 30 - 视线打开后释放绕障路径，不继续走过时航点
+      ---
+      duration_ms: 5.8433
+      type: 'test'
+      ...
+    1..30
+ok 6 - 自然实景驱动的真实资源与危险决策
+  ---
+  duration_ms: 459.3077
+  type: 'suite'
+  ...
+# Subtest: critical reload selects a loaded crowd weapon before the fixed pistol slot
+ok 7 - critical reload selects a loaded crowd weapon before the fixed pistol slot
+  ---
+  duration_ms: 2.07
+  type: 'test'
+  ...
+# Subtest: an ongoing reload is kept when every other magazine is empty
+ok 8 - an ongoing reload is kept when every other magazine is empty
+  ---
+  duration_ms: 0.2443
+  type: 'test'
+  ...
+# Subtest: weapon policy uses the actually available arsenal
+ok 9 - weapon policy uses the actually available arsenal
+  ---
+  duration_ms: 1.279
+  type: 'test'
+  ...
+# Subtest: natural scene shutdown between snapshot and aiming is preserved as a terminal result
+ok 10 - natural scene shutdown between snapshot and aiming is preserved as a terminal result
+  ---
+  duration_ms: 0.6697
+  type: 'test'
+  ...
+# Subtest: input errors during a live round or without a terminal result still fail
+ok 11 - input errors during a live round or without a terminal result still fail
+  ---
+  duration_ms: 1.0908
+  type: 'test'
+  ...
+# Subtest: 终局奖励事件留存
+    # Subtest: LevelClearScene 在终局早退之前仍取出最后一帧事件
+    ok 1 - LevelClearScene 在终局早退之前仍取出最后一帧事件
+      ---
+      duration_ms: 1.4523
+      type: 'test'
+      ...
+    # Subtest: GameOverScene 在终局早退之前仍取出最后一帧事件
+    ok 2 - GameOverScene 在终局早退之前仍取出最后一帧事件
+      ---
+      duration_ms: 0.4209
+      type: 'test'
+      ...
+    # Subtest: FrenzyResultScene 在终局早退之前仍取出最后一帧事件
+    ok 3 - FrenzyResultScene 在终局早退之前仍取出最后一帧事件
+      ---
+      duration_ms: 0.1125
+      type: 'test'
+      ...
+    1..3
+ok 12 - 终局奖励事件留存
+  ---
+  duration_ms: 2.8126
+  type: 'suite'
+  ...
+# Subtest: 真实菜单整备入口
+    # Subtest: 无挂起战局时选择完整文案
+    ok 1 - 无挂起战局时选择完整文案
+      ---
+      duration_ms: 1.6065
+      type: 'test'
+      ...
+    # Subtest: 挂起战局时选择短文案而不是继续游戏
+    ok 2 - 挂起战局时选择短文案而不是继续游戏
+      ---
+      duration_ms: 0.2274
+      type: 'test'
+      ...
+    # Subtest: 文案缺失时明确失败，不猜测其它按钮
+    ok 3 - 文案缺失时明确失败，不猜测其它按钮
+      ---
+      duration_ms: 1.3957
+      type: 'test'
+      ...
+    # Subtest: 匹配不唯一时拒绝随意点击
+    ok 4 - 匹配不唯一时拒绝随意点击
+      ---
+      duration_ms: 0.3374
+      type: 'test'
+      ...
+    # Subtest: 只有仍打开且冻结战场的抽卡界面才接收选择输入
+    ok 5 - 只有仍打开且冻结战场的抽卡界面才接收选择输入
+      ---
+      duration_ms: 0.1364
+      type: 'test'
+      ...
+    # Subtest: 旧快照过期后不能把跳过ESC发给战场暂停菜单
+    ok 6 - 旧快照过期后不能把跳过ESC发给战场暂停菜单
+      ---
+      duration_ms: 0.0795
+      type: 'test'
+      ...
+    1..6
+ok 13 - 真实菜单整备入口
+  ---
+  duration_ms: 5.0517
+  type: 'suite'
+  ...
+# Subtest: resolves standard base URLs and preserves custom paths
+ok 14 - resolves standard base URLs and preserves custom paths
+  ---
+  duration_ms: 1.4469
+  type: 'test'
+  ...
+# Subtest: validates and maps supported generation options
+ok 15 - validates and maps supported generation options
+  ---
+  duration_ms: 2.5243
+  type: 'test'
+  ...
+# Subtest: proxies a generation request without exposing the API key
+ok 16 - proxies a generation request without exposing the API key
+  ---
+  duration_ms: 101.7379
+  type: 'test'
+  ...
+# Subtest: normalizes direct image responses
+ok 17 - normalizes direct image responses
+  ---
+  duration_ms: 18.2511
+  type: 'test'
+  ...
+# Subtest: returns a safe error when an asynchronous task fails
+ok 18 - returns a safe error when an asynchronous task fails
+  ---
+  duration_ms: 23.8131
+  type: 'test'
+  ...
+# Subtest: returns safe validation and upstream errors
+ok 19 - returns safe validation and upstream errors
+  ---
+  duration_ms: 13.8968
+  type: 'test'
+  ...
+# Subtest: rejects non-local browser origins before calling the provider
+ok 20 - rejects non-local browser origins before calling the provider
+  ---
+  duration_ms: 9.8707
+  type: 'test'
+  ...
+# Subtest: caps the buffered provider response
+ok 21 - caps the buffered provider response
+  ---
+  duration_ms: 9.511
+  type: 'test'
+  ...
+# Subtest: normalizes provider connection failures
+ok 22 - normalizes provider connection failures
+  ---
+  duration_ms: 6.1233
+  type: 'test'
+  ...
+# Subtest: 本地候选包门禁
+    # Subtest: 所有真实运行时来源均有非空交付材料，未登记来源不能放行
+    ok 1 - 所有真实运行时来源均有非空交付材料，未登记来源不能放行
+      ---
+      duration_ms: 15.5842
+      type: 'test'
+      ...
+    # Subtest: 输出拒绝工作区外、目录本身及覆盖已有内容
+    ok 2 - 输出拒绝工作区外、目录本身及覆盖已有内容
+      ---
+      duration_ms: 3.1336
+      type: 'test'
+      ...
+    # Subtest: 生产指纹覆盖所有文件、总字节和内容，变动后必须补验
+    ok 3 - 生产指纹覆盖所有文件、总字节和内容，变动后必须补验
+      ---
+      duration_ms: 15.0028
+      type: 'test'
+      ...
+    # Subtest: 只有脚本文件、没有生产入口的目录不能通过
+    ok 4 - 只有脚本文件、没有生产入口的目录不能通过
+      ---
+      duration_ms: 1.9936
+      type: 'test'
+      ...
+    1..4
+ok 23 - 本地候选包门禁
+  ---
+  duration_ms: 36.817
+  type: 'suite'
+  ...
+# Subtest: 运行时资产闭环清单
+    # Subtest: 226 个文件指纹、尺寸及九个 UI 加载入口一致
+    ok 1 - 226 个文件指纹、尺寸及九个 UI 加载入口一致
+      ---
+      duration_ms: 178.477
+      type: 'test'
+      ...
+    # Subtest: 表头或列数损坏不能静默通过
+    ok 2 - 表头或列数损坏不能静默通过
+      ---
+      duration_ms: 0.3931
+      type: 'test'
+      ...
+    1..2
+ok 24 - 运行时资产闭环清单
+  ---
+  duration_ms: 179.6804
+  type: 'suite'
+  ...
+# Subtest: 奖励补证不跨关卡或混淆持有分支
+    # Subtest: 接受正确关卡阶段的真实裸武器名提示
+    ok 1 - 接受正确关卡阶段的真实裸武器名提示
+      ---
+      duration_ms: 1.1585
+      type: 'test'
+      ...
+    # Subtest: 拒绝同一批次其他关卡的同名奖励
+    ok 2 - 拒绝同一批次其他关卡的同名奖励
+      ---
+      duration_ms: 0.1751
+      type: 'test'
+      ...
+    # Subtest: 拒绝另一阶段或零基下标
+    ok 3 - 拒绝另一阶段或零基下标
+      ---
+      duration_ms: 0.1562
+      type: 'test'
+      ...
+    # Subtest: 拒绝把编队已满许可分支冒充已持有补给
+    ok 4 - 拒绝把编队已满许可分支冒充已持有补给
+      ---
+      duration_ms: 0.2206
+      type: 'test'
+      ...
+    # Subtest: 拒绝缺少关卡标签的历史整批提示
+    ok 5 - 拒绝缺少关卡标签的历史整批提示
+      ---
+      duration_ms: 0.1543
+      type: 'test'
+      ...
+    # Subtest: 拒绝非拾取事件和空提示
+    ok 6 - 拒绝非拾取事件和空提示
+      ---
+      duration_ms: 0.1473
+      type: 'test'
+      ...
+    1..6
+ok 25 - 奖励补证不跨关卡或混淆持有分支
+  ---
+  duration_ms: 3.5849
+  type: 'suite'
+  ...
+1..25
+# tests 89
+# suites 11
+# pass 89
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1003.4238
