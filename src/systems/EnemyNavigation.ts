@@ -83,8 +83,12 @@ export class EnemyNavigation {
     return { grids: this.grids.size, fields: [...this.grids.values()].reduce((sum, grid) => sum + grid.fields.size, 0), fieldBuilds: this.fieldBuilds, detours: this.detours };
   }
 
-  getWaypoint(from: NavigationPoint, target: NavigationPoint, radius: number): NavigationPoint {
-    if (this.tiles.length === 0 || navigationSegmentClear(from, target, radius, this.tiles)) return target;
+  getWaypoint(from: NavigationPoint, target: NavigationPoint, radius: number, laneBias = 0): NavigationPoint {
+    const bias = Number.isFinite(laneBias) ? Math.max(-1, Math.min(1, laneBias)) : 0;
+    if (this.tiles.length === 0 || navigationSegmentClear(from, target, radius, this.tiles)) {
+      if (bias === 0) return target;
+      return this.resolveOpenFlankWaypoint(from, target, radius, bias);
+    }
     const grid = this.getGrid(radius);
     if (!navigationSegmentClear(from, from, radius, this.tiles)) return this.escapeOverlap(from, radius, grid);
     let goal = -1, closest = Infinity;
@@ -96,12 +100,20 @@ export class EnemyNavigation {
     });
     if (goal < 0) return from;
     const field = this.getField(grid, goal);
+    const toTargetX = target.x - from.x, toTargetY = target.y - from.y;
+    const toTargetDist = Math.hypot(toTargetX, toTargetY);
+    const perpX = toTargetDist > 1 ? -toTargetY / toTargetDist : 0;
+    const perpY = toTargetDist > 1 ? toTargetX / toTargetDist : 0;
     let best: NavigationPoint = from, bestScore = Infinity, bestRemaining = Infinity;
     this.nearby(from, index => {
       const remaining = field[index];
       if (remaining < 0) return;
       const point = this.points[index];
-      const score = Math.hypot(point.x - from.x, point.y - from.y) + remaining * Math.min(this.stepX, this.stepY);
+      const baseScore = Math.hypot(point.x - from.x, point.y - from.y) + remaining * Math.min(this.stepX, this.stepY);
+      // 仅在近等距合法通道间做温和侧向分流（上限 6px < 24px 步长），不破坏最短路收敛性。
+      const lateral = bias !== 0 ? ((point.x - from.x) * perpX + (point.y - from.y) * perpY) * bias : 0;
+      const flankBonus = bias !== 0 ? Math.max(-6, Math.min(6, lateral * 0.12)) : 0;
+      const score = baseScore - flankBonus;
       if ((score < bestScore - 0.01 || (Math.abs(score - bestScore) <= 0.01 && remaining < bestRemaining))
         && navigationSegmentClear(from, point, radius, this.tiles)) {
         best = point; bestScore = score; bestRemaining = remaining;
@@ -109,6 +121,40 @@ export class EnemyNavigation {
     });
     if (best !== from) this.detours++;
     return best;
+  }
+
+  /**
+   * 视线开阔且处于中远距离时，按实体侧向偏置生成温和弧线前瞻点，打破敌人排成单列直线。
+   * 距目标 130px 以内平滑归零为直线贴身，且前瞻点必须通过碰撞净空与边界校验。
+   */
+  private resolveOpenFlankWaypoint(
+    from: NavigationPoint,
+    target: NavigationPoint,
+    radius: number,
+    bias: number,
+  ): NavigationPoint {
+    const dx = target.x - from.x;
+    const dy = target.y - from.y;
+    const distance = Math.hypot(dx, dy);
+    if (distance <= 130) return target;
+
+    const blend = Math.min(1, (distance - 130) / 230);
+    const angleOffset = bias * blend * (Math.PI / 9); // 最大 20° 弧线包抄
+    const lookAhead = Math.min(96, distance * 0.45);
+    const heading = Math.atan2(dy, dx) + angleOffset;
+    const candidate = {
+      x: from.x + Math.cos(heading) * lookAhead,
+      y: from.y + Math.sin(heading) * lookAhead,
+    };
+    const inset = Math.max(radius, 8);
+    if (candidate.x < inset || candidate.x > this.width - inset
+      || candidate.y < inset || candidate.y > this.height - inset) {
+      return target;
+    }
+    if (this.tiles.length > 0 && !navigationSegmentClear(from, candidate, radius, this.tiles)) {
+      return target;
+    }
+    return candidate;
   }
 
   private escapeOverlap(from: NavigationPoint, radius: number, grid: NavigationGrid): NavigationPoint {

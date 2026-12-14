@@ -6,6 +6,7 @@ import { buildMonsterReviewEnemies } from '../config/monsterArtReview';
 import { TESTING_FLAGS } from '../config/testing';
 import { CONCURRENT_CAP_RECHECK_MS, getWaveSegments } from '../config/waveShape';
 import type { ZombieId } from '../config/zombies';
+import type { SpawnBatchContext } from './CampaignSpawnDirector';
 import type { GameMode } from './GameState';
 
 type WaveState =
@@ -20,7 +21,7 @@ interface WaveManagerOptions {
   scene: Phaser.Scene;
   mode: GameMode;
   levelId: string | null;
-  spawnZombie: (typeId: ZombieId, scaling?: ZombieScaling) => void;
+  spawnZombie: (typeId: ZombieId, scaling?: ZombieScaling, batch?: SpawnBatchContext) => void;
   hasAliveEnemies: () => boolean;
   /** 场上活跃感染体只数，用于段落的同屏上限节流。 */
   getActiveEnemyCount: () => number;
@@ -37,7 +38,7 @@ interface WaveManagerOptions {
 export class WaveManager {
   private scene: Phaser.Scene;
   private mode: GameMode;
-  private spawnZombie: (typeId: ZombieId, scaling?: ZombieScaling) => void;
+  private spawnZombie: (typeId: ZombieId, scaling?: ZombieScaling, batch?: SpawnBatchContext) => void;
   private hasAliveEnemies: () => boolean;
   private getActiveEnemyCount: () => number;
   private onWaveStarted: (waveNumber: number, wave: WaveDef) => void;
@@ -124,7 +125,7 @@ export class WaveManager {
         if (segment?.concurrentCap !== undefined && this.getActiveEnemyCount() >= segment.concurrentCap) break;
         const nextZombie = this.pendingSpawns.shift();
         if (!nextZombie) break;
-        this.spawnZombie(nextZombie.type, nextZombie.scaling);
+        this.spawnZombie(nextZombie.type, nextZombie.scaling, { index, size: batchSize });
       }
 
       if (this.pendingSpawns.length === 0) {

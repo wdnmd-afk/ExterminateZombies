@@ -1,0 +1,178 @@
+# 待执行测试总清单（2026-12-14 登记）
+
+> **建立原因**：当前本机运行自动化测试与浏览器实景较卡顿，用户要求先集中完成开发类任务，将所有待执行的工程验证、受控实景、自然链复验与真人验收统一登记于本文档，后续在空闲时段或高配环境按清单逐项勾选执行。
+>
+> **基线信息**：基于 GitHub `origin/main` 基线 `2bd4c3e` + `2026-12-14` 难度与平衡计划第二批开发改动（工作区未提交、未验证）。
+>
+> **填报铁律**（遵循 `TESTING_RULES.md`）：
+> 1. 每跑完一项，勾选 `[x]` 并回填真实退出码、实测数值、时间与证据路径；
+> 2. 出现失败先保留首个失败证据与日志，禁止直接重试掩盖；
+> 3. 各批次的用例计数不可跨时点相加，只记当次全量实测值；
+> 4. 自动化与受控结果不代替真人主观体验（V6）。
+
+---
+
+## A. 工程与单元测试（V1 / V2，无浏览器，优先执行）
+
+> 适用环境：任意已安装 `node_modules` 的终端，不启动 Chrome。总预计耗时约 1–2 分钟。
+
+### T-01 新增模块定向 Vitest 快跑
+- **状态**：`[ ]` 待执行
+- **目的**：最快确认本批新增的 4 份纯规则与诊断测试（战役多侧进场/导航翼侧分流、战役经济与 Boss 审计、AA-12 部分构筑与三距离评估、Boss 精确阶段计时）全部通过，并验证未破坏原有导航/狂潮接线测试。
+- **命令**：
+  ```bash
+  npx vitest run tests/campaign-spawn-director.test.ts tests/campaign-economy-rules.test.ts tests/weapon-comparison-rules.test.ts tests/combat-diagnostics.test.ts tests/enemy-navigation.test.ts tests/frenzy-wiring.test.ts tests/campaign.test.ts tests/campaign-elites.test.ts
+  ```
+- **通过判据**：全部 8 个测试文件通过，退出码 `0`。
+- **预计耗时**：10–20 秒。
+- **实测结果**：`待填`
+
+### T-02 全量 Vitest 回归
+- **状态**：`[ ]` 待执行
+- **目的**：核验全仓规则、配置完整性（`validateGameConfig`）、UI/场景接线与对象池无任何回归（在 `2bd4c3e` 既有 75 文件 / 1352 项基础上新增 3 文件）。
+- **命令**：
+  ```bash
+  npm test
+  ```
+- **通过判据**：全量测试通过（预计 78 文件），退出码 `0`。
+- **预计耗时**：20–45 秒。
+- **实测结果**：`待填`
+
+### T-03 全量独立 Node 测试（含二期武器矩阵脚本测试）
+- **状态**：`[ ]` 待执行
+- **目的**：验证新增 `tests/cdp-weapon-comparison.test.mjs` 及全部既有 `tests/*.test.mjs`（驱动策略、菜单导航、事件记录、资源清单、图片代理、本地候选预检等）。
+- **命令（Bash）**：
+  ```bash
+  node --test tests/*.test.mjs
+  ```
+- **命令（PowerShell）**：
+  ```powershell
+  $nodeTests = Get-ChildItem -LiteralPath tests -Filter '*.test.mjs' | Select-Object -ExpandProperty FullName
+  node --test @nodeTests
+  ```
+- **通过判据**：全部独立 Node 用例通过（在既有 89 项基础上新增 3 项），退出码 `0`。
+- **预计耗时**：10–20 秒。
+- **实测结果**：`待填`
+
+### T-04 TypeScript 类型检查与生产构建
+- **状态**：`[ ]` 待执行
+- **目的**：核验全部新增/改动 TypeScript 文件零类型错误，且 Vite 生产打包正常生成 `dist/`。
+- **命令**：
+  ```bash
+  npm run typecheck
+  npm run build
+  ```
+- **通过判据**：`typecheck` 退出码 `0`；`build` 退出码 `0`（原有主 JS 大包体积警告允许保留）。
+- **预计耗时**：15–30 秒。
+- **实测结果**：`待填`
+
+---
+
+## B. 受控实景专项对比（V4，需本机 Chrome + 空闲 CDP 端口）
+
+> 前置条件：A 类 T-01～T-04 全部通过；空闲机器（确认浏览器帧率可稳定 ≥45 FPS）；确认目标 CDP 端口（如 `9723`）未被占用。
+
+### T-05 二期武器对比矩阵（AA-12 部分构筑 × 三档交战距离 + M4A1/TESLA 参照）
+- **状态**：`[ ]` 待执行
+- **目的**：实测 AA-12 七种合法构筑（`base` / `drum` / `dragon` / `slug` / `drum-dragon` / `drum-slug` / `all`）在 `120px`（无衰减）/ `200px`（0.68 衰减）/ `290px`（0.34 衰减）下的单体 Boss 与近/中距清群实绩，并与 M4A1 / TESLA 同距离横向对照，作为后续是否微调武器数值的客观依据。
+- **命令**：
+  ```bash
+  node scripts/cdp-weapon-comparison.mjs weapon-comparison-phase2-r01 9723 aa12-matrix
+  ```
+- **通过判据**：
+  - 零浏览器 console error / pageerror / 失败请求；
+  - 正常输出 `comparison.json` 与 `summary.json`；
+  - 所有超时用例原样保留不重跑掩盖，人工核对前后截图与残血/耗时分布。
+- **建议证据目录**：`docs/execution/evidence/2026-12-14-campaign-balance-phase2/weapon-comparison-phase2-r01/`
+- **预计耗时**：10–18 分钟（共 61 组受控用例）。
+- **实测结果**：`待填`
+
+### T-06 导航与翼侧分流专项复验
+- **状态**：`[ ]` 待执行
+- **目的**：验证 `EnemyNavigation.getWaypoint` 增加 `laneBias` 后，仍保持 360 案地图几何零穿墙、原第 22/27 关绕障现场通过、斜墙/斜卡车嵌墙恢复正常、危墙坍塌清缓存与 64 敌共享单张距离场。
+- **命令**：
+  ```bash
+  node scripts/cdp-enemy-navigation.mjs navigation-phase2-r01 9721
+  ```
+- **通过判据**：所有导航几何、碰撞、暂停冻结与嵌墙恢复断言通过，零异常、测试浏览器与服务正常关闭。
+- **建议证据目录**：`docs/execution/evidence/2026-12-14-campaign-balance-phase2/navigation-phase2-r01/`
+- **预计耗时**：2–4 分钟。
+- **实测结果**：`待填`
+
+---
+
+## C. 战役哨兵、自然链与本地候选包（V5，较耗时，建议空闲高配环境）
+
+> 前置条件：B 类通过；记录并核对最终产物与源码指纹；完成后记得按 `scripts/cleanup-debug.ps1` 清理临时 `.debug-*` profile（保留自然链主存档）。
+
+### T-07 战役教学期第 1–2 关回归
+- **状态**：`[ ]` 待执行
+- **目的**：确认第 1–2 关教学期未受中后期多侧包抄、翼侧偏置与经济收紧影响，新存档从仅沙漠之鹰起步通关解锁 MP5、刷新存档一致。
+- **命令**：
+  ```bash
+  EZ_EVIDENCE_ROOT=docs/execution/evidence/2026-12-14-campaign-balance-phase2 EZ_ACCEPTANCE_TACTICAL=1 EZ_CHROME_RENDERER=auto node scripts/cdp-scene-acceptance.mjs campaign phase2-first-levels-r01 9720 2 1
+  ```
+- **通过判据**：第 1、2 关自然通关，刷新后成绩与军械许可一致，零浏览器异常。
+- **预计耗时**：3–5 分钟。
+- **实测结果**：`待填`
+
+### T-08 战役中后期哨兵复验（第 25、27–30 关，重点读取精确 Boss 时长与经济诊断）
+- **状态**：`[ ]` 待执行
+- **目的**：对比 `2bd4c3e` 导航基线，重点核查终局 `CombatDiagnostics` 新增字段：
+  1. `campaignBalance.spawnSideCounts`：四边进场分布较均衡，不再长期单侧排队；
+  2. `campaignBalance.randomEnhancementDropsGranted`：后期总强化次数收敛在约 9 次（而非 18 次全抽干）；
+  3. `campaignBalance.medicinePityTriggers` 与结算 `remainingMedicines`：药品余量回归合理压力且无枯竭死局；
+  4. `bossEncounter.phaseDurationsMs` / `totalDurationMs`：拿到第 25 关猩红猎杀者与第 30 关腐化母体三阶段各自精确毫秒耗时，据此决定下一批是否微调 Boss 血量倍率。
+- **命令**：参考 `scripts/cdp-campaign-trial.mjs` 对第 25、27–30 关执行隔离哨兵试玩（与 12-04 导航哨兵同口径，每关单次尝试、1200 秒墙钟上限）。
+- **通过判据**：目标关卡完成，零异常/失败请求，首败原样保留，生成对比报告。
+- **建议证据目录**：`docs/execution/evidence/2026-12-14-campaign-balance-phase2/late-trial-r01/`
+- **预计耗时**：20–30 分钟。
+- **实测结果**：`待填`
+
+### T-09 导航 + 二期完整 1–30 关同存档自然链
+- **状态**：`[ ]` 待执行
+- **目的**：当前完整 1–30 关自然链证据仍停留在导航前基线（`48e46dd`，2026-12-03）；需在导航与二期平衡稳定后重跑一条完整的同存档 1–30 自然链并刷新核验全部 30 关成绩与 17 武器许可。
+- **命令**：使用 `scripts/cdp-scene-acceptance.mjs campaign` 分批接续同一隔离 profile（参见 `docs/execution/2026-12-03-campaign-remaining.md`）。
+- **通过判据**：同存档、正式参数、逐关自然解锁通关 1–30，刷新后存档一致，零浏览器异常。
+- **预计耗时**：90–150 分钟（可分批执行）。
+- **实测结果**：`待填`
+
+### T-10 生产短局基准与本地候选包重建
+- **状态**：`[ ]` 待执行
+- **目的**：现有 `.release-candidates/progress-20261202-r01/` 不包含 `2bd4c3e` 导航改动与 `2026-12-14` 二期改动；需基于最新构建重跑 30 秒生产短局并重建本地候选包做回环 HTTP/MIME/字节校验。
+- **命令（PowerShell）**：
+  ```powershell
+  $env:EZ_CHROME_RENDERER = 'auto'
+  node scripts/cdp-production-benchmark.mjs phase2-prod-r01 9724 30
+  node scripts/prepare-local-release.mjs .release-candidates/phase2-r01 docs/execution/evidence/2026-10-08-scene-acceptance/phase2-prod-r01/build.json docs/execution/evidence/2026-12-14-campaign-balance-phase2/release-report-r01.json
+  ```
+- **通过判据**：30 秒生产短局零异常/零长任务、首末截图确认真实战斗；候选包全部文件回环 HTTP/MIME/字节一致（预期退出码 `2` 表示技术通过、外部发布门禁仍开放）。
+- **预计耗时**：2–3 分钟。
+- **实测结果**：`待填`
+
+---
+
+## D. 真人验收与外部发布门禁（V6 / P5 / P6，Agent 不可代签）
+
+### T-11 P2 / V6 真人试玩与核心记忆点签认
+- **状态**：`[ ]` 待执行（需真人）
+- **入口文档**：[`docs/acceptance/PLAYTEST_ACCEPTANCE.md`](../acceptance/PLAYTEST_ACCEPTANCE.md)
+- **核心覆盖**：
+  - 外部试玩者独立完成一局并说出至少三个记忆点（P2 门槛）；
+  - 战役前/中/后期难度、多侧夹击压力、精英识别、换枪必要性（M4A1 vs AA-12 / TESLA / 重火力）、强化构筑取舍与 Boss 阶段节奏主观评估；
+  - 通道 lane-v5 选枪/强化/队友/首领压迫感主观评估；
+  - 视觉、武器手感、诱饵站位图目视及耳机+扬声器混音（G3-4）签认。
+
+### T-12 P5 目标设备与主流浏览器性能验收
+- **状态**：`[ ]` 待执行（需真实目标设备）
+- **入口文档**：[`docs/RELEASE_READINESS.md`](../RELEASE_READINESS.md)
+- **核心覆盖**：用户指定的真实目标机器上，使用 Chrome / Edge / Firefox 实测生产包在 50/100/150 敌压力下的帧率与流畅度，以及公开试玩反馈收集。
+
+### T-13 P6 许可、仓库减重与发布/回滚决策
+- **状态**：`[ ]` 待执行（需权利人/用户决策）
+- **入口文档**：[`docs/RELEASE_READINESS.md`](../RELEASE_READINESS.md)
+- **核心覆盖**：
+  - 确定根目录源码 `LICENSE` 与项目生成视觉素材的对外使用范围；
+  - 决策仓库大体积证据 PNG 减重策略（见 `main-goal.md` §3.4）；
+  - 明确目标版本、部署环境、回滚演练及对外发布授权；
+  - 按需决定是否将 GitHub `origin/main` 最新改动同步回 GitLab `main`（当前 GitLab 停留在 `48e46dd`）。

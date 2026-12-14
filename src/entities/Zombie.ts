@@ -52,9 +52,13 @@ export interface BossPhaseTransition extends BossPhaseStatus {
 export class Zombie extends Phaser.GameObjects.Container {
   declare body: Phaser.Physics.Arcade.Body;
 
+  private static nextSpawnSequence = 0;
+
   def!: ZombieDef;
   health = 0;
   elite: ZombieEliteDef | null = null;
+  /** 每次从对象池出场的单调序号，供战役翼侧导航分流稳定分配左右通道。 */
+  spawnSequence = 0;
   private eliteLabel: Phaser.GameObjects.Text | null = null;
   /**
    * 本实例的生命上限。**不要用 `def.health` 代替它**：无尽章节缩放会让同一份配置
@@ -128,6 +132,8 @@ export class Zombie extends Phaser.GameObjects.Container {
   /** 从池取出后初始化。`scaling` 缺省表示按配置基线生成（关卡模式与全部杂兵）。 */
   spawn(x: number, y: number, typeId: ZombieId, scaling?: ZombieScaling): void {
     this.lifecycleToken += 1;
+    Zombie.nextSpawnSequence += 1;
+    this.spawnSequence = Zombie.nextSpawnSequence;
     this.scene.tweens.killTweensOf(this.sprite);
     this.scene.tweens.killTweensOf(this.shadow);
     this.elite = scaling?.elite ?? null;

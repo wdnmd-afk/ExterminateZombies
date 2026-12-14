@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import type { ItemId } from '../config/items';
 import { ITEMS } from '../config/items';
 import { LEVELS } from '../config/levels';
+import { campaignLevelNumber } from '../config/campaignProgression';
 import { WEAPONS, type WeaponId } from '../config/weapons';
 import { BOSS_PHASE_TRANSITION_DROPS, ZOMBIES, isBossZombie, type ZombieId } from '../config/zombies';
 import { getEndlessBossScaling } from '../config/endless';
@@ -43,6 +44,19 @@ import { createWaveRewardNotice, formatWeaponRewardLabel } from '../systems/Wave
 import { SoundManager } from '../systems/SoundManager';
 import { WeaponEffectManager } from '../systems/WeaponEffectManager';
 import { EnemyAbilitySystem } from '../systems/EnemyAbilitySystem';
+import {
+  CampaignSpawnDirector,
+  resolveCampaignFlankBias,
+  type SpawnBatchContext,
+} from '../systems/CampaignSpawnDirector';
+import {
+  LOW_HEALTH_MEDICINE_PITY_RATIO,
+  getCampaignEnhancementDropScale,
+  getCampaignMedicineDropScale,
+  getCampaignRandomEnhancementCap,
+  resolveCampaignDropChance,
+  type DropSourceKind,
+} from '../systems/CampaignEconomyRules';
 import { EnemyNavigation } from '../systems/EnemyNavigation';
 import { FlameConeSystem } from '../systems/FlameConeSystem';
 import type { AabbTile } from '../utils/geometry';
@@ -83,6 +97,7 @@ import {
 import { resolveAdaptiveAmmoOpportunity } from '../systems/AmmoSupplyRules';
 import { resumePhysicsAfterPause } from '../systems/SceneLifecycleRules';
 import {
+  BossEncounterTracker,
   DamageEventBuffer,
   cloneCombatDiagnostics,
   createCombatDiagnostics,
@@ -277,6 +292,15 @@ export class GameScene extends Phaser.Scene {
   private obstacleTiles: AabbTile[] = [];
   private readonly enemySpatialHash = new SpatialHash<Zombie>(96);
   private readonly enemyNavigation = new EnemyNavigation(GAME_WIDTH, GAME_HEIGHT);
+  private readonly campaignSpawnDirector = new CampaignSpawnDirector();
+  /** 本局战役普通/精英怪已掉落的随机强化包数量，用于后期强化节奏软上限。 */
+  private campaignRandomEnhancementDrops = 0;
+  /** 本局战役触发低血量医疗软保底的判定次数（供诊断复核）。 */
+  private campaignMedicinePityTriggers = 0;
+  /** 上/右/下/左四条边的战役普通/精英怪进场次数分布。 */
+  private campaignSpawnSideCounts: [number, number, number, number] = [0, 0, 0, 0];
+  /** 最近一次 Boss 战的精确刷出、阶段切换与击杀计时。 */
+  private readonly bossEncounterTracker = new BossEncounterTracker();
   private gameEnded = false;
   private pauseReason: PauseReason | null = null;
   /**
@@ -400,6 +424,11 @@ export class GameScene extends Phaser.Scene {
     this.obstacleTiles = [];
     this.enemySpatialHash.clear();
     this.enemyNavigation.clear();
+    this.campaignSpawnDirector.reset();
+    this.campaignRandomEnhancementDrops = 0;
+    this.campaignMedicinePityTriggers = 0;
+    this.campaignSpawnSideCounts = [0, 0, 0, 0];
+    this.bossEncounterTracker.reset();
     SoundManager.setMusic(this.battleMusicMode);
     SoundManager.pauseMusic(false);
 
@@ -556,7 +585,7 @@ export class GameScene extends Phaser.Scene {
       scene: this,
       mode: this.mode,
       levelId: this.levelId,
-      spawnZombie: (typeId, scaling) => this.spawnZombie(typeId, undefined, scaling),
+      spawnZombie: (typeId, scaling, batch) => this.spawnZombie(typeId, undefined, scaling, batch),
       hasAliveEnemies: () => this.getActiveZombies().length > 0 || this.time.now < this.bossDeathPendingUntil,
       getActiveEnemyCount: () => this.getActiveZombies().length,
       onWaveStarted: (waveNumber, wave) => {
@@ -1865,8 +1894,11 @@ export class GameScene extends Phaser.Scene {
       const center = zombie.body.center;
       const offsetX = center.x - zombie.x, offsetY = center.y - zombie.y;
       const navigationTarget = { x: destination.x + offsetX, y: destination.y + offsetY };
+      const laneBias = this.resolveCampaignNavigationBias?.(zombie, seekTarget !== null) ?? 0;
       const waypoint = this.mode === 'level' && !isBossZombie(zombie.def.id)
-        ? this.enemyNavigation.getWaypoint(center, navigationTarget, zombie.def.radius)
+        ? (laneBias !== 0
+          ? this.enemyNavigation.getWaypoint(center, navigationTarget, zombie.def.radius, laneBias)
+          : this.enemyNavigation.getWaypoint(center, navigationTarget, zombie.def.radius))
         : navigationTarget;
       zombie.seek(
         this.time.now,
@@ -1875,6 +1907,20 @@ export class GameScene extends Phaser.Scene {
         separationX, separationY, waypoint === center ? 1 : waypoint === navigationTarget ? arrivalRadius : 0,
       );
     }
+  }
+
+  /** 读取当前战役敌人应采用的翼侧分流偏置；非战役或教学前五关恒为 0。 */
+  private resolveCampaignNavigationBias(zombie: Zombie, hasLureTarget: boolean): number {
+    if (this.mode !== 'level') return 0;
+    const levelNumber = campaignLevelNumber(this.levelId) ?? 1;
+    return resolveCampaignFlankBias({
+      levelNumber,
+      typeId: zombie.def.id as ZombieId,
+      isBoss: isBossZombie(zombie.def.id),
+      hasLureTarget,
+      spawnSequence: zombie.spawnSequence,
+      eliteAbilityKind: zombie.elite?.ability.kind,
+    });
   }
 
   private loadInitialProps(): void {
@@ -2079,7 +2125,12 @@ export class GameScene extends Phaser.Scene {
    * 默认从画布外随机一边进场；`at` 用于剧本时刻的列队与包夹阵型，直接落在指定坐标。
    * 返回生成出的实体，供召唤技能记账它自己的存活上限。
    */
-  private spawnZombie(typeId: ZombieId, at?: { x: number; y: number }, instanceScaling?: ZombieScaling): Zombie {
+  private spawnZombie(
+    typeId: ZombieId,
+    at?: { x: number; y: number },
+    instanceScaling?: ZombieScaling,
+    batch?: SpawnBatchContext,
+  ): Zombie {
     const zombie = this.zombiePool.acquire();
     this.targetMarks.delete(zombie);
     const margin = 24;
@@ -2096,29 +2147,49 @@ export class GameScene extends Phaser.Scene {
     }
 
     if (!at) {
-      const side = Phaser.Math.Between(0, 3);
-      switch (side) {
-        case 0:
-          x = Phaser.Math.Between(margin, GAME_WIDTH - margin);
-          y = -margin;
-          break;
-        case 1:
-          x = GAME_WIDTH + margin;
-          y = Phaser.Math.Between(margin, GAME_HEIGHT - margin);
-          break;
-        case 2:
-          x = Phaser.Math.Between(margin, GAME_WIDTH - margin);
-          y = GAME_HEIGHT + margin;
-          break;
-        default:
-          x = -margin;
-          y = Phaser.Math.Between(margin, GAME_HEIGHT - margin);
-          break;
+      if (this.mode === 'level' && !isBossZombie(typeId)) {
+        const placement = this.campaignSpawnDirector.pickSpawnPosition({
+          levelNumber: campaignLevelNumber(this.levelId) ?? 1,
+          typeId,
+          isElite: Boolean(scaling?.elite),
+          eliteAbilityKind: scaling?.elite?.ability.kind,
+          batch,
+          player: { x: this.player.x, y: this.player.y },
+          width: GAME_WIDTH,
+          height: GAME_HEIGHT,
+          margin,
+        });
+        x = placement.x;
+        y = placement.y;
+        this.campaignSpawnSideCounts[placement.side] += 1;
+      } else {
+        const side = Phaser.Math.Between(0, 3);
+        switch (side) {
+          case 0:
+            x = Phaser.Math.Between(margin, GAME_WIDTH - margin);
+            y = -margin;
+            break;
+          case 1:
+            x = GAME_WIDTH + margin;
+            y = Phaser.Math.Between(margin, GAME_HEIGHT - margin);
+            break;
+          case 2:
+            x = Phaser.Math.Between(margin, GAME_WIDTH - margin);
+            y = GAME_HEIGHT + margin;
+            break;
+          default:
+            x = -margin;
+            y = Phaser.Math.Between(margin, GAME_HEIGHT - margin);
+            break;
+        }
       }
     }
 
     zombie.spawn(x, y, typeId, scaling);
     const isBoss = isBossZombie(typeId);
+    if (isBoss) {
+      this.bossEncounterTracker.recordSpawn(typeId, this.state.stats.elapsedMs);
+    }
     const marker = this.add.circle(x, y, isBoss ? 40 : 22, 0x000000, 0).setDepth(DEPTH.effect);
     marker.setStrokeStyle(isBoss ? 5 : 3, isBoss ? 0xff825c : 0xffdd8a, 0.75);
     this.tweens.add({
@@ -2401,6 +2472,7 @@ export class GameScene extends Phaser.Scene {
     if (isBossZombie(zombie.def.id)) {
       const started = zombie.beginDeathAnimation(() => this.finalizeZombieDeath(zombie, impact));
       if (!started) return;
+      this.bossEncounterTracker?.recordDefeat(this.state?.stats?.elapsedMs ?? 0);
       SoundManager.playAt('bossDeath', zombie.x, zombie.y);
       this.requestCombatSlowMotion('S', this.time.now);
       this.spawnBossDeathLeadIn(zombie.x, zombie.y, zombie.def.color);
@@ -2436,7 +2508,7 @@ export class GameScene extends Phaser.Scene {
     const drops = isBoss && this.mode === 'endless'
       ? zombie.def.drops.filter((drop) => drop.type !== 'enhancement_pack')
       : zombie.def.drops;
-    this.spawnDrops(drops);
+    this.spawnDrops(drops, isBoss ? 'boss' : 'regular');
     this.spawnDeathBurst(x, y, zombie.def.color, isBoss);
     this.spawnBloodBurst(x, y, isBoss ? 14 : 8);
     // Boss 已经播完自己的死亡动画，再让残影滑出去会和刚定格的倒地帧打架。
@@ -2562,6 +2634,11 @@ export class GameScene extends Phaser.Scene {
   }
 
   private handleBossPhaseTransition(zombie: Zombie, transition: BossPhaseTransition): void {
+    this.bossEncounterTracker.recordPhaseTransition(
+      transition.phase,
+      transition.label,
+      this.state.stats.elapsedMs,
+    );
     SoundManager.play('bossPhase');
     const pulse = this.add.circle(zombie.x, zombie.y, zombie.def.radius, 0xf5bd3d, 0.18).setDepth(DEPTH.effect);
     pulse.setStrokeStyle(5, 0xffe69a, 0.95);
@@ -2579,7 +2656,7 @@ export class GameScene extends Phaser.Scene {
       accent: 0xff6f4a,
     });
     // 拉长后的 Boss 战靠这一份补给维持火力，理由见 BOSS_PHASE_TRANSITION_DROPS 的注释。
-    this.spawnDrops(BOSS_PHASE_TRANSITION_DROPS);
+    this.spawnDrops(BOSS_PHASE_TRANSITION_DROPS, 'boss');
   }
 
   /**
@@ -2588,7 +2665,7 @@ export class GameScene extends Phaser.Scene {
    * 不再接收坐标：掉落改为即时生效后没有落地实体，`applyDrop` 全程只写库存与事件，
    * 位置不再有任何消费者。保留一个用不到的坐标参数只会让调用方误以为掉落还有落点。
    */
-  private spawnDrops(drops: DropDef[]): void {
+  private spawnDrops(drops: DropDef[], source: DropSourceKind = 'regular'): void {
     let adaptiveAmmoResolved = false;
     for (const drop of drops) {
       if (this.mode === 'frenzy' && drop.type === 'enhancement_pack') continue;
@@ -2620,8 +2697,32 @@ export class GameScene extends Phaser.Scene {
           amount: decision.amount,
           chance: 1,
         };
-      } else if (Math.random() > resolveDropChance(drop)) {
-        continue;
+      } else {
+        const playerHealthRatio = this.state.player.maxHealth > 0
+          ? this.state.player.health / this.state.player.maxHealth
+          : 1;
+        const emergencyMedicineCount = (this.state.player.medicines.bandage ?? 0)
+          + (this.state.player.medicines.medkit ?? 0);
+        const effectiveChance = resolveCampaignDropChance(drop, {
+          mode: this.mode,
+          levelId: this.levelId,
+          source,
+          randomEnhancementDropsGranted: this.campaignRandomEnhancementDrops,
+          playerHealthRatio,
+          emergencyMedicineCount,
+        });
+        if (effectiveChance <= 0 || Math.random() > effectiveChance) {
+          continue;
+        }
+        if (
+          this.mode === 'level'
+          && source === 'regular'
+          && drop.type === 'medicine'
+          && playerHealthRatio < LOW_HEALTH_MEDICINE_PITY_RATIO
+          && emergencyMedicineCount <= 0
+        ) {
+          this.campaignMedicinePityTriggers += 1;
+        }
       }
 
       if (resolvedDrop.type === 'ammo') {
@@ -2631,7 +2732,10 @@ export class GameScene extends Phaser.Scene {
         if (adaptiveAmmo) this.state.stats.adaptiveAmmoDrops += 1;
       }
 
-      this.applyDrop(resolvedDrop);
+      const applied = this.applyDrop(resolvedDrop);
+      if (applied && resolvedDrop.type === 'enhancement_pack' && this.mode === 'level' && source === 'regular') {
+        this.campaignRandomEnhancementDrops += 1;
+      }
     }
   }
 
@@ -3080,6 +3184,21 @@ export class GameScene extends Phaser.Scene {
         enemyBlasts: areaCounts.enemyBlasts,
       },
       activeEnemies,
+      bossEncounter: this.bossEncounterTracker.snapshot(),
+      campaignBalance: this.mode === 'level'
+        ? (() => {
+            const levelNumber = campaignLevelNumber(this.levelId) ?? 1;
+            return {
+              levelId: this.levelId,
+              randomEnhancementDropsGranted: this.campaignRandomEnhancementDrops,
+              randomEnhancementCap: getCampaignRandomEnhancementCap(levelNumber),
+              enhancementDropScale: getCampaignEnhancementDropScale(levelNumber),
+              medicineDropScale: getCampaignMedicineDropScale(levelNumber),
+              medicinePityTriggers: this.campaignMedicinePityTriggers,
+              spawnSideCounts: [...this.campaignSpawnSideCounts] as [number, number, number, number],
+            };
+          })()
+        : null,
     });
   }
 
@@ -3366,6 +3485,11 @@ export class GameScene extends Phaser.Scene {
     this.targetMarks.clear();
     this.enemySpatialHash.clear();
     this.enemyNavigation.clear();
+    this.campaignSpawnDirector.reset();
+    this.campaignRandomEnhancementDrops = 0;
+    this.campaignMedicinePityTriggers = 0;
+    this.campaignSpawnSideCounts = [0, 0, 0, 0];
+    this.bossEncounterTracker.reset();
     SoundManager.pauseMusic(false);
     this.heartbeatEvent?.remove(false);
     this.heartbeatEvent = null;

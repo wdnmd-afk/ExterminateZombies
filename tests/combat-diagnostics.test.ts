@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BossEncounterTracker,
   DamageEventBuffer,
   cloneCombatDiagnostics,
   createCombatDiagnostics,
@@ -134,5 +135,62 @@ describe('战斗诊断伤害环形记录', () => {
     expect(frozen.activeEnemies.walker).toBe(4);
     expect(frozen.damageEvents[0]?.healthAfter).toBe(90);
     expect(frozen.wave.endless).toBeNull();
+  });
+});
+
+describe('Boss 阶段精确计时与战役诊断隔离', () => {
+  it('按不含暂停的战斗计时准确拆出三阶段时长与总时长，并支持重开清零', () => {
+    const tracker = new BossEncounterTracker();
+    expect(tracker.snapshot()).toBeNull();
+
+    tracker.recordSpawn('matriarch_boss', 100_000);
+    tracker.recordPhaseTransition(2, '母巢苏醒', 112_500);
+    tracker.recordPhaseTransition(2, '母巢苏醒', 113_000); // 重复阶段应忽略
+    tracker.recordPhaseTransition(3, '母巢产卵', 124_000);
+    tracker.recordDefeat(133_200);
+    tracker.recordDefeat(140_000); // 重复击杀应忽略
+
+    expect(tracker.snapshot()).toEqual({
+      bossType: 'matriarch_boss',
+      spawnedAtMs: 100_000,
+      defeatedAtMs: 133_200,
+      phaseTransitions: [
+        { phase: 2, label: '母巢苏醒', atMs: 112_500 },
+        { phase: 3, label: '母巢产卵', atMs: 124_000 },
+      ],
+      phaseDurationsMs: [12_500, 11_500, 9_200],
+      totalDurationMs: 33_200,
+    });
+
+    tracker.reset();
+    expect(tracker.snapshot()).toBeNull();
+  });
+
+  it('cloneCombatDiagnostics 深复制 bossEncounter 与 campaignBalance，防止外部改写污染终局证据', () => {
+    const buffer = new DamageEventBuffer(2);
+    const tracker = new BossEncounterTracker();
+    tracker.recordSpawn('hunter_boss', 50_000);
+    tracker.recordDefeat(68_000);
+
+    const frozen = createCombatDiagnostics(buffer, {
+      ...diagnosticsInput(),
+      mode: 'level',
+      bossEncounter: tracker.snapshot(),
+      campaignBalance: {
+        levelId: 'level_25',
+        randomEnhancementDropsGranted: 6,
+        randomEnhancementCap: 7,
+        enhancementDropScale: 0.35,
+        medicineDropScale: 0.4,
+        medicinePityTriggers: 1,
+        spawnSideCounts: [12, 15, 13, 14],
+      },
+    });
+    const copy = cloneCombatDiagnostics(frozen);
+    copy.bossEncounter!.phaseDurationsMs[0] = 0;
+    copy.campaignBalance!.spawnSideCounts[0] = 999;
+
+    expect(frozen.bossEncounter?.phaseDurationsMs).toEqual([18_000]);
+    expect(frozen.campaignBalance?.spawnSideCounts).toEqual([12, 15, 13, 14]);
   });
 });
