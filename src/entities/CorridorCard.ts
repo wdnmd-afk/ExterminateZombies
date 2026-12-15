@@ -35,6 +35,9 @@ export class CorridorCard extends Phaser.GameObjects.Container {
   private hpFill: Phaser.GameObjects.Rectangle;
   private hpText: Phaser.GameObjects.Text;
   private choiceText: Phaser.GameObjects.Text;
+  /** 脏检查缓存，避免高射速命中同一卡片时对无变化的整数血量反复触发 Canvas 重绘。 */
+  private lastHpText = '';
+  private lastHpColor: number | null = null;
 
   constructor(scene: Phaser.Scene) {
     super(scene, 0, 0);
@@ -82,6 +85,8 @@ export class CorridorCard extends Phaser.GameObjects.Container {
     this.def = def;
     this.maxHp = Number.isFinite(health) && health > 0 ? health : def.hp;
     this.hp = this.maxHp;
+    this.lastHpText = '';
+    this.lastHpColor = null;
 
     this.setPosition(x, y);
     this.frame.setAlpha(1);
@@ -128,6 +133,8 @@ export class CorridorCard extends Phaser.GameObjects.Container {
 
   despawn(): void {
     this.scene.tweens.killTweensOf(this.frame);
+    this.lastHpText = '';
+    this.lastHpColor = null;
     this.setActive(false);
     this.setVisible(false);
     this.body.enable = false;
@@ -151,10 +158,16 @@ export class CorridorCard extends Phaser.GameObjects.Container {
 
   private paintHp(): void {
     const ratio = this.maxHp > 0 ? Phaser.Math.Clamp(this.hp / this.maxHp, 0, 1) : 0;
-    this.hpText.setText(`${Math.ceil(this.hp)} / ${Math.ceil(this.maxHp)}`);
-    this.hpFill.setFillStyle(this.offer?.accent ?? this.def?.accent ?? 0xfbc02d);
-    this.hpFill.setOrigin(0, 0.5);
+    const nextText = `${Math.ceil(this.hp)} / ${Math.ceil(this.maxHp)}`;
+    if (this.lastHpText !== nextText) {
+      this.lastHpText = nextText;
+      this.hpText.setText(nextText);
+    }
+    const nextColor = this.offer?.accent ?? this.def?.accent ?? 0xfbc02d;
+    if (this.lastHpColor !== nextColor) {
+      this.lastHpColor = nextColor;
+      this.hpFill.setFillStyle(nextColor);
+    }
     this.hpFill.width = Math.max(0, HP_BAR_WIDTH * ratio);
-    this.hpFill.setPosition(-HP_BAR_WIDTH / 2, -CARD_HEIGHT / 2 - 9);
   }
 }

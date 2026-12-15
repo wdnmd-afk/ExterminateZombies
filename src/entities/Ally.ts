@@ -24,14 +24,24 @@ export class Ally extends Phaser.GameObjects.Container {
   private readonly pose = new WeaponPoseController();
   private readonly motionPreference = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
     ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  private reducedMotion = false;
+  private readonly handleMotionChange = (event: MediaQueryListEvent): void => {
+    this.reducedMotion = event.matches;
+  };
   private aimAngle = 0;
   private walkingOffset = 0;
   private flashRemainingMs = 0;
   private nextFireAt = 0;
   private shotsFired = 0;
+  /** 索敌缓存：目标仍存活且在射程内时在 75ms 窗口内复用，减少 240 敌同屏时的重复全量扫描。 */
+  private cachedTarget: Zombie | null = null;
+  private cachedTargetToken = 0;
+  private nextRetargetAtMs = 0;
 
   constructor(scene: Phaser.Scene, readonly role: CorridorAllyRole) {
     super(scene, 0, 0);
+    this.reducedMotion = this.motionPreference?.matches ?? false;
+    this.motionPreference?.addEventListener?.('change', this.handleMotionChange);
     const profile = CORRIDOR_ALLY_ROLES[role];
     this.weaponId = profile.weaponId;
     this.characterId = profile.characterId;
@@ -55,7 +65,16 @@ export class Ally extends Phaser.GameObjects.Container {
 
   spawn(positionX: number, positionY: number): void {
     this.nextFireAt = 0;
+    this.cachedTarget = null;
+    this.cachedTargetToken = 0;
+    this.nextRetargetAtMs = 0;
     this.setPosition(positionX, positionY).setActive(true).setVisible(true);
+  }
+
+  override destroy(fromScene?: boolean): void {
+    this.motionPreference?.removeEventListener?.('change', this.handleMotionChange);
+    this.cachedTarget = null;
+    super.destroy(fromScene);
   }
 
   private getMuzzle(): { x: number; y: number; angle: number } {
@@ -101,24 +120,37 @@ export class Ally extends Phaser.GameObjects.Container {
     const moving = Math.hypot(formationTarget.x - this.x, formationTarget.y - this.y) > 2;
     const next = advanceCorridorAlly(this, formationTarget, deltaMs);
     this.setPosition(next.x, next.y);
-    this.pose.setReducedMotion(this.motionPreference?.matches ?? false);
+    this.pose.setReducedMotion(this.reducedMotion);
     this.pose.advance(deltaMs, null);
-    this.walkingOffset = moving && !this.motionPreference?.matches ? Math.sin(elapsedMs / 75) * 1.2 : 0;
+    this.walkingOffset = moving && !this.reducedMotion ? Math.sin(elapsedMs / 75) * 1.2 : 0;
     this.flashRemainingMs = Math.max(0, this.flashRemainingMs - deltaMs);
     this.muzzleFlash.setVisible(this.flashRemainingMs > 0);
-    let target: Zombie | null = null;
-    let bestPriority = Infinity;
     const profile = CORRIDOR_ALLY_ROLES[this.role];
-    for (const zombie of zombies) {
-      if (!zombie.isCombatActive()) continue;
-      const distanceSq = (zombie.x - this.x) ** 2 + (zombie.y - this.y) ** 2;
-      if (distanceSq > CORRIDOR_ALLY.range ** 2) continue;
-      const priority = profile.priority === 'boss'
-        ? (isBossZombie(zombie.def.id) ? -1e9 : -zombie.maxHealth * 1000) + distanceSq / 1000
-        : profile.priority === 'breach' ? (isBossZombie(zombie.def.id) ? 1e9 : 0) + zombie.x * 1000 + distanceSq / 1000 : distanceSq;
-      if (priority >= bestPriority) continue;
-      bestPriority = priority;
-      target = zombie;
+    const rangeSq = CORRIDOR_ALLY.range * CORRIDOR_ALLY.range;
+    let target = this.cachedTarget;
+    const cachedValid = target !== null
+      && target.isCombatActive()
+      && target.getLifecycleToken() === this.cachedTargetToken
+      && ((target.x - this.x) ** 2 + (target.y - this.y) ** 2) <= rangeSq;
+
+    if (!cachedValid || elapsedMs >= this.nextRetargetAtMs) {
+      target = null;
+      let bestPriority = Infinity;
+      for (let i = 0; i < zombies.length; i += 1) {
+        const zombie = zombies[i];
+        if (!zombie.isCombatActive()) continue;
+        const distanceSq = (zombie.x - this.x) ** 2 + (zombie.y - this.y) ** 2;
+        if (distanceSq > rangeSq) continue;
+        const priority = profile.priority === 'boss'
+          ? (isBossZombie(zombie.def.id) ? -1e9 : -zombie.maxHealth * 1000) + distanceSq / 1000
+          : profile.priority === 'breach' ? (isBossZombie(zombie.def.id) ? 1e9 : 0) + zombie.x * 1000 + distanceSq / 1000 : distanceSq;
+        if (priority >= bestPriority) continue;
+        bestPriority = priority;
+        target = zombie;
+      }
+      this.cachedTarget = target;
+      this.cachedTargetToken = target ? target.getLifecycleToken() : 0;
+      this.nextRetargetAtMs = elapsedMs + 75;
     }
     this.aimAngle = target ? Math.atan2(target.y - this.y, target.x - this.x) : leaderAngle;
     this.applyPose();
@@ -150,6 +182,12 @@ export interface AllySquadHooks {
 export class AllySquad {
   private readonly members: Ally[] = [];
   private lastElapsedMs = 0;
+  private readonly boundFire = (
+    angle: number,
+    positionX: number,
+    positionY: number,
+    role: CorridorAllyRole,
+  ): boolean => this.fireBullet(angle, positionX, positionY, role);
 
   constructor(private readonly hooks: AllySquadHooks) {}
 
@@ -176,8 +214,18 @@ export class AllySquad {
     const deltaMs = Math.max(0, elapsedMs - this.lastElapsedMs);
     this.lastElapsedMs = elapsedMs;
     const leader = this.hooks.getLeader();
-    const fire = (angle: number, positionX: number, positionY: number, role: CorridorAllyRole) => this.fireBullet(angle, positionX, positionY, role);
-    this.members.forEach((ally, index) => ally.update(elapsedMs, deltaMs, getCorridorAllyTarget(index, leader), leader.angle, zombies, this.hooks.getFireRateFactor(), fire));
+    const fireRateFactor = this.hooks.getFireRateFactor();
+    for (let index = 0; index < this.members.length; index += 1) {
+      this.members[index].update(
+        elapsedMs,
+        deltaMs,
+        getCorridorAllyTarget(index, leader),
+        leader.angle,
+        zombies,
+        fireRateFactor,
+        this.boundFire,
+      );
+    }
   }
 
   destroy(): void {

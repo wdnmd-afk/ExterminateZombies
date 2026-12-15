@@ -1,6 +1,8 @@
 # 交接文档：当前验收状态
 
-> **2026-12-15 战斗表现语义修复与实体生命周期收口（待验证）**：第四批渲染与效果层优化已推送 GitHub `origin/main`（`f604227`）。本批修复冷冻喷射器扇形配色错配（改为冷蓝寒雾三层）、`WeaponEffectManager` 通过池归还火舌精灵、`Zombie` 精英标签按整数血量脏检查更新与受击闪白 Timer 清理、`EnemyAbilitySystem` 来源阵亡即撤销前摇预警，并补充对应单测。全部待测项（`T-01`～`T-13`）统一在[待执行测试总清单](docs/execution/2026-12-14-pending-test-plan.md)维护，详见[战斗表现与生命周期执行文档](docs/execution/2026-12-15-combat-visual-and-lifecycle-polish.md)。
+> **2026-12-15 通道模式 240 敌热路径优化（待验证）**：第五批视觉语义与生命周期修复已推送 GitHub `origin/main`（`4bb15bf`）。本批优化通道模式最高压路径——`Ally` 75ms 索敌缓存与 `matchMedia` 监听、`CorridorDirector` 行军目标对象复用与零分配精英计数、`CorridorCard` 血量文本脏检查，并新增 `tests/corridor-hotpath.test.ts`。待测项统一在[待执行测试总清单](docs/execution/2026-12-14-pending-test-plan.md)维护，详见[通道热路径执行文档](docs/execution/2026-12-15-corridor-hotpath-optimization.md)。
+
+> **2026-12-15 战斗表现语义修复与实体生命周期收口（已推送 GitHub `4bb15bf`，待验证）**：第四批渲染与效果层优化已推送 GitHub `origin/main`（`f604227`）。本批修复冷冻喷射器扇形配色错配（改为冷蓝寒雾三层）、`WeaponEffectManager` 通过池归还火舌精灵、`Zombie` 精英标签按整数血量脏检查更新与受击闪白 Timer 清理、`EnemyAbilitySystem` 来源阵亡即撤销前摇预警，并补充对应单测。全部待测项（`T-01`～`T-13`）统一在[待执行测试总清单](docs/execution/2026-12-14-pending-test-plan.md)维护，详见[战斗表现与生命周期执行文档](docs/execution/2026-12-15-combat-visual-and-lifecycle-polish.md)。
 
 > **2026-12-15 渲染层与效果层热路径优化（已推送 GitHub `f604227`，待验证）**：第三批热路径与构建分包优化已推送 GitHub `origin/main`（`5555e53`）。本批继续落地四项渲染/效果层优化——`src/ui/textSync.ts` 与 `HUDScene` 全链路每帧文本/颜色/图标脏检查、`DamageNumberManager` 按 `kind` 合并样式与 `release()` 幂等、`CorpseLayer` 压暗色缓存与 `release()` 幂等、`AreaEffectFactory` `blockingZones` O(1) 阻挡短路与敌方爆发 Tween 清理，并新增 2 份单元测试。全部待测项（`T-01`～`T-13`）统一在[待执行测试总清单](docs/execution/2026-12-14-pending-test-plan.md)维护，详见[渲染与效果优化执行文档](docs/execution/2026-12-15-render-and-effects-optimization.md)。
 

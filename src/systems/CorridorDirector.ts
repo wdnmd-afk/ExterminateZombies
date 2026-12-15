@@ -73,7 +73,9 @@ export class CorridorDirector {
   private nextEliteAt = CORRIDOR_ELITE_FIRST_MS;
   private eliteIndex = 0;
   private readonly eliteLives = new WeakMap<Zombie, number>();
-  private readonly marchingLanes = new WeakMap<Zombie, { token: number; y: number }>();
+  /** 复用行军目标对象，消除 240 敌同屏时 `getSeekTarget` 每秒上万次短命对象分配。 */
+  private readonly marchingLanes = new WeakMap<Zombie, { token: number; target: { x: number; y: number } }>();
+  private readonly fallbackSeekTarget = { x: CORRIDOR_BREACH_X, y: CORRIDOR_LANE.main.centerY };
   private nextBossAt = CORRIDOR_FIRST_BOSS_MS;
   private bossIndex = 0;
   private bossWarning = false;
@@ -112,7 +114,11 @@ export class CorridorDirector {
   getSeekTarget(zombie: Zombie): { x: number; y: number } {
     if (isBossZombie(zombie.def.id) || zombie.elite) return this.hooks.getPlayerPosition();
     const lane = this.marchingLanes.get(zombie);
-    return { x: CORRIDOR_BREACH_X, y: lane?.token === zombie.getLifecycleToken() ? lane.y : Math.max(270, Math.min(450, zombie.y)) };
+    if (lane && lane.token === zombie.getLifecycleToken()) {
+      return lane.target;
+    }
+    this.fallbackSeekTarget.y = Math.max(270, Math.min(450, zombie.y));
+    return this.fallbackSeekTarget;
   }
 
   /**
@@ -156,7 +162,13 @@ export class CorridorDirector {
   private updateElites(): void {
     const { run } = this.hooks;
     if (run.elapsedMs < this.nextEliteAt || this.hooks.enemyCount() >= CORRIDOR_ENEMY_CAP - (this.activeBoss ? 0 : 1)) return;
-    if (this.hooks.getActiveZombies().filter(zombie => zombie.active && zombie.elite).length >= CORRIDOR_ELITE_LIMIT) return;
+    let activeElites = 0;
+    const activeZombies = this.hooks.getActiveZombies();
+    for (let i = 0; i < activeZombies.length; i += 1) {
+      const zombie = activeZombies[i];
+      if (zombie.active && zombie.elite) activeElites += 1;
+    }
+    if (activeElites >= CORRIDOR_ELITE_LIMIT) return;
     const encounter = CORRIDOR_ELITES[this.eliteIndex % CORRIDOR_ELITES.length];
     const elite = this.hooks.spawn(encounter.type, { x: CORRIDOR_SPAWN_X, y: CORRIDOR_LANE.main.centerY + (this.eliteIndex % 2 === 0 ? -70 : 70) }, {
       healthMultiplier: encounter.healthMultiplier * getCorridorHealthScaling(run.elapsedMs),
@@ -262,11 +274,12 @@ export class CorridorDirector {
       healthMultiplier: getCorridorHealthScaling(this.hooks.run.elapsedMs),
       damageMultiplier: 1,
     };
+    const laneY = CORRIDOR_LANE.main.centerY + jitter;
     const zombie = this.hooks.spawn(id, {
       x: CORRIDOR_SPAWN_X,
-      y: CORRIDOR_LANE.main.centerY + jitter,
+      y: laneY,
     }, scaling);
-    this.marchingLanes.set(zombie, { token: zombie.getLifecycleToken(), y: CORRIDOR_LANE.main.centerY + jitter });
+    this.marchingLanes.set(zombie, { token: zombie.getLifecycleToken(), target: { x: CORRIDOR_BREACH_X, y: laneY } });
   }
 }
 
