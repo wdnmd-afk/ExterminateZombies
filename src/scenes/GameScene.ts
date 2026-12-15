@@ -3049,6 +3049,7 @@ export class GameScene extends Phaser.Scene {
       ammoAmountsByType: this.state.stats.ammoAmountsByType,
       ammoPityTriggers: this.state.stats.ammoPityTriggers,
       finiteWeaponsUnavailableMs: this.state.stats.finiteWeaponsUnavailableMs,
+      bossEncounter: this.bossEncounterTracker?.snapshot() ?? null,
     });
   }
 
@@ -3104,6 +3105,7 @@ export class GameScene extends Phaser.Scene {
       ammoAmountsByType: this.state.stats.ammoAmountsByType,
       ammoPityTriggers: this.state.stats.ammoPityTriggers,
       finiteWeaponsUnavailableMs: this.state.stats.finiteWeaponsUnavailableMs,
+      bossEncounter: this.bossEncounterTracker?.snapshot() ?? null,
       unlockedLevelId: newlyUnlockedLevelId,
       unlockedWeaponIds,
     });

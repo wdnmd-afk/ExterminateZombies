@@ -4,6 +4,7 @@ import { UI_FONT_FAMILY } from './fonts';
 import { fitTextWidth } from './layout';
 import { createActionButton } from './components';
 import { summarizeKillSources, type KillSource } from '../systems/KillStreakRules';
+import type { BossEncounterTimingSnapshot } from '../systems/CombatDiagnostics';
 
 /**
  * 结算页共享版式。
@@ -312,8 +313,27 @@ export function formatAmmoEconomy(data: AmmoEconomySource): string {
     `爆 ${amounts.explosive ?? 0}`,
     `弹链 ${amounts.belt ?? 0}`,
     `燃料 ${amounts.fuel ?? 0}`,
+    `能 ${amounts.energy ?? 0}`,
   ].join(' / ')
     + `  ·  保底 ${data.ammoPityTriggers}`
     + `  ·  空弹 ${emptyEvents}`
     + `  ·  全空 ${(data.finiteWeaponsUnavailableMs / 1000).toFixed(1)}s`;
+}
+
+/**
+ * 将精确 Boss 计时快照格式化为结算卡第三行细项（如 `33.2s · P1 12.5 / P2 11.5 / P3 9.2s`）。
+ * 无 Boss 遭遇时返回 undefined，保持原有卡片样式不变。
+ */
+export function formatBossEncounterDetail(
+  encounter: BossEncounterTimingSnapshot | null | undefined,
+): string | undefined {
+  if (!encounter) return undefined;
+  const segments = encounter.phaseDurationsMs
+    .map((ms, index) => `P${index + 1} ${(ms / 1000).toFixed(1)}s`)
+    .join(' / ');
+  if (encounter.totalDurationMs !== null) {
+    const total = `${(encounter.totalDurationMs / 1000).toFixed(1)}s`;
+    return segments ? `${total} · ${segments}` : total;
+  }
+  return segments ? `已达 ${segments}` : '已接战';
 }

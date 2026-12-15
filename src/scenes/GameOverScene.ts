@@ -7,11 +7,13 @@ import { SoundManager } from '../systems/SoundManager';
 import {
   createDebriefLayout,
   formatAmmoEconomy,
+  formatBossEncounterDetail,
   formatDuration,
   formatKillSources,
   formatWeaponUsage,
   type DebriefStatCard,
 } from '../ui/debrief';
+import type { BossEncounterTimingSnapshot } from '../systems/CombatDiagnostics';
 import { createKillSourceLedger, type KillSource } from '../systems/KillStreakRules';
 import { LEVELS } from '../config/levels';
 import { DEFAULT_CHARACTER_ID, getCharacterDef, type CharacterId } from '../config/characters';
@@ -41,6 +43,7 @@ interface GameOverData {
   ammoAmountsByType: Record<string, number>;
   ammoPityTriggers: number;
   finiteWeaponsUnavailableMs: number;
+  bossEncounter?: BossEncounterTimingSnapshot | null;
 }
 
 export class GameOverScene extends Phaser.Scene {
@@ -77,6 +80,7 @@ export class GameOverScene extends Phaser.Scene {
       ammoAmountsByType: data.ammoAmountsByType ?? {},
       ammoPityTriggers: data.ammoPityTriggers ?? 0,
       finiteWeaponsUnavailableMs: data.finiteWeaponsUnavailableMs ?? 0,
+      bossEncounter: data.bossEncounter ?? null,
     };
   }
 
@@ -110,7 +114,12 @@ export class GameOverScene extends Phaser.Scene {
         value: getCharacterDef(data.characterId).codename,
         detail: getCharacterDef(data.characterId).role,
       },
-      { label: 'BOSS', tag: 'APEX', value: data.bossDefeated ? '已击败' : '未击败' },
+      {
+        label: 'BOSS',
+        tag: 'APEX',
+        value: data.bossDefeated ? '已击败' : '未击败',
+        detail: formatBossEncounterDetail(data.bossEncounter),
+      },
       { label: '已选强化', tag: 'AUGMENTS', value: String(data.enhancements) },
       { label: '最高连杀', tag: 'STREAK', value: String(data.bestKillStreak) },
       { label: '爆头', tag: 'HEADSHOT', value: String(data.headshots) },

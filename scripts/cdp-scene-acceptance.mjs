@@ -535,7 +535,14 @@ async function campaign() {
       const entry = await inspect();
       assert.equal(entry.state.levelId, `level_${level}`);
       const result = await runCombat(`level-${level}-attempt-${attempt}`, { pause: level <= 3, suspend: level === 2, deployItems: true, maximumSeconds: level >= 18 ? 1200 : 480 });
-      results.push({ label: result.label, outcome: result.outcome, seconds: result.wallSeconds, kills: result.final.state?.stats.kills });
+      results.push({
+        label: result.label,
+        outcome: result.outcome,
+        seconds: result.wallSeconds,
+        kills: result.final.state?.stats.kills,
+        bossEncounter: result.final.diagnostics?.bossEncounter ?? null,
+        campaignBalance: result.final.diagnostics?.campaignBalance ?? null,
+      });
       if (result.outcome === 'LevelClearScene') { cleared = true; break; }
       if (result.outcome !== 'GameOverScene' || attempt === attempts) break;
       await browser.tap('KeyR');

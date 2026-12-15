@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createDebriefLayout } from '../src/ui/debrief';
+import {
+  createDebriefLayout,
+  formatAmmoEconomy,
+  formatBossEncounterDetail,
+} from '../src/ui/debrief';
 import { createActionButton } from '../src/ui/components';
 
 vi.mock('phaser', () => ({ default: {} }));
@@ -73,5 +77,44 @@ describe('结算页提示独立占行', () => {
     const left = hint.x - width * hint.originX;
     expect(left).toBeGreaterThanOrEqual(64);
     expect(left + width).toBeLessThanOrEqual(1280 - 64);
+  });
+});
+
+describe('结算战报 Boss 计时与能量弹种汇总', () => {
+  it('formatBossEncounterDetail 准确输出总时长与三阶段耗时，未遇 Boss 时返回 undefined', () => {
+    expect(formatBossEncounterDetail(null)).toBeUndefined();
+    expect(formatBossEncounterDetail({
+      bossType: 'matriarch_boss',
+      spawnedAtMs: 100_000,
+      defeatedAtMs: 133_200,
+      phaseTransitions: [
+        { phase: 2, label: '母巢苏醒', atMs: 112_500 },
+        { phase: 3, label: '母巢产卵', atMs: 124_000 },
+      ],
+      phaseDurationsMs: [12_500, 11_500, 9_200],
+      totalDurationMs: 33_200,
+    })).toBe('33.2s · P1 12.5s / P2 11.5s / P3 9.2s');
+
+    expect(formatBossEncounterDetail({
+      bossType: 'hunter_boss',
+      spawnedAtMs: 50_000,
+      defeatedAtMs: null,
+      phaseTransitions: [{ phase: 2, label: '猎杀狂热', atMs: 62_000 }],
+      phaseDurationsMs: [12_000],
+      totalDurationMs: null,
+    })).toBe('已达 P1 12.0s');
+  });
+
+  it('formatAmmoEconomy 包含能量弹种并保持既有指标汇总', () => {
+    const text = formatAmmoEconomy({
+      ammoAmountsByType: { light: 10, heavy: 20, shell: 8, explosive: 2, belt: 60, fuel: 40, energy: 24 },
+      weaponEmptyEvents: { rifle: 1, tesla: 2 },
+      ammoPityTriggers: 1,
+      finiteWeaponsUnavailableMs: 1500,
+    });
+    expect(text).toContain('能 24');
+    expect(text).toContain('保底 1');
+    expect(text).toContain('空弹 3');
+    expect(text).toContain('全空 1.5s');
   });
 });
