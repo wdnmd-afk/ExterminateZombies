@@ -2,7 +2,11 @@ import type Phaser from 'phaser';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Zombie } from '../src/entities/Zombie';
 import type { ActiveConeAttack } from '../src/systems/WeaponManager';
-import { FLAME_CONE_LINGER_INTERVAL, FlameConeSystem } from '../src/systems/FlameConeSystem';
+import {
+  FLAME_CONE_LINGER_INTERVAL,
+  FlameConeSystem,
+  resolveConeVisualPalette,
+} from '../src/systems/FlameConeSystem';
 import { WEAPONS } from '../src/config/weapons';
 
 // FlameConeSystem 只用到 Graphics 与混合模式常量；Node 测试不能加载完整浏览器设备探测。
@@ -187,5 +191,26 @@ describe('FlameConeSystem', () => {
     system.update(1000, CONE, MUZZLE);
     system.destroy();
     expect(graphics.destroyed).toBe(true);
+  });
+
+  it('冷冻喷射器使用冷蓝寒雾配色，喷火器保持橙红暖色配色', () => {
+    const firePalette = resolveConeVisualPalette({ slow: null });
+    const cryoPalette = resolveConeVisualPalette({
+      slow: WEAPONS.cryo_sprayer.slowOnHit,
+    });
+    expect(firePalette.layers[0].color).toBe(0xff4a1e);
+    expect(cryoPalette.layers[0].color).toBe(0x5bc6f5);
+    expect(cryoPalette.coreColor).not.toBe(firePalette.coreColor);
+
+    const { system, graphics } = createSystem([]);
+    system.update(1000, {
+      ...CONE,
+      weaponId: 'cryo_sprayer',
+      color: WEAPONS.cryo_sprayer.color,
+      slow: WEAPONS.cryo_sprayer.slowOnHit,
+    }, MUZZLE);
+    const drawnColors = graphics.fillStyle.mock.calls.map((call) => call[0]);
+    expect(drawnColors).toContain(0x5bc6f5);
+    expect(drawnColors).not.toContain(0xff4a1e);
   });
 });

@@ -90,7 +90,7 @@ export class EnemyAbilitySystem {
       } else if (ability.kind === 'barrage') {
         this.scheduleBarrage(zombie, event, ability);
       } else {
-        this.spawnWindup(zombie, event);
+        this.spawnWindup(zombie, event, sourceToken);
       }
       return;
     }
@@ -253,11 +253,11 @@ export class EnemyAbilitySystem {
     });
   }
 
-  private spawnWindup(zombie: Zombie, event: ZombieAbilityEvent): void {
+  private spawnWindup(zombie: Zombie, event: ZombieAbilityEvent, sourceToken: number): void {
     const kind = event.ability.kind;
     const isDash = kind === 'dash';
     if (isDash && (zombie.def.id.includes('boss') || zombie.elite)) {
-      this.spawnBossChargeWindup(event);
+      this.spawnBossChargeWindup(zombie, event, sourceToken);
       return;
     }
     // 齐射与召唤都是"从自己身上发出"的技能，预警必须画在 Boss 脚下而不是玩家脚下，
@@ -271,18 +271,31 @@ export class EnemyAbilitySystem {
     const telegraph = this.scene.add.circle(x, y, radius, color, 0.16)
       .setDepth(DEPTH.effect);
     telegraph.setStrokeStyle(3, stroke, 0.95);
+    let cleaned = false;
+    const cleanup = (): void => {
+      if (cleaned) return;
+      cleaned = true;
+      telegraph.destroy();
+    };
     this.scene.tweens.add({
       targets: telegraph,
       alpha: 0,
       scale: isDash ? 1.9 : (sourceAnchored ? 2.6 : 1.5),
       duration: event.ability.windup,
       ease: 'Cubic.In',
-      onComplete: () => telegraph.destroy(),
+      // 来源在前摇中途阵亡或回池时立刻撤销预警，避免空地上留下误导性假预警。
+      onUpdate: (activeTween) => {
+        if (!zombie.isCombatActive() || zombie.getLifecycleToken() !== sourceToken) {
+          activeTween?.stop();
+          cleanup();
+        }
+      },
+      onComplete: cleanup,
     });
   }
 
   /** Boss 冲锋必须同时表达方向和距离，单个脚下圆无法告诉玩家往哪一侧闪避。 */
-  private spawnBossChargeWindup(event: ZombieAbilityEvent): void {
+  private spawnBossChargeWindup(zombie: Zombie, event: ZombieAbilityEvent, sourceToken: number): void {
     if (event.ability.kind !== 'dash') return;
     const angle = Phaser.Math.Angle.Between(event.sourceX, event.sourceY, event.targetX, event.targetY);
     const dashDistance = event.ability.dashSpeed * event.ability.dashDuration / 1000;
@@ -304,16 +317,26 @@ export class EnemyAbilitySystem {
     ).setDepth(DEPTH.effect);
     endpoint.setStrokeStyle(3, 0xffed9b, 0.95);
 
+    let cleaned = false;
+    const cleanup = (): void => {
+      if (cleaned) return;
+      cleaned = true;
+      lane.destroy();
+      endpoint.destroy();
+    };
     this.scene.tweens.add({
       targets: [lane, endpoint],
       alpha: 0.72,
       duration: Math.max(80, event.ability.windup / 4),
       yoyo: true,
       repeat: 1,
-      onComplete: () => {
-        lane.destroy();
-        endpoint.destroy();
+      onUpdate: (activeTween) => {
+        if (!zombie.isCombatActive() || zombie.getLifecycleToken() !== sourceToken) {
+          activeTween?.stop();
+          cleanup();
+        }
       },
+      onComplete: cleanup,
     });
   }
 

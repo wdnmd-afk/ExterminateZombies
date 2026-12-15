@@ -60,6 +60,10 @@ export class Zombie extends Phaser.GameObjects.Container {
   /** 每次从对象池出场的单调序号，供战役翼侧导航分流稳定分配左右通道。 */
   spawnSequence = 0;
   private eliteLabel: Phaser.GameObjects.Text | null = null;
+  /** 缓存精英头顶标签最近一次绘制的整数血量，避免受击时重复设置位置、颜色与无变化文本。 */
+  private lastEliteLabelHealth: number | null = null;
+  /** 受击闪白恢复定时器句柄；高射速连续命中时取消旧定时器，避免并发堆积与闪烁抖动。 */
+  private hurtTintTimer: Phaser.Time.TimerEvent | null = null;
   /**
    * 本实例的生命上限。**不要用 `def.health` 代替它**：无尽章节缩放会让同一份配置
    * 生成出不同上限的实例，阶段阈值判定与 HUD 血条都必须按这个字段算，
@@ -217,24 +221,38 @@ export class Zombie extends Phaser.GameObjects.Container {
       duration: 180,
       ease: 'Back.Out',
     });
+    this.hurtTintTimer?.remove(false);
+    this.hurtTintTimer = null;
+    this.lastEliteLabelHealth = null;
     if (this.elite && !this.eliteLabel) {
-      this.eliteLabel = this.scene.add.text(0, 0, '', { fontFamily: UI_FONT_FAMILY, fontSize: '12px', stroke: '#121219', strokeThickness: 3 }).setOrigin(0.5, 1);
+      this.eliteLabel = this.scene.add.text(0, 0, '', { fontFamily: UI_FONT_FAMILY, fontSize: '12px', stroke: '#121219', strokeThickness: 3, align: 'center' }).setOrigin(0.5, 1);
       this.add(this.eliteLabel);
     }
-    this.refreshEliteLabel();
+    if (this.elite && this.eliteLabel) {
+      this.eliteLabel
+        .setVisible(true)
+        .setPosition(0, -this.def.radius * 1.4 - 12)
+        .setColor(`#${this.elite.color.toString(16).padStart(6, '0')}`);
+    } else {
+      this.eliteLabel?.setVisible(false);
+    }
+    this.refreshEliteLabel(true);
   }
 
-  private refreshEliteLabel(): void {
-    this.eliteLabel?.setVisible(Boolean(this.elite));
-    if (!this.elite) return;
-    this.eliteLabel?.setPosition(0, -this.def.radius * 1.4 - 12)
-      .setColor(`#${this.elite.color.toString(16).padStart(6, '0')}`)
-      .setText(`${this.elite.name}\n${Math.ceil(Math.max(0, this.health))} / ${this.maxHealth}`)
-      .setAlign('center');
+  private refreshEliteLabel(force = false): void {
+    if (!this.elite || !this.eliteLabel) return;
+    const displayHealth = Math.ceil(Math.max(0, this.health));
+    if (!force && this.lastEliteLabelHealth === displayHealth) return;
+    this.lastEliteLabelHealth = displayHealth;
+    this.eliteLabel.setText(`${this.elite.name}\n${displayHealth} / ${this.maxHealth}`);
   }
 
   despawn(): void {
     this.lifecycleToken += 1;
+    this.hurtTintTimer?.remove(false);
+    this.hurtTintTimer = null;
+    this.lastEliteLabelHealth = null;
+    this.eliteLabel?.setVisible(false);
     this.scene.tweens.killTweensOf(this.sprite);
     this.scene.tweens.killTweensOf(this.shadow);
     this.abilityState = null;
@@ -435,6 +453,9 @@ export class Zombie extends Phaser.GameObjects.Container {
   beginDeathAnimation(onComplete: () => void): boolean {
     if (!this.active || this.dying) return false;
     this.dying = true;
+    this.hurtTintTimer?.remove(false);
+    this.hurtTintTimer = null;
+    this.eliteLabel?.setVisible(false);
     this.presentationState = 'death';
     this.abilityState = null;
     this.pendingBossPhaseTransition = null;
@@ -653,9 +674,11 @@ export class Zombie extends Phaser.GameObjects.Container {
       yoyo: true,
     });
     const lifecycleToken = this.lifecycleToken;
-    this.scene.time.delayedCall(50, () => {
+    this.hurtTintTimer?.remove(false);
+    this.hurtTintTimer = this.scene.time.delayedCall(50, () => {
+      this.hurtTintTimer = null;
       if (this.active && this.lifecycleToken === lifecycleToken) this.sprite.setTint(this.baseTint);
-    });
+    }) ?? null;
     if (this.health > 0) this.updateBossPhase();
     return this.health <= 0;
   }

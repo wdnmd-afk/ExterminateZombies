@@ -28,12 +28,39 @@ export interface FlameConeSystemOptions {
   spawnLinger: (x: number, y: number, def: LingerDef) => void;
 }
 
+export interface ConeVisualLayer {
+  readonly angleScale: number;
+  readonly rangeScale: number;
+  readonly color: number;
+  readonly alpha: number;
+}
+
+export interface ConeVisualPalette {
+  readonly layers: readonly ConeVisualLayer[];
+  readonly coreColor: number;
+}
+
 /** 火焰的三层：外焰最宽最淡，内焰最窄最亮。数值调出来的是「近处白热、远处散开」。 */
-const FLAME_LAYERS = [
+const FLAME_LAYERS: readonly ConeVisualLayer[] = [
   { angleScale: 1, rangeScale: 1, color: 0xff4a1e, alpha: 0.3 },
   { angleScale: 0.78, rangeScale: 0.88, color: 0xff8c2b, alpha: 0.38 },
   { angleScale: 0.5, rangeScale: 0.66, color: 0xffe07a, alpha: 0.5 },
-] as const;
+];
+
+/** 寒雾的三层：与冷冻喷射器/冷冻罐统一冷蓝青色语义，避免冷冻武器喷出橙红火焰。 */
+const CRYO_LAYERS: readonly ConeVisualLayer[] = [
+  { angleScale: 1, rangeScale: 1, color: 0x5bc6f5, alpha: 0.28 },
+  { angleScale: 0.78, rangeScale: 0.88, color: 0x9fe4ff, alpha: 0.36 },
+  { angleScale: 0.5, rangeScale: 0.66, color: 0xe6fbff, alpha: 0.48 },
+];
+
+/** 按扇形攻击是否附带减速选择寒雾冷色或火焰暖色视觉层。 */
+export function resolveConeVisualPalette(cone: Pick<ActiveConeAttack, 'slow'>): ConeVisualPalette {
+  if (cone.slow) {
+    return { layers: CRYO_LAYERS, coreColor: 0xeafbff };
+  }
+  return { layers: FLAME_LAYERS, coreColor: 0xfff3c4 };
+}
 
 /** 扇形边缘的锯齿段数。太少像纸片，太多每帧重画的顶点数不划算。 */
 const EDGE_SEGMENTS = 11;
@@ -165,9 +192,10 @@ export class FlameConeSystem {
 
   private draw(cone: ActiveConeAttack, muzzle: MuzzleTransform): void {
     const g = this.ensureGraphics();
+    const palette = resolveConeVisualPalette(cone);
     g.setVisible(true);
     g.clear();
-    for (const layer of FLAME_LAYERS) {
+    for (const layer of palette.layers) {
       g.fillStyle(layer.color, layer.alpha);
       g.beginPath();
       g.moveTo(muzzle.x, muzzle.y);
@@ -185,8 +213,8 @@ export class FlameConeSystem {
       g.closePath();
       g.fillPath();
     }
-    // 枪口白热核心：给持续喷火一个稳定的亮点，否则整片火看起来在原地闪烁。
-    g.fillStyle(0xfff3c4, 0.6);
+    // 枪口高光核心：火焰用白热暖核、冷冻用冰晶冷核，避免整片扇形在原地闪烁。
+    g.fillStyle(palette.coreColor, 0.6);
     g.fillCircle(muzzle.x, muzzle.y, 7 + randRange(0, 3));
   }
 

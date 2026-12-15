@@ -164,9 +164,9 @@ export class WeaponEffectManager {
   }
 
   destroy(): void {
+    // flameJet 借自 EffectSpritePool，必须通过 release 归还而不是直接 destroy，
+    // 否则后续 EffectSpritePool.destroy() 遍历活跃对象会碰到已销毁精灵。
     this.hideFlameJet();
-    this.flameJet?.destroy();
-    this.flameJet = null;
     this.heatGlow?.destroy();
     this.heatGlow = null;
     this.casingPool.forEachActive((casing) => {
@@ -332,7 +332,8 @@ export class WeaponEffectManager {
 
   private hideFlameJet(): void {
     if (!this.flameJet) return;
-    this.flameJet.setVisible(false);
+    this.sprites.release(this.flameJet);
+    this.flameJet = null;
   }
 
   private syncHeatGlow(
