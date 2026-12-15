@@ -137,4 +137,17 @@ describe('真实场景导航接线', () => {
     expect(navigation.getWaypoint).toHaveBeenCalledWith({ x: 100, y: 108 }, { x: 600, y: 368 }, 14);
     expect(zombie.seek).toHaveBeenCalledWith(1000, 200, 200, 0, 0, 0);
   });
+  it('同目标多次绕障命中共享终点格缓存，且障碍变化后缓存同步失效', () => {
+    const navigation = new EnemyNavigation();
+    navigation.setObstacles([{ x: 640, y: 360, width: 60, height: 240 }]);
+    const from = { x: 480, y: 360 }, target = { x: 800, y: 360 };
+    const first = navigation.getWaypoint(from, target, 14);
+    const second = navigation.getWaypoint(from, target, 14);
+    expect(first).toEqual(second);
+    expect(navigation.getDiagnostics().fieldBuilds).toBe(1);
+
+    navigation.setObstacles([]);
+    expect(navigation.getWaypoint(from, target, 14)).toBe(target);
+    expect(navigation.getDiagnostics().grids).toBe(0);
+  });
 });

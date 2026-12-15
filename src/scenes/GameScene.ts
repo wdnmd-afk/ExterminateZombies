@@ -1073,15 +1073,8 @@ export class GameScene extends Phaser.Scene {
     this.updateEndlessOverdrive(this.time.now);
     const weaponId = this.state.player.currentWeaponId;
     this.state.stats.weaponUsageMs[weaponId] = (this.state.stats.weaponUsageMs[weaponId] ?? 0) + delta;
-    const weaponStatuses = this.weaponManager.getWeaponStatuses();
-    const finiteStatuses = weaponStatuses.filter((status) => !status.infiniteAmmo);
-    for (const status of finiteStatuses) {
-      if (status.usable) {
-        this.state.stats.weaponAvailableMs[status.weaponId]
-          = (this.state.stats.weaponAvailableMs[status.weaponId] ?? 0) + delta;
-      }
-    }
-    if (finiteStatuses.length > 0 && finiteStatuses.every((status) => !status.usable)) {
+    // 无对象分配地累计有限武器可用时长，替代每帧构造 WeaponStatus[] + filter。
+    if (this.weaponManager.accumulateWeaponAvailability(delta, this.state.stats.weaponAvailableMs)) {
       this.state.stats.finiteWeaponsUnavailableMs += delta;
     }
 
@@ -1861,18 +1854,25 @@ export class GameScene extends Phaser.Scene {
     for (const zombie of zombies) {
       let separationX = 0;
       let separationY = 0;
-      for (const other of this.enemySpatialHash.queryRadius(zombie.x, zombie.y, queryRadius)) {
-        if (other === zombie) continue;
+      const accumulateSeparation = (other: Zombie): void => {
+        if (other === zombie) return;
         const dx = zombie.x - other.x;
         const dy = zombie.y - other.y;
         const minDistance = zombie.def.radius + other.def.radius + 12;
         const dist2 = dx * dx + dy * dy;
-        if (dist2 <= 0 || dist2 > minDistance * minDistance) continue;
+        if (dist2 <= 0 || dist2 > minDistance * minDistance) return;
 
         const dist = Math.sqrt(dist2);
         const force = (minDistance - dist) / minDistance * 60;
         separationX += (dx / dist) * force;
         separationY += (dy / dist) * force;
+      };
+      if (typeof this.enemySpatialHash.forEachInRadius === 'function') {
+        this.enemySpatialHash.forEachInRadius(zombie.x, zombie.y, queryRadius, accumulateSeparation);
+      } else {
+        for (const other of this.enemySpatialHash.queryRadius(zombie.x, zombie.y, queryRadius)) {
+          accumulateSeparation(other);
+        }
       }
       const abilityEvent = zombie.updateAbility(this.time.now, this.player.x, this.player.y);
       if (abilityEvent) this.enemyAbilitySystem.handle(zombie, abilityEvent);

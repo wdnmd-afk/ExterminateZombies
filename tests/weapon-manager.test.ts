@@ -830,3 +830,50 @@ describe('WeaponManager 多发耗弹与蓄力射击', () => {
     expect(fired).toHaveLength(1);
   });
 });
+
+describe('WeaponManager 热路径缓存与可用时长统计', () => {
+  it('强化集合原地增删后，有效武器定义缓存立即失效并反映最新属性', () => {
+    const { pool, fired } = createCapturingPool();
+    const { manager, state } = createManager(pool);
+    const player = createPlayer();
+    state.player.currentWeaponId = 'rifle';
+    state.player.ownedWeapons.push('rifle');
+    state.player.ammoInMag.rifle = 30;
+    state.player.ammoReserve.heavy = 60;
+
+    manager.update(1000, player, true, true);
+    expect(fired).toHaveLength(1);
+    const baseDamage = Number(fired[0].damage);
+
+    // 原地往同一个 Set 添加双点爆发（两发点射、单颗 0.58 倍）后，下一发必须立即生效。
+    state.player.activeEnhancements.add('rifle_heavy_barrel');
+    manager.update(2000, player, true, true);
+    expect(fired).toHaveLength(3);
+    expect(Number(fired[1].damage)).toBeCloseTo(baseDamage * 0.58, 4);
+
+    // 移除强化后恢复单发原伤害。
+    state.player.activeEnhancements.delete('rifle_heavy_barrel');
+    manager.update(3000, player, true, true);
+    expect(fired).toHaveLength(4);
+    expect(Number(fired[3].damage)).toBeCloseTo(baseDamage, 4);
+  });
+
+  it('accumulateWeaponAvailability 正确累计有限武器可用时长并判定全空状态', () => {
+    const { manager, state } = createManager();
+    state.player.ownedWeapons.push('smg', 'shotgun');
+    state.player.ammoInMag.smg = 10;
+    state.player.ammoReserve.light = 0;
+    state.player.ammoInMag.shotgun = 0;
+    state.player.ammoReserve.shell = 0;
+
+    const available: Partial<Record<keyof typeof WEAPONS, number>> = {};
+    expect(manager.accumulateWeaponAvailability(16, available)).toBe(false);
+    expect(available.smg).toBe(16);
+    expect(available.shotgun).toBeUndefined();
+    expect(available.pistol).toBeUndefined();
+
+    state.player.ammoInMag.smg = 0;
+    expect(manager.accumulateWeaponAvailability(16, available)).toBe(true);
+    expect(available.smg).toBe(16);
+  });
+});

@@ -1,6 +1,8 @@
 # 交接文档：当前验收状态
 
-> **2026-12-14 难度计划第二批（开发代码已落地，待测项已登记）**：在 `2bd4c3e` 之上已完成四项开发向改动（战役多侧/角色化进场与导航翼侧分流、AA-12 七种合法构筑与三档交战距离对比规则及脚本、战役强化/医疗规模归一化与 30 关经济审计、Boss 精确阶段计时与战役平衡诊断字段），并补齐 4 份对应单测。因本机跑测较卡顿，本轮未运行命令验证或实景对照，全部待测项（`T-01`～`T-13`）已统一登记至[待执行测试总清单](docs/execution/2026-12-14-pending-test-plan.md)，实施说明见[第二批执行文档](docs/execution/2026-12-14-campaign-balance-phase2.md)。
+> **2026-12-14 运行时热路径与构建分包优化（工作区未提交，待验证）**：第二批平衡与诊断改动已提交并推送 GitHub `origin/main`（`dd7455a`）。本批继续落地四项工程/性能优化——`SpatialHash` 整数键与桶复用、`WeaponManager` 有效定义缓存与无分配可用时长统计、`EnemyNavigation` 预展开砖块边界与共享终点格缓存、`vite.config.ts` 拆分 `vendor-phaser` 与 `game-config` chunk，并补充三份对应单元测试。全部待测项（`T-01`～`T-13`）统一在[待执行测试总清单](docs/execution/2026-12-14-pending-test-plan.md)维护，详见[性能与分包执行文档](docs/execution/2026-12-14-runtime-perf-and-bundle-optimization.md)。
+
+> **2026-12-14 难度计划第二批（已推送 GitHub `dd7455a`，待测项已登记）**：在 `2bd4c3e` 之上已完成四项开发向改动（战役多侧/角色化进场与导航翼侧分流、AA-12 七种合法构筑与三档交战距离对比规则及脚本、战役强化/医疗规模归一化与 30 关经济审计、Boss 精确阶段计时与战役平衡诊断字段），并补齐 4 份对应单测。因本机跑测较卡顿，本轮未运行命令验证或实景对照，全部待测项（`T-01`～`T-13`）已统一登记至[待执行测试总清单](docs/execution/2026-12-14-pending-test-plan.md)，实施说明见[第二批执行文档](docs/execution/2026-12-14-campaign-balance-phase2.md)。
 
 > **2026-12-04 GitHub归档补记**：用户要求提交GitHub，导航源码、测试、脚本和关键证据已纳入本次归档，推送目标 `origin/main`。下方“尚未再次提交”描述导航验证结束时点；版本管理以实际Git状态及[本次提交记录](docs/execution/2026-12-04-github-checkpoint.md)为准。GitLab仍保留 `48e46dd`，本轮仅同步GitHub。
 

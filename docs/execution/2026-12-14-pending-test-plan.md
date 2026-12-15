@@ -2,7 +2,7 @@
 
 > **建立原因**：当前本机运行自动化测试与浏览器实景较卡顿，用户要求先集中完成开发类任务，将所有待执行的工程验证、受控实景、自然链复验与真人验收统一登记于本文档，后续在空闲时段或高配环境按清单逐项勾选执行。
 >
-> **基线信息**：基于 GitHub `origin/main` 基线 `2bd4c3e` + `2026-12-14` 难度与平衡计划第二批开发改动（工作区未提交、未验证）。
+> **基线信息**：基于 GitHub `origin/main` 基线 `dd7455a`（难度与平衡计划第二批，已推送）+ `2026-12-14` 运行时热路径性能与构建分包优化（第三批开发改动，尚未执行命令/实景验证）。
 >
 > **填报铁律**（遵循 `TESTING_RULES.md`）：
 > 1. 每跑完一项，勾选 `[x]` 并回填真实退出码、实测数值、时间与证据路径；
@@ -16,15 +16,15 @@
 
 > 适用环境：任意已安装 `node_modules` 的终端，不启动 Chrome。总预计耗时约 1–2 分钟。
 
-### T-01 新增模块定向 Vitest 快跑
+### T-01 新增与优化模块定向 Vitest 快跑
 - **状态**：`[ ]` 待执行
-- **目的**：最快确认本批新增的 4 份纯规则与诊断测试（战役多侧进场/导航翼侧分流、战役经济与 Boss 审计、AA-12 部分构筑与三距离评估、Boss 精确阶段计时）全部通过，并验证未破坏原有导航/狂潮接线测试。
+- **目的**：最快确认第二批（战役多侧进场/导航翼侧分流、战役经济与 Boss 审计、AA-12 部分构筑与三距离评估、Boss 精确阶段计时）与第三批（`SpatialHash` 桶复用与零分配遍历、`WeaponManager` 有效定义缓存与可用时长累计、`EnemyNavigation` 终点格缓存）全部通过，并验证未破坏原有导航/狂潮接线测试。
 - **命令**：
   ```bash
-  npx vitest run tests/campaign-spawn-director.test.ts tests/campaign-economy-rules.test.ts tests/weapon-comparison-rules.test.ts tests/combat-diagnostics.test.ts tests/enemy-navigation.test.ts tests/frenzy-wiring.test.ts tests/campaign.test.ts tests/campaign-elites.test.ts
+  npx vitest run tests/campaign-spawn-director.test.ts tests/campaign-economy-rules.test.ts tests/weapon-comparison-rules.test.ts tests/combat-diagnostics.test.ts tests/spatial-hash.test.ts tests/weapon-manager.test.ts tests/enemy-navigation.test.ts tests/frenzy-wiring.test.ts tests/campaign.test.ts tests/campaign-elites.test.ts
   ```
-- **通过判据**：全部 8 个测试文件通过，退出码 `0`。
-- **预计耗时**：10–20 秒。
+- **通过判据**：全部 10 个测试文件通过，退出码 `0`。
+- **预计耗时**：12–25 秒。
 - **实测结果**：`待填`
 
 ### T-02 全量 Vitest 回归
@@ -54,15 +54,15 @@
 - **预计耗时**：10–20 秒。
 - **实测结果**：`待填`
 
-### T-04 TypeScript 类型检查与生产构建
+### T-04 TypeScript 类型检查与生产分包构建
 - **状态**：`[ ]` 待执行
-- **目的**：核验全部新增/改动 TypeScript 文件零类型错误，且 Vite 生产打包正常生成 `dist/`。
+- **目的**：核验全部新增/改动 TypeScript 文件零类型错误，且 Vite 生产打包正常生成 `dist/` 并正确拆出 `vendor-phaser`、`game-config` 与精简业务主 chunk（无 Rollup 循环 chunk 警告）。
 - **命令**：
   ```bash
   npm run typecheck
   npm run build
   ```
-- **通过判据**：`typecheck` 退出码 `0`；`build` 退出码 `0`（原有主 JS 大包体积警告允许保留）。
+- **通过判据**：`typecheck` 退出码 `0`；`build` 退出码 `0`；业务主 JS chunk 体积显著低于原 2.22 MB 单体包，且 `vendor-phaser` / `game-config` 独立输出。
 - **预计耗时**：15–30 秒。
 - **实测结果**：`待填`
 

@@ -138,6 +138,15 @@ export class WeaponManager {
   private chargeStartedAt: number | null = null;
   /** 上一帧扳机状态，用于检出「松手」这个边沿。 */
   private wasFireHeld = false;
+  /**
+   * 有效武器定义缓存：同一帧内 `updateMobility` / `resolveFire` / `tryFire` / `resolveActiveCone`
+   * 会多次读取有效定义，按强化集合内容与通道构筑状态自动失效，避免每秒数百次深克隆。
+   */
+  private readonly weaponDefCache = new Map<WeaponId, WeaponDef>();
+  private cachedEnhancementIds: string[] = [];
+  private cachedMode: GameState['mode'] | null = null;
+  private cachedCorridorBuildId: string | null = null;
+  private cachedCorridorBuildLevel = 0;
 
   constructor(scene: Phaser.Scene, state: GameState, bulletPool: ObjectPool<Bullet>) {
     this.scene = scene;
@@ -145,9 +154,43 @@ export class WeaponManager {
     this.bulletPool = bulletPool;
   }
 
+  private syncWeaponDefCache(): void {
+    const enhancements = this.state.player.activeEnhancements;
+    const mode = this.state.mode;
+    const corridorBuildId = mode === 'corridor' ? (this.state.corridor?.buildId ?? null) : null;
+    const corridorBuildLevel = mode === 'corridor' ? (this.state.corridor?.buildLevel ?? 0) : 0;
+
+    let unchanged = this.cachedMode === mode
+      && this.cachedCorridorBuildId === corridorBuildId
+      && this.cachedCorridorBuildLevel === corridorBuildLevel
+      && this.cachedEnhancementIds.length === enhancements.size;
+
+    if (unchanged) {
+      for (let i = 0; i < this.cachedEnhancementIds.length; i += 1) {
+        if (!enhancements.has(this.cachedEnhancementIds[i])) {
+          unchanged = false;
+          break;
+        }
+      }
+    }
+    if (unchanged) return;
+
+    this.weaponDefCache.clear();
+    this.cachedMode = mode;
+    this.cachedCorridorBuildId = corridorBuildId;
+    this.cachedCorridorBuildLevel = corridorBuildLevel;
+    this.cachedEnhancementIds = [...enhancements];
+  }
+
   private getEffectiveWeaponDef(weaponId: WeaponId): WeaponDef {
+    this.syncWeaponDefCache();
+    const cached = this.weaponDefCache.get(weaponId);
+    if (cached) return cached;
+
     const weapon = EnhancementManager.resolveWeaponDef(weaponId, this.state.player.activeEnhancements);
-    return this.state.mode === 'corridor' ? resolveCorridorWeapon(weapon, this.state.corridor) : weapon;
+    const resolved = this.state.mode === 'corridor' ? resolveCorridorWeapon(weapon, this.state.corridor) : weapon;
+    this.weaponDefCache.set(weaponId, resolved);
+    return resolved;
   }
 
   private get current(): WeaponDef {
@@ -737,6 +780,30 @@ export class WeaponManager {
     return this.state.player.ownedWeapons.map((weaponId) => this.getWeaponStatus(weaponId));
   }
 
+  /**
+   * 供 `GameScene.update` 每帧无对象分配地累加有限武器可用时长。
+   * 返回 `true` 表示当前编队存在有限武器且全部不可用。
+   */
+  accumulateWeaponAvailability(
+    deltaMs: number,
+    weaponAvailableMs: Partial<Record<WeaponId, number>>,
+  ): boolean {
+    const owned = this.state.player.ownedWeapons;
+    let finiteCount = 0;
+    let usableFiniteCount = 0;
+    for (let i = 0; i < owned.length; i += 1) {
+      const weaponId = owned[i];
+      const weapon = this.getEffectiveWeaponDef(weaponId);
+      if (this.hasInfiniteReserve(weapon)) continue;
+      finiteCount += 1;
+      if (this.isWeaponUsable(weaponId)) {
+        usableFiniteCount += 1;
+        weaponAvailableMs[weaponId] = (weaponAvailableMs[weaponId] ?? 0) + deltaMs;
+      }
+    }
+    return finiteCount > 0 && usableFiniteCount === 0;
+  }
+
   private emitAmmo(): void {
     this.scene.events.emit(EVENTS.ammoChanged);
   }
@@ -766,5 +833,10 @@ export class WeaponManager {
     for (const weaponId of Object.keys(this.shotCounters) as WeaponId[]) {
       delete this.shotCounters[weaponId];
     }
+    this.weaponDefCache.clear();
+    this.cachedEnhancementIds = [];
+    this.cachedMode = null;
+    this.cachedCorridorBuildId = null;
+    this.cachedCorridorBuildLevel = 0;
   }
 }

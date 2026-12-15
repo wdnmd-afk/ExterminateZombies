@@ -28,6 +28,18 @@ export default defineConfig(({ mode }) => {
       // Phaser 3.80 的音频加载器要求 XHR ArrayBuffer，无法解码内联 data URL。
       // 短音效也输出独立文件；其余资产保留 Vite 默认的内联规则。
       assetsInlineLimit: (filePath) => /\.(?:mp3|wav|ogg|m4a|aac|flac|opus)$/i.test(filePath) ? false : undefined,
+      rollupOptions: {
+        output: {
+          // 拆出 Phaser 引擎与纯配置数据表：业务代码改动时浏览器可直接复用强缓存的引擎包，
+          // 且已核对 `src/config/` 不反向依赖 `systems/` 或 `scenes/`，无循环 chunk 风险。
+          manualChunks(id) {
+            const normalized = id.replace(/\\/g, '/');
+            if (normalized.includes('/node_modules/phaser/')) return 'vendor-phaser';
+            if (normalized.includes('/src/config/')) return 'game-config';
+            return undefined;
+          },
+        },
+      },
     },
     test: {
       /**
