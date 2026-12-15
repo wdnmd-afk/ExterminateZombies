@@ -180,6 +180,8 @@ export class AreaEffectFactory {
   private effectSprites: EffectSpritePool | null;
   private particleSprites: ParticleSpritePool | null;
   private lingerZones: LingerZone[] = [];
+  /** 仅包含 `blocksEnemies === true` 的残留区子集，避免每帧 60–240 只怪扫描全部火焰区。 */
+  private blockingZones: LingerZone[] = [];
   private enemyBlasts: EnemyBlast[] = [];
   private flashFactorValue = 1;
   private flashFactorReadAt = -Infinity;
@@ -297,6 +299,7 @@ export class AreaEffectFactory {
         this.releaseZoneSprite(zone);
         zone.visual.destroy();
         this.lingerZones.splice(i, 1);
+        this.removeBlockingZone(zone);
         continue;
       }
 
@@ -370,12 +373,16 @@ export class AreaEffectFactory {
     });
   }
 
-  /** 判断某个点是否位于会阻挡僵尸的粉尘区。 */
+  /** 判断某个点是否位于会阻挡僵尸的粉尘区（无阻挡区时 O(1) 短路，零闭包分配）。 */
   isEnemyBlocked(x: number, y: number): boolean {
-    return this.lingerZones.some((zone) => {
-      if (!zone.def.blocksEnemies) return false;
-      return distanceSq(x, y, zone.x, zone.y) <= zone.def.radius * zone.def.radius;
-    });
+    const count = this.blockingZones.length;
+    if (count === 0) return false;
+    for (let i = 0; i < count; i += 1) {
+      const zone = this.blockingZones[i];
+      const radius = zone.def.radius;
+      if (distanceSq(x, y, zone.x, zone.y) <= radius * radius) return true;
+    }
+    return false;
   }
 
   /** 只暴露数量，不把可变的区域效果对象交给诊断探针。 */
@@ -397,17 +404,25 @@ export class AreaEffectFactory {
       zone.visual.destroy();
     }
     this.lingerZones = [];
+    this.blockingZones = [];
     for (const blast of this.enemyBlasts) {
+      this.scene.tweens.killTweensOf(blast.ring);
       blast.visual.destroy();
       blast.ring.destroy();
     }
     this.enemyBlasts = [];
   }
 
+  private removeBlockingZone(zone: LingerZone): void {
+    const index = this.blockingZones.indexOf(zone);
+    if (index >= 0) this.blockingZones.splice(index, 1);
+  }
+
   private updateEnemyBlasts(now: number): void {
     for (let index = this.enemyBlasts.length - 1; index >= 0; index--) {
       const blast = this.enemyBlasts[index];
       if (!blast.sourceIsActive()) {
+        this.scene.tweens.killTweensOf(blast.ring);
         blast.visual.destroy();
         blast.ring.destroy();
         this.enemyBlasts.splice(index, 1);
@@ -435,6 +450,7 @@ export class AreaEffectFactory {
       // 敌方范围技能统一按高爆表现：它不是燃料也不是粉尘，且已有独立的红色预警圈。
       SoundManager.playAt('explosion', blast.x, blast.y);
       this.spawnFlash(blast.x, blast.y, blast.radius, 'highExplosive');
+      this.scene.tweens.killTweensOf(blast.ring);
       blast.visual.destroy();
       blast.ring.destroy();
       this.enemyBlasts.splice(index, 1);
@@ -621,8 +637,14 @@ export class AreaEffectFactory {
         && distanceSq(x, y, zone.x, zone.y) <= refreshDistance * refreshDistance);
       if (existing) {
         const radiusChanged = existing.def.radius !== def.radius;
+        const wasBlocking = Boolean(existing.def.blocksEnemies);
+        const nowBlocking = Boolean(def.blocksEnemies);
         existing.expiresAt = this.scene.time.now + def.duration;
         existing.def = { ...def };
+        if (wasBlocking !== nowBlocking) {
+          if (nowBlocking) this.blockingZones.push(existing);
+          else this.removeBlockingZone(existing);
+        }
         // 刷新匹配只看 kind 与 color，半径仍可能变（强化卡会改 setConeLinger 的半径）。
         // 图元圆和位图都要跟着改，否则显示范围与实际伤害范围脱钩。
         if (radiusChanged) {
@@ -644,7 +666,7 @@ export class AreaEffectFactory {
     visual.setDepth(DEPTH.lingerZone);
     visual.setStrokeStyle(2, 0x111111, 0.15);
 
-    this.lingerZones.push({
+    const created: LingerZone = {
       x,
       y,
       def,
@@ -655,7 +677,11 @@ export class AreaEffectFactory {
       soundHandle: def.kind === 'fire' && def.playLoop !== false
         ? SoundManager.startLoopAt('fire', x, y)
         : null,
-    });
+    };
+    this.lingerZones.push(created);
+    if (def.blocksEnemies) {
+      this.blockingZones.push(created);
+    }
   }
 
   /**

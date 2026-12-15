@@ -2,7 +2,7 @@
 
 > **建立原因**：当前本机运行自动化测试与浏览器实景较卡顿，用户要求先集中完成开发类任务，将所有待执行的工程验证、受控实景、自然链复验与真人验收统一登记于本文档，后续在空闲时段或高配环境按清单逐项勾选执行。
 >
-> **基线信息**：基于 GitHub `origin/main` 基线 `dd7455a`（难度与平衡计划第二批，已推送）+ `2026-12-14` 运行时热路径性能与构建分包优化（第三批开发改动，尚未执行命令/实景验证）。
+> **基线信息**：基于 GitHub `origin/main` 基线 `5555e53`（第二批平衡与诊断 + 第三批热路径与构建分包，均已推送）+ `2026-12-15` 第四批渲染层与效果层热路径优化（工作区尚未提交、尚未执行命令/实景验证）。
 >
 > **填报铁律**（遵循 `TESTING_RULES.md`）：
 > 1. 每跑完一项，勾选 `[x]` 并回填真实退出码、实测数值、时间与证据路径；
@@ -18,23 +18,23 @@
 
 ### T-01 新增与优化模块定向 Vitest 快跑
 - **状态**：`[ ]` 待执行
-- **目的**：最快确认第二批（战役多侧进场/导航翼侧分流、战役经济与 Boss 审计、AA-12 部分构筑与三距离评估、Boss 精确阶段计时）与第三批（`SpatialHash` 桶复用与零分配遍历、`WeaponManager` 有效定义缓存与可用时长累计、`EnemyNavigation` 终点格缓存）全部通过，并验证未破坏原有导航/狂潮接线测试。
+- **目的**：最快确认第二批（战役多侧进场/导航翼侧分流、战役经济与 Boss 审计、AA-12 部分构筑与三距离评估、Boss 精确阶段计时）、第三批（`SpatialHash` 桶复用与零分配遍历、`WeaponManager` 有效定义缓存与可用时长累计、`EnemyNavigation` 终点格缓存）与第四批（`textSync` HUD 脏检查、`DamageNumberManager` 样式缓存与池幂等、`CorpseLayer` 颜色缓存与池幂等、`AreaEffectFactory` 阻挡区子表与 Tween 清理）全部通过，并验证未破坏既有接线测试。
 - **命令**：
   ```bash
-  npx vitest run tests/campaign-spawn-director.test.ts tests/campaign-economy-rules.test.ts tests/weapon-comparison-rules.test.ts tests/combat-diagnostics.test.ts tests/spatial-hash.test.ts tests/weapon-manager.test.ts tests/enemy-navigation.test.ts tests/frenzy-wiring.test.ts tests/campaign.test.ts tests/campaign-elites.test.ts
+  npx vitest run tests/campaign-spawn-director.test.ts tests/campaign-economy-rules.test.ts tests/weapon-comparison-rules.test.ts tests/combat-diagnostics.test.ts tests/spatial-hash.test.ts tests/weapon-manager.test.ts tests/enemy-navigation.test.ts tests/text-sync.test.ts tests/damage-number-and-corpse-pool.test.ts tests/boss-hud-layout.test.ts tests/frenzy-wiring.test.ts tests/campaign.test.ts tests/campaign-elites.test.ts
   ```
-- **通过判据**：全部 10 个测试文件通过，退出码 `0`。
-- **预计耗时**：12–25 秒。
+- **通过判据**：全部 13 个测试文件通过，退出码 `0`。
+- **预计耗时**：15–30 秒。
 - **实测结果**：`待填`
 
 ### T-02 全量 Vitest 回归
 - **状态**：`[ ]` 待执行
-- **目的**：核验全仓规则、配置完整性（`validateGameConfig`）、UI/场景接线与对象池无任何回归（在 `2bd4c3e` 既有 75 文件 / 1352 项基础上新增 3 文件）。
+- **目的**：核验全仓规则、配置完整性（`validateGameConfig`）、UI/场景接线与对象池无任何回归（在 `2bd4c3e` 既有 75 文件 / 1352 项基础上新增 5 文件）。
 - **命令**：
   ```bash
   npm test
   ```
-- **通过判据**：全量测试通过（预计 78 文件），退出码 `0`。
+- **通过判据**：全量测试通过（预计 80 文件），退出码 `0`。
 - **预计耗时**：20–45 秒。
 - **实测结果**：`待填`
 

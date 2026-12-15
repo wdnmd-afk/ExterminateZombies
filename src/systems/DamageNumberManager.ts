@@ -39,6 +39,8 @@ export class DamageNumberManager {
   private readonly pool: Phaser.GameObjects.Text[] = [];
   /** 按加入顺序记录存活项，硬上限触发时回收队首。 */
   private readonly active: Phaser.GameObjects.Text[] = [];
+  /** 缓存每个池化 Text 当前已应用的样式种类，复用同种伤害数字时跳过冗余的 Canvas 样式重绘。 */
+  private readonly appliedKinds = new WeakMap<Phaser.GameObjects.Text, DamageNumberKind>();
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
@@ -54,13 +56,9 @@ export class DamageNumberManager {
     if (admission === 'skip') return;
     if (admission === 'recycle') this.recycleOldest();
 
-    const style = STYLES[kind];
     const text = this.acquire();
-
+    this.applyKindStyle(text, kind);
     text.setText(`${Math.round(amount)}`);
-    text.setColor(style.color);
-    text.setStroke(style.stroke, 5);
-    text.setFontSize(BASE_FONT_SIZE * style.scale);
     // 同一位置的连续命中会完全重叠，横向抖开才能看清连续输出。
     text.setPosition(x + Phaser.Math.Between(-10, 10), y - 12);
     text.setOrigin(0.5, 1);
@@ -99,12 +97,9 @@ export class DamageNumberManager {
     if (admission === 'skip') return;
     if (admission === 'recycle') this.recycleOldest();
 
-    const style = STYLES[kind];
     const text = this.acquire();
+    this.applyKindStyle(text, kind);
     text.setText(label);
-    text.setColor(style.color);
-    text.setStroke(style.stroke, 5);
-    text.setFontSize(BASE_FONT_SIZE * style.scale);
     text.setPosition(x, y - 12);
     text.setOrigin(0.5, 1);
     text.setAlpha(1);
@@ -123,6 +118,20 @@ export class DamageNumberManager {
       ease: 'Cubic.Out',
       onComplete: () => this.release(text),
     });
+  }
+
+  /** 仅在样式种类变化时一次性提交样式，将原先 4 次连续 Canvas 重绘压缩为 1 次。 */
+  private applyKindStyle(text: Phaser.GameObjects.Text, kind: DamageNumberKind): void {
+    if (this.appliedKinds.get(text) === kind) return;
+    const style = STYLES[kind];
+    text.setStyle({
+      fontFamily: UI_FONT_FAMILY,
+      fontSize: `${BASE_FONT_SIZE * style.scale}px`,
+      color: style.color,
+      stroke: style.stroke,
+      strokeThickness: 5,
+    });
+    this.appliedKinds.set(text, kind);
   }
 
   destroy(): void {
@@ -156,7 +165,9 @@ export class DamageNumberManager {
 
   private release(text: Phaser.GameObjects.Text): void {
     const index = this.active.indexOf(text);
-    if (index >= 0) this.active.splice(index, 1);
+    // 幂等保护：避免同一对象被重复放回对象池造成双借出冲突。
+    if (index < 0) return;
+    this.active.splice(index, 1);
     text.setActive(false);
     text.setVisible(false);
     this.pool.push(text);

@@ -26,6 +26,7 @@ import { resolveKillStreakColor } from '../systems/KillStreakRules';
 import { UI_FONT_FAMILY } from '../ui/fonts';
 import { isDeveloperCheatEnabled } from '../systems/DeveloperCheats';
 import { fitTextWidth } from '../ui/layout';
+import { syncFittedText, syncText } from '../ui/textSync';
 import { WEAPONS, type WeaponId } from '../config/weapons';
 import { GAME_WEAPON_TEXTURE_KEYS } from '../systems/WeaponAssetManager';
 import { MEDICINE_TEXTURE_KEYS, PROP_TEXTURE_KEYS } from '../systems/EnvironmentAssetManager';
@@ -551,18 +552,29 @@ export class HUDScene extends Phaser.Scene {
     if (!run) return;
     const remaining = FRENZY_DURATION_MS - run.elapsedMs;
     const cores = Object.values(run.targets).filter((status) => status === 'collected').length;
-    this.modeText.setText(`狂潮 ${formatFrenzyTime(remaining)}`).setColor(remaining <= 30_000 ? '#ff825c' : '#fbc02d');
-    this.waveText.setText(run.phase === 'boss' || run.phase === 'won' ? '最终目标 · 斩杀首领' : `核心 ${cores}/3 · 猎杀并拾取`);
+    syncFittedText(
+      this.modeText,
+      `狂潮 ${formatFrenzyTime(remaining)}`,
+      USE_SIDE_HUD ? RIGHT_PANEL_TEXT_MAX_WIDTH : 142,
+      remaining <= 30_000 ? '#ff825c' : '#fbc02d',
+    );
+    syncFittedText(
+      this.waveText,
+      run.phase === 'boss' || run.phase === 'won' ? '最终目标 · 斩杀首领' : `核心 ${cores}/3 · 猎杀并拾取`,
+      RIGHT_PANEL_TEXT_MAX_WIDTH,
+    );
     const rewards: string[] = [];
     const compact = USE_SIDE_HUD && !USE_FULL_SIDE_HUD;
     if (run.ammoUntilMs > run.elapsedMs) rewards.push(`${compact ? '弹' : '弹匣免耗 '}${Math.ceil((run.ammoUntilMs - run.elapsedMs) / 1000)}s`);
     if (run.breachUntilMs > run.elapsedMs) rewards.push(`${compact ? '伤' : '火力 ×1.5 · '}${Math.ceil((run.breachUntilMs - run.elapsedMs) / 1000)}s`);
-    this.enhancementText.setText(rewards.length ? rewards.join(compact ? '  ' : '\n') : '猎杀 · 掠夺 · 斩首')
+    this.enhancementText
       .setVisible(true)
       .setPosition(RIGHT_PANEL_TEXT_LEFT, USE_SIDE_HUD ? RIGHT_SUMMARY_TOP + 32 : RIGHT_PANEL_TOP + RIGHT_PANEL_HEIGHT + 8);
-    fitTextWidth(this.modeText, USE_SIDE_HUD ? RIGHT_PANEL_TEXT_MAX_WIDTH : 142);
-    fitTextWidth(this.waveText, RIGHT_PANEL_TEXT_MAX_WIDTH);
-    fitTextWidth(this.enhancementText, RIGHT_PANEL_TEXT_MAX_WIDTH);
+    syncFittedText(
+      this.enhancementText,
+      rewards.length ? rewards.join(compact ? '  ' : '\n') : '猎杀 · 掠夺 · 斩首',
+      RIGHT_PANEL_TEXT_MAX_WIDTH,
+    );
   }
 
   /**
@@ -572,19 +584,26 @@ export class HUDScene extends Phaser.Scene {
   private refreshCorridorPresentation(): void {
     const status = this.gameScene.getCorridorStatus();
     if (!status) return;
-    this.modeText.setText(`通道 ${formatCorridorTime(status.elapsedMs)}`).setColor('#8fe8ff');
-    this.waveText.setText(`${status.weaponCount < 6 ? `军械 ${status.weaponCount}/6` : `强化 ${status.enhancementCount}`}\n${status.clearing ? '清场' : '尸潮'} ${status.enemies} · 精英 ${status.elitesAlive}`);
+    syncFittedText(
+      this.modeText,
+      `通道 ${formatCorridorTime(status.elapsedMs)}`,
+      USE_SIDE_HUD ? RIGHT_PANEL_TEXT_MAX_WIDTH : 142,
+      '#8fe8ff',
+    );
+    syncFittedText(
+      this.waveText,
+      `${status.weaponCount < 6 ? `军械 ${status.weaponCount}/6` : `强化 ${status.enhancementCount}`}\n${status.clearing ? '清场' : '尸潮'} ${status.enemies} · 精英 ${status.elitesAlive}`,
+      RIGHT_PANEL_TEXT_MAX_WIDTH,
+    );
     const compact = USE_SIDE_HUD && !USE_FULL_SIDE_HUD;
     const parts = [
       `${compact ? '友' : '队友 '}${status.allies}/${status.maxAllies}`,
       `${compact ? '首领' : '首领击破 '}${status.bossesDefeated}/${status.bossGoal}`,
     ];
-    this.enhancementText.setText(parts.join(compact ? '  ' : ' · '))
+    this.enhancementText
       .setVisible(true)
       .setPosition(RIGHT_PANEL_TEXT_LEFT, USE_SIDE_HUD ? RIGHT_SUMMARY_TOP + 32 : RIGHT_PANEL_TOP + RIGHT_PANEL_HEIGHT + 8);
-    fitTextWidth(this.modeText, USE_SIDE_HUD ? RIGHT_PANEL_TEXT_MAX_WIDTH : 142);
-    fitTextWidth(this.waveText, RIGHT_PANEL_TEXT_MAX_WIDTH);
-    fitTextWidth(this.enhancementText, RIGHT_PANEL_TEXT_MAX_WIDTH);
+    syncFittedText(this.enhancementText, parts.join(compact ? '  ' : ' · '), RIGHT_PANEL_TEXT_MAX_WIDTH);
   }
 
   update(time: number): void {
@@ -1207,13 +1226,12 @@ export class HUDScene extends Phaser.Scene {
     slot.container.setVisible(true);
 
     const binds = this.gameScene.getKeybinds();
-    slot.key.setText(formatKeybind(binds.useSkill));
-    slot.name.setText(status.name);
+    syncText(slot.key, formatKeybind(binds.useSkill));
+    syncText(slot.name, status.name);
 
     if (status.active && status.activeDuration > 0) {
       const remainingRatio = status.activeRemaining / status.activeDuration;
-      slot.status.setText(`生效中 ${(status.activeRemaining / 1000).toFixed(1)}s`);
-      slot.status.setColor(toHexColor(status.accentColor));
+      syncText(slot.status, `生效中 ${(status.activeRemaining / 1000).toFixed(1)}s`, toHexColor(status.accentColor));
       slot.box.setStrokeStyle(2, status.accentColor, 0.95);
       slot.cooldownFill.setFillStyle(status.accentColor, 0.95);
       slot.cooldownFill.width = (SKILL_PANEL_WIDTH - 20) * Phaser.Math.Clamp(remainingRatio, 0, 1);
@@ -1221,16 +1239,14 @@ export class HUDScene extends Phaser.Scene {
     }
 
     if (status.ready) {
-      slot.status.setText('就绪');
-      slot.status.setColor('#65c694');
+      syncText(slot.status, '就绪', '#65c694');
       slot.box.setStrokeStyle(2, 0x65c694, 0.7);
       slot.cooldownFill.setFillStyle(0x65c694, 0.95);
       slot.cooldownFill.width = SKILL_PANEL_WIDTH - 20;
       return;
     }
 
-    slot.status.setText(`冷却 ${(status.cooldownRemaining / 1000).toFixed(1)}s`);
-    slot.status.setColor('#8d9298');
+    syncText(slot.status, `冷却 ${(status.cooldownRemaining / 1000).toFixed(1)}s`, '#8d9298');
     slot.box.setStrokeStyle(2, 0x58c9dd, 0.22);
     slot.cooldownFill.setFillStyle(0x58c9dd, 0.95);
     slot.cooldownFill.width = (SKILL_PANEL_WIDTH - 20) * status.cooldownProgress;
@@ -1704,8 +1720,9 @@ export class HUDScene extends Phaser.Scene {
         && state.player.health >= state.player.maxHealth;
 
       slot.container.setVisible(USE_SIDE_HUD).setAlpha(isEmpty ? 0.35 : 1);
-      slot.key.setText(`[${formatKeybind(keybinds[MEDICINE_ACTIONS[medicineId]])}]`);
-      slot.name.setText(def.name).setColor(isUnavailable ? '#777f84' : '#f4eedd');
+      // 键位角标按列宽减 4px 间隔收口，保证名称起点不被长键名（如 `[F12]`）推走。
+      syncFittedText(slot.key, `[${formatKeybind(keybinds[MEDICINE_ACTIONS[medicineId]])}]`, MEDICINE_KEY_COLUMN_WIDTH - 4);
+      syncFittedText(slot.name, def.name, resolveMedicineNameMaxWidth(), isUnavailable ? '#777f84' : '#f4eedd');
       // 满血不可用时图标同步转灰：名称变灰但图标仍鲜亮会读成「可用」。
       if (isUnavailable) slot.icon.setTint(0x6d757c);
       else slot.icon.clearTint();
@@ -1721,12 +1738,16 @@ export class HUDScene extends Phaser.Scene {
           : 1;
         slot.progressFill.setVisible(true).setFillStyle(def.color, 0.16);
         slot.progressFill.width = RIGHT_PANEL_TEXT_MAX_WIDTH * progress;
-        slot.count.setText(`${Math.max(0, (activeUse.durationMs - activeUse.elapsedMs) / 1000).toFixed(1)}s`);
+        syncFittedText(slot.count, `${Math.max(0, (activeUse.durationMs - activeUse.elapsedMs) / 1000).toFixed(1)}s`, 40);
       } else {
         slot.progressFill.setVisible(false);
-        slot.count.setText(isOverTimeActive && overTimeHeal
-          ? `${Math.max(1, Math.ceil(overTimeHeal.remainingMs / 1000))}s`
-          : `×${count}`);
+        syncFittedText(
+          slot.count,
+          isOverTimeActive && overTimeHeal
+            ? `${Math.max(1, Math.ceil(overTimeHeal.remainingMs / 1000))}s`
+            : `×${count}`,
+          40,
+        );
       }
 
       // 饮料持续期间图标缓慢呼吸：原来呼吸的是颜色竖条，竖条已被图标取代，
@@ -1735,10 +1756,6 @@ export class HUDScene extends Phaser.Scene {
         ? 0.62 + (Math.sin(time / 360) + 1) * 0.18
         : 1;
       slot.icon.setAlpha(pulseAlpha);
-      // 键位角标按列宽减 4px 间隔收口，保证名称起点不被长键名（如 `[F12]`）推走。
-      fitTextWidth(slot.key, MEDICINE_KEY_COLUMN_WIDTH - 4);
-      fitTextWidth(slot.name, resolveMedicineNameMaxWidth());
-      fitTextWidth(slot.count, 40);
     }
   }
 
@@ -1842,8 +1859,7 @@ export class HUDScene extends Phaser.Scene {
 
   /** 弹药详情行每帧刷新，文案长度差别大，统一在这里收缩宽度。 */
   private setAmmoDetail(text: string): void {
-    this.ammoDetailText.setText(text);
-    fitTextWidth(this.ammoDetailText, LEFT_COLUMN_MAX_WIDTH);
+    syncFittedText(this.ammoDetailText, text, LEFT_COLUMN_MAX_WIDTH);
   }
 
   private refreshAmmoPresentation(): void {
@@ -1868,26 +1884,20 @@ export class HUDScene extends Phaser.Scene {
     const loadLine = load > 0.005 ? `负重 -${Math.round(load * 100)}%` : '';
     const loadTag = loadLine ? ` · ${loadLine}` : '';
 
-    this.weaponText.setText(weapon.name);
-    this.ammoText.setText(compactSideHud
-      ? `${ammoInMag}/${weapon.magazineSize} · 备${ammoReserve}`
-      : `${ammoInMag}/${weapon.magazineSize}`);
-    // 每帧都会走这里：只做宽度收缩，行位不动，避免长武器名顶到弹药数上。
-    fitTextWidth(this.weaponText, USE_SIDE_HUD ? LEFT_COLUMN_MAX_WIDTH : LEFT_COLUMN_MAX_WIDTH - 76);
-    fitTextWidth(this.ammoText, USE_SIDE_HUD ? LEFT_COLUMN_MAX_WIDTH : 76);
+    // 每帧都会走这里：仅在文案或宽度变化时收缩，避免长武器名顶到弹药数上同时消除无效重绘。
+    syncFittedText(this.weaponText, weapon.name, USE_SIDE_HUD ? LEFT_COLUMN_MAX_WIDTH : LEFT_COLUMN_MAX_WIDTH - 76);
 
     if (reload) {
       // 逐发填装的进度条读弹匣填充度而不是单发计时：玩家关心的是「现在有几发能打」，
       // 而不是当前这一发装到哪了。
       if (weapon.reloadMode === 'shell') {
         if (compactSideHud) {
-          this.ammoText.setText(`装填 ${ammoInMag}/${weapon.magazineSize}`);
-          fitTextWidth(this.ammoText, LEFT_COLUMN_MAX_WIDTH);
+          syncFittedText(this.ammoText, `装填 ${ammoInMag}/${weapon.magazineSize}`, LEFT_COLUMN_MAX_WIDTH, '#58c9dd');
           this.setAmmoDetail(loadLine);
         } else {
+          syncFittedText(this.ammoText, `${ammoInMag}/${weapon.magazineSize}`, USE_SIDE_HUD ? LEFT_COLUMN_MAX_WIDTH : 76, '#58c9dd');
           this.setAmmoDetail(`逐发装填 ${ammoInMag}/${weapon.magazineSize} · 开火可打断${loadTag}`);
         }
-        this.ammoText.setColor('#58c9dd');
         this.ammoProgressFill.fillColor = 0x58c9dd;
         this.ammoProgressFill.width = AMMO_BAR_WIDTH * Phaser.Math.Clamp(
           weapon.magazineSize > 0 ? ammoInMag / weapon.magazineSize : 0,
@@ -1897,29 +1907,32 @@ export class HUDScene extends Phaser.Scene {
         return;
       }
       if (compactSideHud) {
-        this.ammoText.setText(`换弹 ${(reload.remaining / 1000).toFixed(1)}s`);
-        fitTextWidth(this.ammoText, LEFT_COLUMN_MAX_WIDTH);
+        syncFittedText(this.ammoText, `换弹 ${(reload.remaining / 1000).toFixed(1)}s`, LEFT_COLUMN_MAX_WIDTH, '#58c9dd');
         this.setAmmoDetail(loadLine);
       } else {
+        syncFittedText(this.ammoText, `${ammoInMag}/${weapon.magazineSize}`, USE_SIDE_HUD ? LEFT_COLUMN_MAX_WIDTH : 76, '#58c9dd');
         this.setAmmoDetail(`换弹中 · ${(reload.remaining / 1000).toFixed(1)} s${loadTag}`);
       }
-      this.ammoText.setColor('#58c9dd');
       this.ammoProgressFill.fillColor = 0x58c9dd;
       this.ammoProgressFill.width = AMMO_BAR_WIDTH * reload.progress;
       return;
     }
 
     const ammoRatio = weapon.magazineSize > 0 ? ammoInMag / weapon.magazineSize : 0;
+    const ammoColor = ammoInMag <= 0 ? '#ff7668' : ammoRatio <= 0.25 ? '#fbc02d' : '#f4eedd';
+    syncFittedText(
+      this.ammoText,
+      compactSideHud ? `${ammoInMag}/${weapon.magazineSize} · 备${ammoReserve}` : `${ammoInMag}/${weapon.magazineSize}`,
+      USE_SIDE_HUD ? LEFT_COLUMN_MAX_WIDTH : 76,
+      ammoColor,
+    );
     this.setAmmoDetail(compactSideHud ? loadLine : `备用 ${ammoReserve} · ${weapon.auto ? '连发' : '点射'}${loadTag}`);
     this.ammoProgressFill.width = AMMO_BAR_WIDTH * Phaser.Math.Clamp(ammoRatio, 0, 1);
     if (ammoInMag <= 0) {
-      this.ammoText.setColor('#ff7668');
       this.ammoProgressFill.fillColor = 0xe34f42;
     } else if (ammoRatio <= 0.25) {
-      this.ammoText.setColor('#fbc02d');
       this.ammoProgressFill.fillColor = 0xe59a18;
     } else {
-      this.ammoText.setColor('#f4eedd');
       this.ammoProgressFill.fillColor = 0x65c694;
     }
   }
@@ -1941,10 +1954,9 @@ export class HUDScene extends Phaser.Scene {
         }
         slot.container.setVisible(true).setAlpha(0.58);
         slot.image.setVisible(false);
-        slot.index.setText(String(index + 1)).setColor('#666d72');
-        slot.name.setText(index >= slotLimit ? '未开放' : '空槽').setColor('#777f84');
-        slot.ammo.setText(index >= slotLimit ? '后续章节解锁' : '待编入').setColor('#5f666b');
-        fitTextWidth(slot.ammo, ARSENAL_SLOT_TEXT_WIDTH);
+        syncText(slot.index, String(index + 1), '#666d72');
+        syncText(slot.name, index >= slotLimit ? '未开放' : '空槽', '#777f84');
+        syncFittedText(slot.ammo, index >= slotLimit ? '后续章节解锁' : '待编入', ARSENAL_SLOT_TEXT_WIDTH, '#5f666b');
         slot.reloadBg.setVisible(false);
         slot.reloadFill.setVisible(false);
         slot.box.setFillStyle(0x191b20, 0.72).setStrokeStyle(1, 0xf4eedd, 0.12);
@@ -1955,23 +1967,33 @@ export class HUDScene extends Phaser.Scene {
       const weaponId = status.weaponId;
       const weapon = WEAPONS[weaponId];
       const isCurrent = weaponId === state.player.currentWeaponId;
-      slot.image.setVisible(true).setTexture(GAME_WEAPON_TEXTURE_KEYS[weaponId]);
+      const textureKey = GAME_WEAPON_TEXTURE_KEYS[weaponId];
+      slot.image.setVisible(true);
+      if (slot.image.texture.key !== textureKey) {
+        slot.image.setTexture(textureKey);
+      }
       const imageScale = Math.min(
         ARSENAL_IMAGE_MAX_WIDTH / slot.image.width,
         ARSENAL_IMAGE_MAX_HEIGHT / slot.image.height,
       );
       slot.image.setScale(imageScale).setAlpha(status.usable ? 1 : 0.25);
-      slot.name
-        .setText(index === 0 ? `锁 · ${weapon.name}` : weapon.name)
-        .setColor(isCurrent ? '#0f0e13' : status.usable ? '#f4eedd' : '#8e8b88');
-      fitTextWidth(slot.name, ARSENAL_SLOT_TEXT_WIDTH);
-      slot.ammo
-        .setText(`${status.ammoInMag}/${status.infiniteAmmo ? '∞' : status.ammoReserve}`)
-        .setColor(isCurrent ? '#31302d' : status.usable ? '#c4c8cb' : '#ff7668');
-      fitTextWidth(slot.ammo, ARSENAL_SLOT_TEXT_WIDTH);
-      slot.index
-        .setText(String(index + 1))
-        .setColor(isCurrent ? '#0f0e13' : index === 0 ? '#58c9dd' : status.usable ? '#aab2b8' : '#777575');
+      syncFittedText(
+        slot.name,
+        index === 0 ? `锁 · ${weapon.name}` : weapon.name,
+        ARSENAL_SLOT_TEXT_WIDTH,
+        isCurrent ? '#0f0e13' : status.usable ? '#f4eedd' : '#8e8b88',
+      );
+      syncFittedText(
+        slot.ammo,
+        `${status.ammoInMag}/${status.infiniteAmmo ? '∞' : status.ammoReserve}`,
+        ARSENAL_SLOT_TEXT_WIDTH,
+        isCurrent ? '#31302d' : status.usable ? '#c4c8cb' : '#ff7668',
+      );
+      syncText(
+        slot.index,
+        String(index + 1),
+        isCurrent ? '#0f0e13' : index === 0 ? '#58c9dd' : status.usable ? '#aab2b8' : '#777575',
+      );
 
       if (isCurrent && !status.usable) {
         slot.box.setFillStyle(0x9f3a32, 0.78).setStrokeStyle(3, 0xfbc02d, 0.95);
@@ -2015,8 +2037,12 @@ export class HUDScene extends Phaser.Scene {
     const compactTitle = phaseLabel
       ? `${boss.name}\nBOSS P${boss.phase}/${boss.totalPhases}\n${boss.phaseLabel}`
       : `BOSS\n${boss.name}`;
-    this.bossNameText.setText(USE_SIDE_HUD && !USE_FULL_SIDE_HUD ? compactTitle : `BOSS  //  ${boss.name}${phaseLabel}`);
-    fitTextWidth(this.bossNameText, USE_SIDE_HUD ? RIGHT_PANEL_WIDTH - 20 : 360);
+    const nextTitle = USE_SIDE_HUD && !USE_FULL_SIDE_HUD ? compactTitle : `BOSS  //  ${boss.name}${phaseLabel}`;
+    const bossMaxWidth = USE_SIDE_HUD ? RIGHT_PANEL_WIDTH - 20 : 360;
+    if (this.bossNameText.text !== nextTitle) {
+      this.bossNameText.setText(nextTitle);
+      fitTextWidth(this.bossNameText, bossMaxWidth);
+    }
     const ratio = boss.maxHealth > 0 ? Phaser.Math.Clamp(boss.health / boss.maxHealth, 0, 1) : 0;
     this.bossHealthFill.width = BOSS_HEALTH_WIDTH * ratio;
     this.bossHealthFill.fillColor = boss.phase && boss.phase > 1 ? 0xf57f17 : 0xd94a3a;
@@ -2025,8 +2051,10 @@ export class HUDScene extends Phaser.Scene {
         ? `破甲×${boss.recovery.damageMultiplier.toFixed(2)} ${(boss.recovery.remaining / 1000).toFixed(1)}s`
         : `反击 ${(boss.recovery.remaining / 1000).toFixed(1)}s`
       : '';
-    this.bossRecoveryText.setText(recoveryText);
-    fitTextWidth(this.bossRecoveryText, USE_SIDE_HUD ? RIGHT_PANEL_WIDTH - 20 : 360);
+    if (this.bossRecoveryText.text !== recoveryText) {
+      this.bossRecoveryText.setText(recoveryText);
+      fitTextWidth(this.bossRecoveryText, bossMaxWidth);
+    }
   }
 
   private showWaveAnnouncement(payload: WaveAnnouncementPayload, totalDuration = 1420): void {

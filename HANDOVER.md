@@ -1,6 +1,8 @@
 # 交接文档：当前验收状态
 
-> **2026-12-14 运行时热路径与构建分包优化（工作区未提交，待验证）**：第二批平衡与诊断改动已提交并推送 GitHub `origin/main`（`dd7455a`）。本批继续落地四项工程/性能优化——`SpatialHash` 整数键与桶复用、`WeaponManager` 有效定义缓存与无分配可用时长统计、`EnemyNavigation` 预展开砖块边界与共享终点格缓存、`vite.config.ts` 拆分 `vendor-phaser` 与 `game-config` chunk，并补充三份对应单元测试。全部待测项（`T-01`～`T-13`）统一在[待执行测试总清单](docs/execution/2026-12-14-pending-test-plan.md)维护，详见[性能与分包执行文档](docs/execution/2026-12-14-runtime-perf-and-bundle-optimization.md)。
+> **2026-12-15 渲染层与效果层热路径优化（工作区未提交，待验证）**：第三批热路径与构建分包优化已推送 GitHub `origin/main`（`5555e53`）。本批继续落地四项渲染/效果层优化——`src/ui/textSync.ts` 与 `HUDScene` 全链路每帧文本/颜色/图标脏检查、`DamageNumberManager` 按 `kind` 合并样式与 `release()` 幂等、`CorpseLayer` 压暗色缓存与 `release()` 幂等、`AreaEffectFactory` `blockingZones` O(1) 阻挡短路与敌方爆发 Tween 清理，并新增 2 份单元测试。全部待测项（`T-01`～`T-13`）统一在[待执行测试总清单](docs/execution/2026-12-14-pending-test-plan.md)维护，详见[渲染与效果优化执行文档](docs/execution/2026-12-15-render-and-effects-optimization.md)。
+
+> **2026-12-14 运行时热路径与构建分包优化（已推送 GitHub `5555e53`，待验证）**：第二批平衡与诊断改动已提交并推送 GitHub `origin/main`（`dd7455a`）。本批继续落地四项工程/性能优化——`SpatialHash` 整数键与桶复用、`WeaponManager` 有效定义缓存与无分配可用时长统计、`EnemyNavigation` 预展开砖块边界与共享终点格缓存、`vite.config.ts` 拆分 `vendor-phaser` 与 `game-config` chunk，并补充三份对应单元测试。全部待测项（`T-01`～`T-13`）统一在[待执行测试总清单](docs/execution/2026-12-14-pending-test-plan.md)维护，详见[性能与分包执行文档](docs/execution/2026-12-14-runtime-perf-and-bundle-optimization.md)。
 
 > **2026-12-14 难度计划第二批（已推送 GitHub `dd7455a`，待测项已登记）**：在 `2bd4c3e` 之上已完成四项开发向改动（战役多侧/角色化进场与导航翼侧分流、AA-12 七种合法构筑与三档交战距离对比规则及脚本、战役强化/医疗规模归一化与 30 关经济审计、Boss 精确阶段计时与战役平衡诊断字段），并补齐 4 份对应单测。因本机跑测较卡顿，本轮未运行命令验证或实景对照，全部待测项（`T-01`～`T-13`）已统一登记至[待执行测试总清单](docs/execution/2026-12-14-pending-test-plan.md)，实施说明见[第二批执行文档](docs/execution/2026-12-14-campaign-balance-phase2.md)。
 

@@ -30,6 +30,8 @@ export class CorpseLayer {
   private readonly pool: Phaser.GameObjects.Sprite[] = [];
   /** 按加入顺序记录，超上限时回收队首。 */
   private readonly active: Phaser.GameObjects.Sprite[] = [];
+  /** 按原始着色缓存压暗色值，避免每只怪死亡重复构造 Phaser.Display.Color。 */
+  private readonly darkenedTintCache = new Map<number, number>();
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
@@ -60,7 +62,7 @@ export class CorpseLayer {
     sprite.setScale(snapshot.scale);
     sprite.setRotation(snapshot.rotation);
     // 残影统一压暗，和活着的感染体区分开，避免玩家误判成还能动的目标。
-    sprite.setTint(Phaser.Display.Color.ValueToColor(snapshot.tint).darken(45).color);
+    sprite.setTint(this.resolveDarkenedTint(snapshot.tint));
     sprite.setAlpha(0.85);
     sprite.setActive(true);
     sprite.setVisible(true);
@@ -116,9 +118,19 @@ export class CorpseLayer {
     this.release(oldest);
   }
 
+  private resolveDarkenedTint(tint: number): number {
+    const cached = this.darkenedTintCache.get(tint);
+    if (cached !== undefined) return cached;
+    const darkened = Phaser.Display.Color.ValueToColor(tint).darken(45).color;
+    this.darkenedTintCache.set(tint, darkened);
+    return darkened;
+  }
+
   private release(sprite: Phaser.GameObjects.Sprite): void {
     const index = this.active.indexOf(sprite);
-    if (index >= 0) this.active.splice(index, 1);
+    // 幂等保护：防止极端生命周期下同一精灵被重复归还池中。
+    if (index < 0) return;
+    this.active.splice(index, 1);
     sprite.setActive(false);
     sprite.setVisible(false);
     this.pool.push(sprite);
