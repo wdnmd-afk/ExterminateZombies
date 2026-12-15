@@ -1,6 +1,8 @@
 # 交接文档：当前验收状态
 
-> **2026-12-15 通道模式 240 敌热路径优化（待验证）**：第五批视觉语义与生命周期修复已推送 GitHub `origin/main`（`4bb15bf`）。本批优化通道模式最高压路径——`Ally` 75ms 索敌缓存与 `matchMedia` 监听、`CorridorDirector` 行军目标对象复用与零分配精英计数、`CorridorCard` 血量文本脏检查，并新增 `tests/corridor-hotpath.test.ts`。待测项统一在[待执行测试总清单](docs/execution/2026-12-14-pending-test-plan.md)维护，详见[通道热路径执行文档](docs/execution/2026-12-15-corridor-hotpath-optimization.md)。
+> **2026-12-15 音频监听、对象池与爆炸文字优化（待验证）**：第六批通道热路径优化已推送 GitHub `origin/main`（`fad7084`）。本批优化 `SoundManager.setListenerPosition` 静止短路、`ObjectPool.tryAcquire` 零数组分配峰值统计、`AreaEffectFactory` 爆炸大字 8 枚对象池，并补充单测。全部待测项登记在[待执行测试总清单](docs/execution/2026-12-14-pending-test-plan.md)，详见[音频与池优化执行文档](docs/execution/2026-12-15-audio-pool-and-blast-optimization.md)。
+
+> **2026-12-15 通道模式 240 敌热路径优化（已推送 GitHub `fad7084`，待验证）**：第五批视觉语义与生命周期修复已推送 GitHub `origin/main`（`4bb15bf`）。本批优化通道模式最高压路径——`Ally` 75ms 索敌缓存与 `matchMedia` 监听、`CorridorDirector` 行军目标对象复用与零分配精英计数、`CorridorCard` 血量文本脏检查，并新增 `tests/corridor-hotpath.test.ts`。待测项统一在[待执行测试总清单](docs/execution/2026-12-14-pending-test-plan.md)维护，详见[通道热路径执行文档](docs/execution/2026-12-15-corridor-hotpath-optimization.md)。
 
 > **2026-12-15 战斗表现语义修复与实体生命周期收口（已推送 GitHub `4bb15bf`，待验证）**：第四批渲染与效果层优化已推送 GitHub `origin/main`（`f604227`）。本批修复冷冻喷射器扇形配色错配（改为冷蓝寒雾三层）、`WeaponEffectManager` 通过池归还火舌精灵、`Zombie` 精英标签按整数血量脏检查更新与受击闪白 Timer 清理、`EnemyAbilitySystem` 来源阵亡即撤销前摇预警，并补充对应单测。全部待测项（`T-01`～`T-13`）统一在[待执行测试总清单](docs/execution/2026-12-14-pending-test-plan.md)维护，详见[战斗表现与生命周期执行文档](docs/execution/2026-12-15-combat-visual-and-lifecycle-polish.md)。
 

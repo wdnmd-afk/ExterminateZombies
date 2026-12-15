@@ -215,4 +215,53 @@ describe('AreaEffectFactory 阻挡区子表与敌方爆发 Tween 清理', () => 
     expect(killTweensOf).toHaveBeenCalledTimes(1);
     expect(factory.getActiveCounts().enemyBlasts).toBe(0);
   });
+
+  it('爆炸大字走轻量池复用且受 8 枚并发上限约束，destroy 时全部销毁', () => {
+    const texts: Array<ReturnType<typeof createFakeText> & { setFontSize: ReturnType<typeof vi.fn>; setRotation: ReturnType<typeof vi.fn> }> = [];
+    const onCompletes: Array<() => void> = [];
+    const scene = {
+      time: { now: 1000 },
+      add: {
+        circle: vi.fn(() => createFakeCircle()),
+        text: vi.fn(() => {
+          const t = Object.assign(createFakeText(), {
+            setFontSize: vi.fn(() => t),
+            setRotation: vi.fn(() => t),
+          });
+          texts.push(t);
+          return t;
+        }),
+      },
+      tweens: {
+        add: vi.fn((cfg: { onComplete?: () => void }) => {
+          if (cfg.onComplete) onCompletes.push(cfg.onComplete);
+        }),
+        killTweensOf: vi.fn(),
+      },
+    } as unknown as Phaser.Scene;
+
+    const factory = new AreaEffectFactory({
+      scene,
+      player: { x: 900, y: 900 } as Player,
+      getZombies: () => [] as Zombie[],
+      getProps: () => [] as Prop[],
+      damageZombie: vi.fn(),
+      damagePlayer: vi.fn(),
+      detonateProp: vi.fn(),
+    });
+
+    // 连爆 10 次只创建 8 枚大字
+    for (let i = 0; i < 10; i += 1) {
+      factory.explode(100 + i * 10, 100, { kind: 'explosion', damage: 50, radius: 120 });
+    }
+    expect(texts).toHaveLength(8);
+
+    // 回收全部后再次爆炸直接复用池中对象，不再新建
+    for (const finish of onCompletes) finish();
+    factory.explode(200, 200, { kind: 'explosion', damage: 50, radius: 120 });
+    expect(texts).toHaveLength(8);
+
+    factory.destroy();
+    expect(texts.every((t) => t.destroy.mock.calls.length === 1)).toBe(true);
+  });
 });

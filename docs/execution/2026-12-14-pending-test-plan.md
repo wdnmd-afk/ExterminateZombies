@@ -2,7 +2,7 @@
 
 > **建立原因**：当前本机运行自动化测试与浏览器实景较卡顿，用户要求先集中完成开发类任务，将所有待执行的工程验证、受控实景、自然链复验与真人验收统一登记于本文档，后续在空闲时段或高配环境按清单逐项勾选执行。
 >
-> **基线信息**：基于 GitHub `origin/main` 基线 `4bb15bf`（第二～五批均已推送）+ `2026-12-15` 第六批通道模式 240 敌热路径优化（待推送、尚未执行命令/实景验证）。
+> **基线信息**：基于 GitHub `origin/main` 基线 `fad7084`（第二～六批均已推送）+ `2026-12-15` 第七批音频监听、对象池与爆炸文字热路径优化（待推送、尚未执行命令/实景验证）。
 >
 > **填报铁律**（遵循 `TESTING_RULES.md`）：
 > 1. 每跑完一项，勾选 `[x]` 并回填真实退出码、实测数值、时间与证据路径；
@@ -18,23 +18,23 @@
 
 ### T-01 新增与优化模块定向 Vitest 快跑
 - **状态**：`[ ]` 待执行
-- **目的**：最快确认第二～六批全部新增与优化模块（战役进场/导航/经济/武器对比/Boss 计时、`SpatialHash` / `WeaponManager` / `EnemyNavigation`、`textSync` / `DamageNumberManager` / `CorpseLayer` / `AreaEffectFactory`、`FlameConeSystem` / `WeaponEffectManager` / `Zombie` / `EnemyAbilitySystem`、通道 `Ally` / `CorridorDirector` / `CorridorCard`）全部通过。
+- **目的**：最快确认第二～七批全部新增与优化模块（战役进场/导航/经济/武器对比/Boss 计时、`SpatialHash` / `WeaponManager` / `EnemyNavigation`、`textSync` / `DamageNumberManager` / `CorpseLayer` / `AreaEffectFactory`、`FlameConeSystem` / `WeaponEffectManager` / `Zombie` / `EnemyAbilitySystem`、通道 `Ally` / `CorridorDirector` / `CorridorCard`、`SoundManager` / `ObjectPool` / 爆炸大字池）全部通过。
 - **命令**：
   ```bash
-  npx vitest run tests/campaign-spawn-director.test.ts tests/campaign-economy-rules.test.ts tests/weapon-comparison-rules.test.ts tests/combat-diagnostics.test.ts tests/spatial-hash.test.ts tests/weapon-manager.test.ts tests/enemy-navigation.test.ts tests/text-sync.test.ts tests/damage-number-and-corpse-pool.test.ts tests/flame-cone-system.test.ts tests/combat-lifecycle-polish.test.ts tests/corridor-hotpath.test.ts tests/corridor-director.test.ts tests/boss-hud-layout.test.ts tests/frenzy-wiring.test.ts tests/campaign.test.ts tests/campaign-elites.test.ts
+  npx vitest run tests/campaign-spawn-director.test.ts tests/campaign-economy-rules.test.ts tests/weapon-comparison-rules.test.ts tests/combat-diagnostics.test.ts tests/spatial-hash.test.ts tests/weapon-manager.test.ts tests/enemy-navigation.test.ts tests/text-sync.test.ts tests/damage-number-and-corpse-pool.test.ts tests/flame-cone-system.test.ts tests/combat-lifecycle-polish.test.ts tests/corridor-hotpath.test.ts tests/corridor-director.test.ts tests/sound-listener-throttle.test.ts tests/object-pool-usage.test.ts tests/boss-hud-layout.test.ts tests/frenzy-wiring.test.ts tests/campaign.test.ts tests/campaign-elites.test.ts
   ```
-- **通过判据**：全部 17 个测试文件通过，退出码 `0`。
-- **预计耗时**：18–35 秒。
+- **通过判据**：全部 19 个测试文件通过，退出码 `0`。
+- **预计耗时**：20–40 秒。
 - **实测结果**：`待填`
 
 ### T-02 全量 Vitest 回归
 - **状态**：`[ ]` 待执行
-- **目的**：核验全仓规则、配置完整性（`validateGameConfig`）、UI/场景接线与对象池无任何回归（在 `2bd4c3e` 既有 75 文件 / 1352 项基础上新增 7 文件）。
+- **目的**：核验全仓规则、配置完整性（`validateGameConfig`）、UI/场景接线与对象池无任何回归（在 `2bd4c3e` 既有 75 文件 / 1352 项基础上新增 8 文件）。
 - **命令**：
   ```bash
   npm test
   ```
-- **通过判据**：全量测试通过（预计 82 文件），退出码 `0`。
+- **通过判据**：全量测试通过（预计 83 文件），退出码 `0`。
 - **预计耗时**：20–45 秒。
 - **实测结果**：`待填`
 

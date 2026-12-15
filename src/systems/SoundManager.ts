@@ -89,6 +89,7 @@ class GameSoundManager {
   private musicPaused = false;
   private listenerX = GAME_WIDTH / 2;
   private listenerY = GAME_HEIGHT / 2;
+  private listenerInitialized = false;
   private nextLoopId = 1;
   private unlockFallbackArmed = false;
 
@@ -105,6 +106,7 @@ class GameSoundManager {
     this.enabled = this.settings.enabled;
     this.pendingEffects.clear();
     this.pendingLoops.clear();
+    this.listenerInitialized = false;
     this.manager.pauseOnBlur = true;
     this.manager.on(Phaser.Sound.Events.UNLOCKED, this.handleUnlocked, this);
     this.armUnlockFallback();
@@ -171,7 +173,14 @@ class GameSoundManager {
     }
   }
 
-  setListenerPosition(x: number, y: number): void {
+  setListenerPosition(x: number, y: number, force = false): void {
+    // 玩家静止或仅亚像素抖动时跳过每帧 Web Audio 空间节点与全部循环声像重算。
+    if (!force && this.listenerInitialized
+      && Math.abs(x - this.listenerX) < 1
+      && Math.abs(y - this.listenerY) < 1) {
+      return;
+    }
+    this.listenerInitialized = true;
     this.listenerX = x;
     this.listenerY = y;
     this.manager?.setListenerPosition(x, y);
@@ -478,7 +487,7 @@ class GameSoundManager {
         entry.sound.setVolume(this.settings.effectsVolume * entry.localVolume * this.getPriorityVolume(entry.priority));
       }
     }
-    this.setListenerPosition(this.listenerX, this.listenerY);
+    this.setListenerPosition(this.listenerX, this.listenerY, true);
   }
 
   private isAssetReady(asset: AudioAssetKey): boolean {

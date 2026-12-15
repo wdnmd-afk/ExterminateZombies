@@ -183,6 +183,10 @@ export class AreaEffectFactory {
   /** 仅包含 `blocksEnemies === true` 的残留区子集，避免每帧 60–240 只怪扫描全部火焰区。 */
   private blockingZones: LingerZone[] = [];
   private enemyBlasts: EnemyBlast[] = [];
+  /** 爆炸大字（BOOM!/KRAK!）轻量池：避免连环油桶与高爆武器瞬时创建销毁多枚大号 Text。 */
+  private readonly blastTextPool: Phaser.GameObjects.Text[] = [];
+  private readonly activeBlastTexts: Phaser.GameObjects.Text[] = [];
+  private readonly blastTextKinds = new WeakMap<Phaser.GameObjects.Text, 'boom' | 'krak'>();
   private flashFactorValue = 1;
   private flashFactorReadAt = -Infinity;
 
@@ -395,6 +399,12 @@ export class AreaEffectFactory {
 
   destroy(): void {
     this.clearTransientEffects();
+    for (const text of [...this.activeBlastTexts, ...this.blastTextPool]) {
+      this.scene.tweens.killTweensOf(text);
+      text.destroy();
+    }
+    this.activeBlastTexts.length = 0;
+    this.blastTextPool.length = 0;
   }
 
   clearTransientEffects(): void {
@@ -411,6 +421,10 @@ export class AreaEffectFactory {
       blast.ring.destroy();
     }
     this.enemyBlasts = [];
+    for (const text of [...this.activeBlastTexts]) {
+      this.scene.tweens.killTweensOf(text);
+      this.releaseBlastText(text);
+    }
   }
 
   private removeBlockingZone(zone: LingerZone): void {
@@ -541,24 +555,54 @@ export class AreaEffectFactory {
     }
 
     if (radius >= 70) {
-      const text = this.scene.add.text(x, y - radius * 0.16, radius >= 100 ? 'BOOM!' : 'KRAK!', {
+      this.spawnBlastText(x, y - radius * 0.16, radius >= 100 ? 'boom' : 'krak', flashFactor);
+    }
+  }
+
+  /** 复用最多 8 枚爆炸大字，超限时跳过避免连环爆炸糊屏。 */
+  private spawnBlastText(x: number, y: number, kind: 'boom' | 'krak', flashFactor: number): void {
+    if (this.activeBlastTexts.length >= 8) return;
+    let text = this.blastTextPool.pop();
+    if (!text) {
+      text = this.scene.add.text(0, 0, '', {
         fontFamily: UI_FONT_FAMILY,
-        fontSize: radius >= 100 ? '38px' : '28px',
+        fontSize: '38px',
         color: '#fff6d5',
         stroke: '#0f0e13',
         strokeThickness: 6,
       }).setOrigin(0.5).setDepth(DEPTH.effect);
-      text.setAlpha(flashFactor);
-      text.setRotation(Phaser.Math.FloatBetween(-0.12, 0.12));
-      this.scene.tweens.add({
-        targets: text,
-        y: text.y - 24,
-        alpha: 0,
-        scale: 1.15,
-        duration: 420,
-        onComplete: () => text.destroy(),
-      });
     }
+    if (this.blastTextKinds.get(text) !== kind) {
+      this.blastTextKinds.set(text, kind);
+      text.setFontSize(kind === 'boom' ? 38 : 28);
+      text.setText(kind === 'boom' ? 'BOOM!' : 'KRAK!');
+    }
+    text.setPosition(x, y);
+    text.setScale(1);
+    text.setAlpha(flashFactor);
+    text.setRotation(Phaser.Math.FloatBetween(-0.12, 0.12));
+    text.setActive(true);
+    text.setVisible(true);
+    this.activeBlastTexts.push(text);
+
+    this.scene.tweens.killTweensOf(text);
+    this.scene.tweens.add({
+      targets: text,
+      y: y - 24,
+      alpha: 0,
+      scale: 1.15,
+      duration: 420,
+      onComplete: () => this.releaseBlastText(text),
+    });
+  }
+
+  private releaseBlastText(text: Phaser.GameObjects.Text): void {
+    const index = this.activeBlastTexts.indexOf(text);
+    if (index < 0) return;
+    this.activeBlastTexts.splice(index, 1);
+    text.setActive(false);
+    text.setVisible(false);
+    this.blastTextPool.push(text);
   }
 
   /**

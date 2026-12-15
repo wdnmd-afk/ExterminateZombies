@@ -101,11 +101,17 @@ export class ObjectPool<T extends Phaser.GameObjects.GameObject> {
       this.group.add(obj);
     }
     // 峰值要把「正在取的这一个」算进去：调用方通常还没 setActive(true)，
-    // 此刻直接读 getActive() 会少算 1。但 factory 是否返回 active 实例由调用方决定
-    // （`Bullet` 等在构造里就是 active），因此不能无条件 +1，否则那些池的读数会虚高。
-    const active = this.getActive();
-    const alreadyCounted = active.includes(obj);
-    this.peakActive = Math.max(this.peakActive, active.length + (alreadyCounted ? 0 : 1));
+    // 此刻直接读活跃数会少算 1。直接单遍扫 `children.entries`，避免每次借出都分配 getMatching 数组。
+    const entries = this.group.children.entries as T[];
+    let activeCount = 0;
+    let alreadyCounted = false;
+    for (let i = 0; i < entries.length; i += 1) {
+      const entry = entries[i];
+      if (!entry.active) continue;
+      activeCount += 1;
+      if (entry === obj) alreadyCounted = true;
+    }
+    this.peakActive = Math.max(this.peakActive, activeCount + (alreadyCounted ? 0 : 1));
     return obj;
   }
 
@@ -140,9 +146,11 @@ export class ObjectPool<T extends Phaser.GameObjects.GameObject> {
   /** 对每个存活对象执行回调。group 已销毁时为空操作。 */
   forEachActive(fn: (obj: T) => void): void {
     if (!this.alive) return;
-    (this.group.getChildren() as T[]).forEach((child) => {
+    const entries = (this.group.children.entries ?? this.group.getChildren()) as T[];
+    for (let i = 0; i < entries.length; i += 1) {
+      const child = entries[i];
       if (child.active) fn(child);
-    });
+    }
   }
 
   /** 场景 shutdown 可能先销毁 Group；池自身清理必须可重复且不再访问已销毁 children。 */
