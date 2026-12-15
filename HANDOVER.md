@@ -1,18 +1,6 @@
 # 交接文档：当前验收状态
 
-> **2026-12-15 结算战报与实景汇总诊断接线（待验证）**：第七批音频/池优化已推送 GitHub `origin/main`（`c7e636a`）。本批将精确 `bossEncounter` 阶段计时接入 `LevelClearScene` / `GameOverScene` 的 `BOSS // APEX` 卡片 `detail` 行，补全 `formatAmmoEconomy` 能量弹种显示，并让 `scripts/cdp-scene-acceptance.mjs` 战役汇总自动输出 `bossEncounter` 与 `campaignBalance`。详见[战报诊断接线执行文档](docs/execution/2026-12-15-debrief-and-diagnostics-wiring.md)。
-
-> **2026-12-15 音频监听、对象池与爆炸文字优化（已推送 GitHub `c7e636a`，待验证）**：第六批通道热路径优化已推送 GitHub `origin/main`（`fad7084`）。本批优化 `SoundManager.setListenerPosition` 静止短路、`ObjectPool.tryAcquire` 零数组分配峰值统计、`AreaEffectFactory` 爆炸大字 8 枚对象池，并补充单测。全部待测项登记在[待执行测试总清单](docs/execution/2026-12-14-pending-test-plan.md)，详见[音频与池优化执行文档](docs/execution/2026-12-15-audio-pool-and-blast-optimization.md)。
-
-> **2026-12-15 通道模式 240 敌热路径优化（已推送 GitHub `fad7084`，待验证）**：第五批视觉语义与生命周期修复已推送 GitHub `origin/main`（`4bb15bf`）。本批优化通道模式最高压路径——`Ally` 75ms 索敌缓存与 `matchMedia` 监听、`CorridorDirector` 行军目标对象复用与零分配精英计数、`CorridorCard` 血量文本脏检查，并新增 `tests/corridor-hotpath.test.ts`。待测项统一在[待执行测试总清单](docs/execution/2026-12-14-pending-test-plan.md)维护，详见[通道热路径执行文档](docs/execution/2026-12-15-corridor-hotpath-optimization.md)。
-
-> **2026-12-15 战斗表现语义修复与实体生命周期收口（已推送 GitHub `4bb15bf`，待验证）**：第四批渲染与效果层优化已推送 GitHub `origin/main`（`f604227`）。本批修复冷冻喷射器扇形配色错配（改为冷蓝寒雾三层）、`WeaponEffectManager` 通过池归还火舌精灵、`Zombie` 精英标签按整数血量脏检查更新与受击闪白 Timer 清理、`EnemyAbilitySystem` 来源阵亡即撤销前摇预警，并补充对应单测。全部待测项（`T-01`～`T-13`）统一在[待执行测试总清单](docs/execution/2026-12-14-pending-test-plan.md)维护，详见[战斗表现与生命周期执行文档](docs/execution/2026-12-15-combat-visual-and-lifecycle-polish.md)。
-
-> **2026-12-15 渲染层与效果层热路径优化（已推送 GitHub `f604227`，待验证）**：第三批热路径与构建分包优化已推送 GitHub `origin/main`（`5555e53`）。本批继续落地四项渲染/效果层优化——`src/ui/textSync.ts` 与 `HUDScene` 全链路每帧文本/颜色/图标脏检查、`DamageNumberManager` 按 `kind` 合并样式与 `release()` 幂等、`CorpseLayer` 压暗色缓存与 `release()` 幂等、`AreaEffectFactory` `blockingZones` O(1) 阻挡短路与敌方爆发 Tween 清理，并新增 2 份单元测试。全部待测项（`T-01`～`T-13`）统一在[待执行测试总清单](docs/execution/2026-12-14-pending-test-plan.md)维护，详见[渲染与效果优化执行文档](docs/execution/2026-12-15-render-and-effects-optimization.md)。
-
-> **2026-12-14 运行时热路径与构建分包优化（已推送 GitHub `5555e53`，待验证）**：第二批平衡与诊断改动已提交并推送 GitHub `origin/main`（`dd7455a`）。本批继续落地四项工程/性能优化——`SpatialHash` 整数键与桶复用、`WeaponManager` 有效定义缓存与无分配可用时长统计、`EnemyNavigation` 预展开砖块边界与共享终点格缓存、`vite.config.ts` 拆分 `vendor-phaser` 与 `game-config` chunk，并补充三份对应单元测试。全部待测项（`T-01`～`T-13`）统一在[待执行测试总清单](docs/execution/2026-12-14-pending-test-plan.md)维护，详见[性能与分包执行文档](docs/execution/2026-12-14-runtime-perf-and-bundle-optimization.md)。
-
-> **2026-12-14 难度计划第二批（已推送 GitHub `dd7455a`，待测项已登记）**：在 `2bd4c3e` 之上已完成四项开发向改动（战役多侧/角色化进场与导航翼侧分流、AA-12 七种合法构筑与三档交战距离对比规则及脚本、战役强化/医疗规模归一化与 30 关经济审计、Boss 精确阶段计时与战役平衡诊断字段），并补齐 4 份对应单测。因本机跑测较卡顿，本轮未运行命令验证或实景对照，全部待测项（`T-01`～`T-13`）已统一登记至[待执行测试总清单](docs/execution/2026-12-14-pending-test-plan.md)，实施说明见[第二批执行文档](docs/execution/2026-12-14-campaign-balance-phase2.md)。
+> **2026-12-14—15 开发批次全量收口（GitHub `origin/main` 已推送至 `da19f62`，待验证）**：在已实测基线 `2bd4c3e`（75 文件／1352 Vitest、89 Node、类型与构建通过）之上，已连续完成并推送 8 批纯开发与性能优化任务：`dd7455a`（战役多侧进场/翼侧分流、AA-12 多距离对比矩阵、战役强化/医疗规模归一化、Boss 精确计时诊断）→ `5555e53`（`SpatialHash`/`WeaponManager`/`EnemyNavigation` 热路径与 Vite 分包）→ `f604227`（`HUDScene` 文本脏检查、`DamageNumberManager`/`CorpseLayer` 池幂等、`AreaEffectFactory` O(1) 阻挡短路）→ `4bb15bf`（冷冻喷射器寒雾配色、`WeaponEffectManager` 火舌回池、`Zombie` 精英标签与闪白 Timer、`EnemyAbilitySystem` 阵亡撤销预警）→ `fad7084`（通道 240 敌热路径优化）→ `c7e636a`（音频监听静止短路、`ObjectPool` 零分配峰值、爆炸大字池）→ `49b2e51`（战报 Boss 精确时长与能量弹种、战役实景汇总诊断字段）→ `da19f62`（证据存储只读盘点脚本）。按用户要求未在当前本机运行命令或实景测试，全部待验项（`T-01`～`T-13`）统一维护在[待执行测试总清单](docs/execution/2026-12-14-pending-test-plan.md)；GitLab `main` 仍停留在 `48e46dd`。
 
 > **2026-12-04 GitHub归档补记**：用户要求提交GitHub，导航源码、测试、脚本和关键证据已纳入本次归档，推送目标 `origin/main`。下方“尚未再次提交”描述导航验证结束时点；版本管理以实际Git状态及[本次提交记录](docs/execution/2026-12-04-github-checkpoint.md)为准。GitLab仍保留 `48e46dd`，本轮仅同步GitHub。
 
