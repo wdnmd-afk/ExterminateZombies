@@ -2,7 +2,7 @@
 
 > **建立原因**：当前本机运行自动化测试与浏览器实景较卡顿，用户要求先集中完成开发类任务，将所有待执行的工程验证、受控实景、自然链复验与真人验收统一登记于本文档，后续在空闲时段或高配环境按清单逐项勾选执行。
 >
-> **基线信息**：基于 GitHub `origin/main` 基线 `27c423f`（Phase M1/M2 已推送）+ `2026-12-16` 地图重构 Phase M3（30 关 16 套主题、8 种掩体落地与无尽跨章换图，待推送、尚未执行命令/实景验证）。
+> **基线信息**：基于 GitHub `origin/main` 基线 `26114b5`（Phase M1～M3 已推送）+ `2026-12-16` 地图重构 Phase M4 收口（轻量动态氛围层与文档同步，待推送、尚未执行命令/实景验证）。
 >
 > **填报铁律**（遵循 `TESTING_RULES.md`）：
 > 1. 每跑完一项，勾选 `[x]` 并回填真实退出码、实测数值、时间与证据路径；
@@ -21,20 +21,20 @@
 - **目的**：最快确认第二～七批全部新增与优化模块（战役进场/导航/经济/武器对比/Boss 计时、`SpatialHash` / `WeaponManager` / `EnemyNavigation`、`textSync` / `DamageNumberManager` / `CorpseLayer` / `AreaEffectFactory`、`FlameConeSystem` / `WeaponEffectManager` / `Zombie` / `EnemyAbilitySystem`、通道 `Ally` / `CorridorDirector` / `CorridorCard`、`SoundManager` / `ObjectPool` / 爆炸大字池）全部通过。
 - **命令**：
   ```bash
-  npx vitest run tests/campaign-spawn-director.test.ts tests/campaign-economy-rules.test.ts tests/weapon-comparison-rules.test.ts tests/combat-diagnostics.test.ts tests/spatial-hash.test.ts tests/weapon-manager.test.ts tests/enemy-navigation.test.ts tests/text-sync.test.ts tests/damage-number-and-corpse-pool.test.ts tests/flame-cone-system.test.ts tests/combat-lifecycle-polish.test.ts tests/corridor-hotpath.test.ts tests/corridor-director.test.ts tests/sound-listener-throttle.test.ts tests/object-pool-usage.test.ts tests/debrief-layout.test.ts tests/campaign-progression.test.ts tests/boss-hud-layout.test.ts tests/frenzy-wiring.test.ts tests/campaign.test.ts tests/campaign-elites.test.ts tests/campaign-moments.test.ts tests/canvas-battlefield-baker.test.ts tests/canvas-obstacle-baker.test.ts tests/campaign-map-diversity.test.ts tests/battlefield-render-order.test.ts
+  npx vitest run tests/campaign-spawn-director.test.ts tests/campaign-economy-rules.test.ts tests/weapon-comparison-rules.test.ts tests/combat-diagnostics.test.ts tests/spatial-hash.test.ts tests/weapon-manager.test.ts tests/enemy-navigation.test.ts tests/text-sync.test.ts tests/damage-number-and-corpse-pool.test.ts tests/flame-cone-system.test.ts tests/combat-lifecycle-polish.test.ts tests/corridor-hotpath.test.ts tests/corridor-director.test.ts tests/sound-listener-throttle.test.ts tests/object-pool-usage.test.ts tests/debrief-layout.test.ts tests/campaign-progression.test.ts tests/boss-hud-layout.test.ts tests/frenzy-wiring.test.ts tests/campaign.test.ts tests/campaign-elites.test.ts tests/campaign-moments.test.ts tests/canvas-battlefield-baker.test.ts tests/canvas-obstacle-baker.test.ts tests/campaign-map-diversity.test.ts tests/ambient-overlay.test.ts tests/battlefield-render-order.test.ts
   ```
-- **通过判据**：全部 26 个测试文件通过，退出码 `0`。
-- **预计耗时**：20–40 秒。
+- **通过判据**：全部 27 个测试文件通过，退出码 `0`。
+- **预计耗时**：25–45 秒。
 - **实测结果**：`待填`
 
 ### T-02 全量 Vitest 回归
 - **状态**：`[ ]` 待执行
-- **目的**：核验全仓规则、配置完整性（`validateGameConfig`）、UI/场景接线与对象池无任何回归（在 `2bd4c3e` 既有 75 文件 / 1352 项基础上新增 8 文件）。
+- **目的**：核验全仓规则、配置完整性（`validateGameConfig`）、UI/场景接线、地图 Canvas 烘焙与对象池无任何回归（在 `2bd4c3e` 既有 75 文件 / 1352 项基础上累计新增 12 文件）。
 - **命令**：
   ```bash
   npm test
   ```
-- **通过判据**：全量测试通过（预计 83 文件），退出码 `0`。
+- **通过判据**：全量测试通过（预计 87 文件），退出码 `0`。
 - **预计耗时**：20–45 秒。
 - **实测结果**：`待填`
 
@@ -148,6 +148,12 @@
   ```
 - **通过判据**：30 秒生产短局零异常/零长任务、首末截图确认真实战斗；候选包全部文件回环 HTTP/MIME/字节一致（预期退出码 `2` 表示技术通过、外部发布门禁仍开放）。
 - **预计耗时**：2–3 分钟。
+- **实测结果**：`待填`
+
+### T-14 Canvas 重构地图与 8 种 2.5D 掩体目视验收（Phase M1～M4）
+- **状态**：`[ ]` 待执行（需浏览器目视）
+- **目的**：在真实浏览器中核对全部 16 套战役 Canvas 主题、3 档章节气候（1–10 黄昏 / 11–20 夜战 / 21–30 危机）、8 种 2.5D 立体掩体、危墙坍塌碎砖废墟、无尽跨章换图、通道装甲走廊与动态氛围层（含无障碍 `flash=off` 关闭效果），确认暗地亮前景战术可读性（红圈预警、子弹与感染体轮廓清晰）。
+- **建议抽查节点**：战役第 1、2、3（危墙坍塌）、9（焚化厂）、12（夜战）、21（高架高速）、22（停机坪）、23（地铁厅）、25（军营）、27（反应堆）、30（母巢深渊）+ 通道模式 + 无尽跨章。
 - **实测结果**：`待填`
 
 ---

@@ -24,6 +24,8 @@ import { PARTICLE_ASSET_KEYS } from '../config/particleVisuals';
 import { UI_ASSET_KEYS } from '../config/uiVisuals';
 import { renderBattlefield } from '../systems/BattlefieldRenderer';
 import { resolveEndlessChapterTheme } from '../systems/map/EndlessThemeRotation';
+import { AmbientOverlay } from '../systems/map/AmbientOverlay';
+import { resolveChapterMood } from '../config/mapThemes';
 import { configureHighResolutionScene } from '../systems/DisplayManager';
 import { createInitialState, type GameMode, type GameState } from '../systems/GameState';
 import { InputManager } from '../systems/InputManager';
@@ -293,6 +295,8 @@ export class GameScene extends Phaser.Scene {
   private obstacleTiles: AabbTile[] = [];
   /** Canvas 烘焙底图引用，供无尽模式跨章时无缝替换为新场景并释放旧对象。 */
   private battlefieldBackdrop: Phaser.GameObjects.Image | null = null;
+  /** 极轻量动态氛围微粒层（受无障碍闪光与减弱动态控制）。 */
+  private ambientOverlay: AmbientOverlay | null = null;
   private activeEndlessChapter = 0;
   private readonly enemySpatialHash = new SpatialHash<Zombie>(96);
   private readonly enemyNavigation = new EnemyNavigation(GAME_WIDTH, GAME_HEIGHT);
@@ -438,6 +442,7 @@ export class GameScene extends Phaser.Scene {
 
     this.activeEndlessChapter = 0;
     this.battlefieldBackdrop = null;
+    this.ambientOverlay = null;
     if (this.mode === 'endless') {
       const initialTheme = resolveEndlessChapterTheme(1);
       this.activeEndlessChapter = initialTheme.chapter;
@@ -445,8 +450,17 @@ export class GameScene extends Phaser.Scene {
         themeOverride: initialTheme.themeId,
         moodOverride: initialTheme.mood,
       });
+      this.ambientOverlay = new AmbientOverlay(this, initialTheme.themeId, initialTheme.mood);
     } else {
+      const currentLevel = this.mode === 'level' ? LEVELS.find((entry) => entry.id === this.levelId) : undefined;
+      const ambientThemeId = this.mode === 'corridor'
+        ? 'corridor'
+        : this.mode !== 'level'
+          ? 'endless'
+          : currentLevel?.canvasThemeId ?? currentLevel?.environmentId ?? this.levelId ?? 'level_1';
+      const ambientMood = resolveChapterMood(this.mode === 'level' ? campaignLevelNumber(this.levelId) : null);
       this.battlefieldBackdrop = renderBattlefield(this, this.mode, this.levelId);
+      this.ambientOverlay = new AmbientOverlay(this, ambientThemeId, ambientMood);
     }
     this.physics.world.setBounds(0, 0, GAME_WIDTH, GAME_HEIGHT);
     this.cameras.main.setBounds(0, 0, GAME_WIDTH, GAME_HEIGHT);
@@ -621,6 +635,7 @@ export class GameScene extends Phaser.Scene {
               this.battlefieldBackdrop?.destroy();
               this.battlefieldBackdrop = nextBackdrop;
             }
+            this.ambientOverlay?.setTheme(spec.themeId, spec.mood);
             this.activeEndlessChapter = nextChapter;
           }
         }
@@ -1175,6 +1190,7 @@ export class GameScene extends Phaser.Scene {
       formatKeybind(this.getKeybinds().interact),
     );
     this.areaEffects.update(this.time.now);
+    this.ambientOverlay?.update(delta, this.time.now);
     this.countershots.update();
     this.updateBullets();
     this.updateEnemyProjectiles();
@@ -3295,6 +3311,7 @@ export class GameScene extends Phaser.Scene {
     this.weaponEffects.shiftTimers(offset);
     this.flameCone.shiftTimers(offset);
     this.areaEffects.shiftTimers(offset);
+    this.ambientOverlay?.shiftTimers(offset);
     this.lureSystem.shiftTimers(offset);
     this.player.shiftTimers(offset);
     // 技能冷却与持续窗口都是绝对时间点：不平移的话暂停 30 秒回来，冷却会凭空走完，
@@ -3520,6 +3537,8 @@ export class GameScene extends Phaser.Scene {
     this.campaignMedicinePityTriggers = 0;
     this.campaignSpawnSideCounts = [0, 0, 0, 0];
     this.bossEncounterTracker.reset();
+    this.ambientOverlay?.destroy();
+    this.ambientOverlay = null;
     this.battlefieldBackdrop?.destroy();
     this.battlefieldBackdrop = null;
     this.activeEndlessChapter = 0;
