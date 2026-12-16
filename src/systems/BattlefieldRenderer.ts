@@ -1,8 +1,18 @@
 import Phaser from 'phaser';
 import { DEPTH, GAME_HEIGHT, GAME_WIDTH } from '../constants';
 import { getBattlefieldTileSet, type BattlefieldTileSet } from '../config/environmentTextures';
+import { campaignLevelNumber } from '../config/campaignProgression';
 import type { GameMode } from './GameState';
 import { LEVELS } from '../config/levels';
+import { tryRenderCanvasBattlefield } from './map/CanvasBattlefieldBaker';
+import { MAP_THEMES, resolveChapterMood, type ChapterMood } from './map/MapThemes';
+
+export interface RenderBattlefieldOptions {
+  /** 允许无尽跨章或测试显式覆写主题 ID。 */
+  themeOverride?: string;
+  /** 允许覆写章节氛围（默认按战役关卡号自动推导）。 */
+  moodOverride?: ChapterMood;
+}
 
 interface BattlefieldPalette {
   ground: number;
@@ -32,32 +42,64 @@ const BATTLEFIELD_PALETTES: Record<string, BattlefieldPalette> = {
  * 供配置测试确认新增关卡没有漏掉调色板——漏掉不会报错,只会静默退回第一关的外观。
  */
 export function getThemedBattlefieldIds(): string[] {
-  return [...new Set([...Object.keys(BATTLEFIELD_PALETTES), ...LEVELS.filter((level) =>
-    BATTLEFIELD_PALETTES[level.environmentId ?? level.id],
-  ).map((level) => level.id)])];
+  return [...new Set([
+    ...Object.keys(BATTLEFIELD_PALETTES),
+    ...Object.keys(MAP_THEMES),
+    ...LEVELS.filter((level) => (
+      BATTLEFIELD_PALETTES[level.environmentId ?? level.id]
+      || MAP_THEMES[level.environmentId ?? level.id]
+    )).map((level) => level.id),
+  ])];
 }
 
-/** 为每个模式绘制稳定、可复现且不遮挡战斗对象的地面与边界层。 */
-export function renderBattlefield(scene: Phaser.Scene, mode: GameMode, levelId: string | null): void {
+/**
+ * 为每个模式绘制稳定、可复现且不遮挡战斗对象的地面与边界层。
+ *
+ * 浏览器运行时优先走 `CanvasBattlefieldBaker` 六层离屏 Canvas 烘焙引擎（1 张 GPU 纹理）；
+ * 无 `textures.createCanvas` 的测试桩环境自动回退既有位图/程序化路径以保持完全兼容。
+ * 返回本次挂载的底图对象（供无尽模式跨章动态换图替换旧底图，回退路径返回 null）。
+ */
+export function renderBattlefield(
+  scene: Phaser.Scene,
+  mode: GameMode,
+  levelId: string | null,
+  options?: RenderBattlefieldOptions,
+): Phaser.GameObjects.Image | null {
   const level = mode === 'level' ? LEVELS.find((entry) => entry.id === levelId) : undefined;
+  const resolvedTheme = options?.themeOverride ?? (
+    mode === 'corridor'
+      ? 'corridor'
+      : mode !== 'level'
+        ? 'endless'
+        : level?.environmentId ?? levelId ?? 'level_1'
+  );
+  const levelNum = mode === 'level' ? campaignLevelNumber(levelId) : null;
+  const mood = options?.moodOverride ?? resolveChapterMood(levelNum);
+  const baked = tryRenderCanvasBattlefield(scene, {
+    themeId: resolvedTheme,
+    mood,
+    seedKey: mode === 'level' ? (levelId ?? resolvedTheme) : `${mode}:${resolvedTheme}`,
+    obstacles: mode === 'level' ? (level?.obstacles ?? []) : [],
+  });
+  if (baked) {
+    return baked;
+  }
+
   if (mode === 'corridor') {
     drawCorridorBattlefield(scene);
-    return;
+    return null;
   }
-  const theme = mode !== 'level' ? 'endless' : level?.environmentId ?? levelId ?? 'level_1';
+  const theme = resolvedTheme;
   const palette = BATTLEFIELD_PALETTES[theme] ?? BATTLEFIELD_PALETTES.level_1;
   const graphics = scene.add.graphics().setDepth(DEPTH.ground);
   const random = createSeededRandom(theme);
 
   // 位图环境优先（G5-2）。只有该主题登记了贴图集**且三张纹理全部就位**时才走位图路径，
   // 否则继续走下面的程序化分支。
-  //
-  // 回退分支必须保留：其余九关与无尽模式至今没有位图环境，且 `levels.test.ts` 有
-  // "每关都必须有专属战场主题"的不变量，漏配只会静默退回第一关外观而不报错。
   const tileSet = resolveCompleteTileSet(scene, theme);
   if (tileSet) {
     renderBitmapBattlefield(scene, theme, tileSet, graphics, palette, random);
-    return;
+    return null;
   }
 
   graphics.fillStyle(palette.ground, 1);
@@ -100,6 +142,7 @@ export function renderBattlefield(scene: Phaser.Scene, mode: GameMode, levelId: 
   }
 
   drawWorldBoundary(graphics, palette);
+  return null;
 }
 
 /**
