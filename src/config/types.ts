@@ -604,7 +604,15 @@ export interface PropPlacement {
 // ——— 地形障碍物 ———
 // 静态掩体:挡玩家移动、挡僵尸移动(撞墙滑行)、挡子弹。矩形碰撞体。
 // kind 决定 canvas 程序化绘制的外观,贴合各关设定;摆放凸形、留通路避免僵尸卡死。
-export type ObstacleKind = 'container' | 'wreck' | 'barricade';
+export type ObstacleKind =
+  | 'container'
+  | 'wreck'
+  | 'barricade'
+  | 'sandbag'
+  | 'crate_stack'
+  | 'reactor'
+  | 'ruin_pillar'
+  | 'bio_cyst';
 
 /**
  * 可破坏障碍配置。

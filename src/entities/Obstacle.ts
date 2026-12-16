@@ -3,6 +3,8 @@ import { DEPTH } from '../constants';
 import type { BreakableObstacleDef, ObstaclePlacement } from '../config/types';
 import { buildRotatedRectTiles } from '../utils/geometry';
 import { OBSTACLE_TEXTURE_KEYS } from '../systems/EnvironmentAssetManager';
+import { tryResolveBakedObstacleKey } from '../systems/map/CanvasObstacleBaker';
+import { OBSTACLE_SHADOW_OFFSET_X, OBSTACLE_SHADOW_OFFSET_Y } from '../systems/map/MapWearAndLighting';
 import {
   applyBreakableObstacleDamage,
   type BreakableObstacleDamageResult,
@@ -53,6 +55,8 @@ export class Obstacle extends Phaser.GameObjects.Container {
   private health = 0;
   private stage: BreakableObstacleStage = 'intact';
   private readonly art: Phaser.GameObjects.Image;
+  /** 可破坏危墙独立的动态投影；坍塌后立即隐藏，由地面废墟贴花接替。 */
+  private readonly dynamicShadow: Phaser.GameObjects.Rectangle | null;
   private readonly stateGraphics: Phaser.GameObjects.Graphics | null;
 
   /**
@@ -72,9 +76,27 @@ export class Obstacle extends Phaser.GameObjects.Container {
     this.breakable = placement.breakable ?? null;
     this.health = this.breakable?.health ?? 0;
 
-    this.art = scene.add.image(0, 0, OBSTACLE_TEXTURE_KEYS[placement.kind]);
+    const variant = Math.abs(Math.round(placement.x * 3 + placement.y * 7)) % 4;
+    const bakedKey = tryResolveBakedObstacleKey(scene, {
+      kind: placement.kind,
+      width: placement.width,
+      height: placement.height,
+      variant,
+    });
+    this.dynamicShadow = this.breakable
+      ? scene.add.rectangle(
+          OBSTACLE_SHADOW_OFFSET_X * 0.65,
+          OBSTACLE_SHADOW_OFFSET_Y * 0.65,
+          placement.width + 6,
+          placement.height + 6,
+          0x000000,
+          0.38,
+        )
+      : null;
+    this.art = scene.add.image(0, 0, bakedKey ?? OBSTACLE_TEXTURE_KEYS[placement.kind]);
     this.art.setDisplaySize(placement.width, placement.height);
     this.stateGraphics = this.breakable ? scene.add.graphics() : null;
+    if (this.dynamicShadow) this.add(this.dynamicShadow);
     this.add(this.art);
     if (this.stateGraphics) this.add(this.stateGraphics);
     if (this.stateGraphics) this.paintBreakableState();
@@ -183,18 +205,32 @@ export class Obstacle extends Phaser.GameObjects.Container {
     const halfWidth = this.obstacleWidth / 2;
     const halfHeight = this.obstacleHeight / 2;
     if (this.stage === 'collapsed') {
+      this.dynamicShadow?.setVisible(false);
+      // 坍塌后降到尸体之下、地面之上，表现为可通行的碎砖钢筋废墟带。
+      this.setDepth(DEPTH.ground + 1);
       this.art
-        .setTint(0x756d63)
-        .setAlpha(0.48)
-        .setDisplaySize(this.obstacleWidth * 1.04, Math.max(8, this.obstacleHeight * 0.3));
-      graphics.fillStyle(0x6f6254, 0.92);
-      for (let index = 0; index < 7; index += 1) {
-        const x = -halfWidth + 12 + index * Math.max(12, (this.obstacleWidth - 24) / 6);
-        const y = index % 2 === 0 ? -3 : 4;
-        graphics.fillRect(x - 6, y - 3, 12, 6);
+        .setTint(0x6e665c)
+        .setAlpha(0.36)
+        .setDisplaySize(this.obstacleWidth * 1.04, Math.max(8, this.obstacleHeight * 0.26));
+      // 地面焦灰底渍 + 散落碎混凝土块 + 外露扭曲钢筋
+      graphics.fillStyle(0x161412, 0.45);
+      graphics.fillEllipse(0, 0, this.obstacleWidth * 1.12, Math.max(24, this.obstacleHeight * 1.25));
+      graphics.fillStyle(0x74695c, 0.92);
+      for (let index = 0; index < 9; index += 1) {
+        const x = -halfWidth + 10 + index * Math.max(10, (this.obstacleWidth - 20) / 8);
+        const y = (index % 3 - 1) * 5;
+        graphics.fillRect(x - 6, y - 3, 10 + (index % 3) * 3, 5 + (index % 2) * 3);
+      }
+      graphics.lineStyle(2, 0x8b5638, 0.85);
+      for (let i = -1; i <= 1; i += 1) {
+        const rx = i * halfWidth * 0.48;
+        graphics.lineBetween(rx - 10, -7, rx + 12, 6);
       }
       return;
     }
+
+    this.dynamicShadow?.setVisible(true);
+    this.setDepth(DEPTH.prop);
 
     this.art
       .setAlpha(1)

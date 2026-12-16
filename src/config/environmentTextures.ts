@@ -38,6 +38,13 @@ export const OBSTACLE_TEXTURE_KEYS = {
   container: ENVIRONMENT_TEXTURE_KEYS.obstacleContainer,
   wreck: ENVIRONMENT_TEXTURE_KEYS.obstacleTruck,
   barricade: ENVIRONMENT_TEXTURE_KEYS.obstacleWall,
+  // 新增 5 种掩体运行时由 CanvasObstacleBaker 按实际尺寸动态烘焙；
+  // 此处登记兼容回退位图键，确保无 Canvas 上下文环境零缺失。
+  sandbag: ENVIRONMENT_TEXTURE_KEYS.obstacleWall,
+  crate_stack: ENVIRONMENT_TEXTURE_KEYS.obstacleContainer,
+  reactor: ENVIRONMENT_TEXTURE_KEYS.obstacleContainer,
+  ruin_pillar: ENVIRONMENT_TEXTURE_KEYS.obstacleWall,
+  bio_cyst: ENVIRONMENT_TEXTURE_KEYS.obstacleContainer,
 } satisfies Record<ObstacleKind, string>;
 
 export const PROP_TEXTURE_KEYS = {
