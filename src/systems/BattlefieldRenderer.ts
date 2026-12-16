@@ -71,7 +71,7 @@ export function renderBattlefield(
       ? 'corridor'
       : mode !== 'level'
         ? 'endless'
-        : level?.environmentId ?? levelId ?? 'level_1'
+        : level?.canvasThemeId ?? level?.environmentId ?? levelId ?? 'level_1'
   );
   const levelNum = mode === 'level' ? campaignLevelNumber(levelId) : null;
   const mood = options?.moodOverride ?? resolveChapterMood(levelNum);
@@ -89,7 +89,7 @@ export function renderBattlefield(
     drawCorridorBattlefield(scene);
     return null;
   }
-  const theme = resolvedTheme;
+  const theme = options?.themeOverride ?? (mode !== 'level' ? 'endless' : level?.environmentId ?? levelId ?? 'level_1');
   const palette = BATTLEFIELD_PALETTES[theme] ?? BATTLEFIELD_PALETTES.level_1;
   const graphics = scene.add.graphics().setDepth(DEPTH.ground);
   const random = createSeededRandom(theme);

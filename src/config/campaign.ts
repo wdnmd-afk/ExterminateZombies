@@ -1,5 +1,5 @@
 import { LEVEL_TEMPLATES, type LevelTemplate } from './levelTemplates';
-import type { LevelDef, WaveDef, WaveEnemyEntry, WaveRewardDef } from './types';
+import type { LevelDef, ObstacleKind, ObstaclePlacement, WaveDef, WaveEnemyEntry, WaveRewardDef } from './types';
 import { ZOMBIES, type NormalZombieId, type ZombieId } from './zombies';
 import { getCampaignSlotLimit, getCampaignWeaponRewards } from './campaignProgression';
 import { WEAPONS } from './weapons';
@@ -10,6 +10,8 @@ interface CampaignMission {
   name: string;
   tactic: string;
   support?: NormalZombieId;
+  /** 第 21–30 关使用的独立 Canvas 战场主题；保留 template.id 作为旧位图回退键。 */
+  canvasThemeId?: string;
 }
 
 export const CAMPAIGN_MISSIONS: readonly CampaignMission[] = [
@@ -33,16 +35,16 @@ export const CAMPAIGN_MISSIONS: readonly CampaignMission[] = [
   { template: 8, name: '实验封锁', tactic: '借掩体拆掉交叉火力，优先畸变行者', support: 'oddity' },
   { template: 9, name: '燃料回廊', tactic: '聚拢重装后引爆油桶，保留逃生侧', support: 'headless' },
   { template: 3, name: '爆破禁区', tactic: '危墙压群，换位躲开爆破者连环轰炸', support: 'bomber' },
-  { template: 1, name: '外缘反攻', tactic: '先开侧翼缺口，避免高速群包围', support: 'feral' },
-  { template: 2, name: '广播争夺', tactic: '广播牵走基础群，单独集火重装', support: 'tank' },
-  { template: 3, name: '坍塌走廊', tactic: '等敌群密集再压墙，别浪费坍塌机会', support: 'headless' },
-  { template: 4, name: '深渠突围', tactic: '先清远程封路者，再扫伏地追兵', support: 'oddity' },
-  { template: 5, name: '猎杀封锁', tactic: '清出横移空间，惩罚猎杀者冲锋落空', support: 'feral' },
-  { template: 6, name: '重装集散', tactic: '弹链压住重装，别让远程占据背后', support: 'oddity' },
-  { template: 7, name: '破碎阵地', tactic: '快速切换火力，依次拆掉远程与重装', support: 'tank' },
-  { template: 8, name: '核心实验室', tactic: '先拆最远火力点，再拉扯重装前排', support: 'bloater' },
-  { template: 9, name: '最后焚化', tactic: '把重装引入爆炸区，留弹药应对追兵', support: 'tank' },
-  { template: 10, name: '感染源核心', tactic: '清召唤、躲轰炸，用完整火力终结母体', support: 'oddity' },
+  { template: 1, name: '外缘反攻', tactic: '先开侧翼缺口，避免高速群包围', support: 'feral', canvasThemeId: 'highway_overpass' },
+  { template: 2, name: '广播争夺', tactic: '广播牵走基础群，单独集火重装', support: 'tank', canvasThemeId: 'helipad_roof' },
+  { template: 3, name: '坍塌走廊', tactic: '等敌群密集再压墙，别浪费坍塌机会', support: 'headless', canvasThemeId: 'subway_hub' },
+  { template: 4, name: '深渠突围', tactic: '先清远程封路者，再扫伏地追兵', support: 'oddity', canvasThemeId: 'subway_hub' },
+  { template: 5, name: '猎杀封锁', tactic: '清出横移空间，惩罚猎杀者冲锋落空', support: 'feral', canvasThemeId: 'military_depot' },
+  { template: 6, name: '重装集散', tactic: '弹链压住重装，别让远程占据背后', support: 'oddity', canvasThemeId: 'military_depot' },
+  { template: 7, name: '破碎阵地', tactic: '快速切换火力，依次拆掉远程与重装', support: 'tank', canvasThemeId: 'reactor_vault' },
+  { template: 8, name: '核心实验室', tactic: '先拆最远火力点，再拉扯重装前排', support: 'bloater', canvasThemeId: 'reactor_vault' },
+  { template: 9, name: '最后焚化', tactic: '把重装引入爆炸区，留弹药应对追兵', support: 'tank', canvasThemeId: 'hive_cathedral' },
+  { template: 10, name: '感染源核心', tactic: '清召唤、躲轰炸，用完整火力终结母体', support: 'oddity', canvasThemeId: 'hive_cathedral' },
 ];
 
 const REGULAR_HEALTH_BUDGETS = [
@@ -167,12 +169,54 @@ function createWaves(template: LevelTemplate, mission: CampaignMission, levelNum
   });
 }
 
+/**
+ * 按场景主题为非可破坏掩体赋予契合环境的 2.5D 掩体类型，同时保持全部几何坐标、尺寸与碰撞不变。
+ * 可破坏危墙始终保留 `barricade` 语义，确保裂损与坍塌规则一致。
+ */
+function resolveThemedObstacleKind(
+  obstacle: ObstaclePlacement,
+  obstacleIndex: number,
+  canvasThemeId: string,
+): ObstacleKind {
+  if (obstacle.breakable) return obstacle.kind;
+  switch (canvasThemeId) {
+    case 'level_1':
+      return obstacleIndex === 2 ? 'sandbag' : obstacle.kind;
+    case 'level_5':
+      return obstacle.kind === 'barricade' ? 'sandbag' : obstacleIndex % 2 === 0 ? 'crate_stack' : obstacle.kind;
+    case 'level_7':
+      return obstacle.kind === 'barricade' ? 'ruin_pillar' : obstacle.kind;
+    case 'level_8':
+    case 'level_9':
+    case 'reactor_vault':
+      return obstacle.kind === 'container' ? 'reactor' : obstacle.kind;
+    case 'level_10':
+    case 'hive_cathedral':
+      return obstacle.kind === 'container'
+        ? 'bio_cyst'
+        : obstacle.kind === 'barricade'
+          ? 'ruin_pillar'
+          : obstacle.kind;
+    case 'highway_overpass':
+      return obstacle.kind === 'container' ? (obstacleIndex % 2 === 0 ? 'wreck' : 'barricade') : obstacle.kind;
+    case 'helipad_roof':
+      return obstacle.kind === 'container' ? 'crate_stack' : obstacle.kind;
+    case 'subway_hub':
+      return obstacle.kind === 'barricade' ? 'ruin_pillar' : obstacle.kind === 'container' ? 'crate_stack' : obstacle.kind;
+    case 'military_depot':
+      return obstacle.kind === 'barricade' ? 'sandbag' : obstacle.kind === 'container' ? 'crate_stack' : obstacle.kind;
+    default:
+      return obstacle.kind;
+  }
+}
+
 export function createCampaignLevels(): LevelDef[] {
   return CAMPAIGN_MISSIONS.map((mission, index) => {
     const levelNumber = index + 1;
     const template = LEVEL_TEMPLATES[mission.template - 1];
     const id = `level_${levelNumber}`;
     const boss = BOSSES[levelNumber];
+    const canvasThemeId = mission.canvasThemeId ?? template.id;
     const transform = <Placement extends { x: number; y: number }>(placement: Placement): Placement => ({
       ...structuredClone(placement),
       x: levelNumber > 10 && levelNumber <= 20 ? 1280 - placement.x : placement.x,
@@ -183,9 +227,11 @@ export function createCampaignLevels(): LevelDef[] {
       name: `第${levelNumber}关:${mission.name}`,
       briefing: `${mission.tactic}。\n第${Math.ceil(levelNumber / 5)}章 · 出战上限 ${getCampaignSlotLimit(id)} 槽 · ${getCampaignWeaponRewards(id).length ? `通关解锁 ${getCampaignWeaponRewards(id).map(weapon => WEAPONS[weapon].name).join(' / ')}` : boss ? '清场后迎战首领' : '后段成组增援，保持退路'}。`,
       environmentId: template.id,
+      canvasThemeId,
       props: template.props.map(transform),
-      obstacles: template.obstacles?.map((obstacle) => ({
+      obstacles: template.obstacles?.map((obstacle, obstacleIndex) => ({
         ...transform(obstacle),
+        kind: resolveThemedObstacleKind(obstacle, obstacleIndex, canvasThemeId),
         rotation: levelNumber > 10 ? -(obstacle.rotation ?? 0) : obstacle.rotation,
         breakable: obstacle.breakable ? {
           ...obstacle.breakable,

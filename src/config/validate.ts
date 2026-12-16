@@ -17,6 +17,7 @@ import { MEDICINES, MEDICINE_IDS } from './medicine';
 import { GAME_HEIGHT, GAME_WIDTH } from '../constants';
 import { getRotatedAabbSize } from '../utils/geometry';
 import { getBattlefieldTileSet } from './environmentTextures';
+import { MAP_THEMES } from './mapThemes';
 
 /**
  * 运行时配置完整性校验。错误会在 Boot 阶段阻止进入游戏，避免无效引用在战斗中才崩溃。
@@ -237,6 +238,9 @@ export function validateGameConfig(): string[] {
     if (level.name.trim().length === 0) errors.push(`${level.id} 缺少关卡名称`);
     if (level.environmentId !== undefined && !getBattlefieldTileSet(level.environmentId)) {
       errors.push(`${level.id} 引用了无效战场主题 ${level.environmentId}`);
+    }
+    if (level.canvasThemeId !== undefined && !(level.canvasThemeId in MAP_THEMES)) {
+      errors.push(`${level.id} 引用了无效 Canvas 战场主题 ${level.canvasThemeId}`);
     }
     if (level.boss?.scaling) {
       const { healthMultiplier, damageMultiplier } = level.boss.scaling;

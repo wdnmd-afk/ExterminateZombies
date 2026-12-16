@@ -652,6 +652,8 @@ export interface LevelDef {
   /** 主菜单展示的本关任务目标与战术提示，必须由关卡配置独立提供。 */
   briefing: string;
   environmentId?: string;
+  /** Phase M1/M3 离屏 Canvas 烘焙主题 ID；缺省时沿用 `environmentId`。 */
+  canvasThemeId?: string;
   props: PropPlacement[];
   obstacles?: ObstaclePlacement[];
   lures?: LurePlacement[];
