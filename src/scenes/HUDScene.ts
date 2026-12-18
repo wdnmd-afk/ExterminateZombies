@@ -452,6 +452,11 @@ export class HUDScene extends Phaser.Scene {
   private pauseOverlay!: Phaser.GameObjects.Container;
   private readonly pauseMenuItems: PauseMenuItem[] = [];
   private pauseAudioText!: Phaser.GameObjects.Text;
+  /** 无尽模式章间检查点面板（继续下一章 / 主动结算撤离）。 */
+  private endlessCheckpointOverlay!: Phaser.GameObjects.Container;
+  private readonly endlessCheckpointItems: PauseMenuItem[] = [];
+  private endlessCheckpointTitle!: Phaser.GameObjects.Text;
+  private endlessCheckpointSummary!: Phaser.GameObjects.Text;
   private controlHintText!: Phaser.GameObjects.Text;
   private controlHintHideCall: Phaser.Time.TimerEvent | null = null;
   private dangerEdges: Phaser.GameObjects.Rectangle[] = [];
@@ -500,6 +505,7 @@ export class HUDScene extends Phaser.Scene {
     this.createPickupToast();
     this.createKillStreak();
     this.createPauseOverlay();
+    this.createEndlessCheckpointOverlay();
     this.createDangerOverlay();
     this.createHudRoots();
 
@@ -514,9 +520,10 @@ export class HUDScene extends Phaser.Scene {
     this.gameScene.events.on(EVENTS.killStreakChanged, this.showKillStreak, this);
     this.gameScene.events.on(EVENTS.killStreakMilestone, this.showKillStreakMilestone, this);
 
-    // 暂停菜单的数字快捷键。场景自身的 keyboard 插件会在 shutdown 时清掉监听，无需手动摘除。
-    this.input.keyboard?.on('keydown-ONE', this.resumeRun, this);
-    this.input.keyboard?.on('keydown-TWO', this.leaveToMainMenu, this);
+    // 暂停菜单与无尽章间检查点的快捷键。场景自身的 keyboard 插件会在 shutdown 时清掉监听。
+    this.input.keyboard?.on('keydown-ONE', this.handlePrimaryOverlayAction, this);
+    this.input.keyboard?.on('keydown-TWO', this.handleSecondaryOverlayAction, this);
+    this.input.keyboard?.on('keydown-ENTER', this.continueEndlessChapter, this);
     this.input.keyboard?.on('keydown-M', this.toggleAudio, this);
 
     this.unsubscribeHudLayout = subscribeDisplayLayout(this.handleDisplayLayoutChanged.bind(this));
@@ -1533,6 +1540,85 @@ export class HUDScene extends Phaser.Scene {
     this.pauseOverlay.setAlpha(0);
   }
 
+  private createEndlessCheckpointOverlay(): void {
+    this.endlessCheckpointItems.length = 0;
+    const shade = this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x09080b, 0.72);
+    const board = this.add.rectangle(GAME_WIDTH / 2, 366, 480, 344, 0x0f0e13, 0.97);
+    board.setStrokeStyle(2, 0x58c9dd, 0.36);
+    const accent = this.add.rectangle(GAME_WIDTH / 2, 196, 480, 4, 0x58c9dd);
+    this.endlessCheckpointTitle = this.add.text(GAME_WIDTH / 2, 238, 'CHAPTER CLEARED', {
+      fontFamily: UI_FONT_FAMILY,
+      fontSize: '36px',
+      fontStyle: 'bold',
+      color: '#f4eedd',
+      stroke: '#0f0e13',
+      strokeThickness: 4,
+    }).setOrigin(0.5);
+    this.endlessCheckpointSummary = this.add.text(GAME_WIDTH / 2, 286, '', {
+      fontFamily: UI_FONT_FAMILY,
+      fontSize: '15px',
+      color: '#b7c2c8',
+      align: 'center',
+    }).setOrigin(0.5);
+
+    const nextChapter = this.createPauseMenuItem(356, '继续下一章', '1', this.continueEndlessChapter);
+    const extract = this.createPauseMenuItem(422, '见好就收 · 结算', '2', this.extractEndlessRun);
+    this.endlessCheckpointItems.push(nextChapter, extract);
+
+    const hint = this.add.text(GAME_WIDTH / 2, 486, '按 Enter / 1 保留构筑继续；按 2 主动结算（仅记本局成绩，不解锁战役）', {
+      fontFamily: UI_FONT_FAMILY,
+      fontSize: '12px',
+      color: '#7c858c',
+      align: 'center',
+    }).setOrigin(0.5);
+
+    this.endlessCheckpointOverlay = this.add.container(0, 0, [
+      shade,
+      board,
+      accent,
+      this.endlessCheckpointTitle,
+      this.endlessCheckpointSummary,
+      ...nextChapter.objects,
+      ...extract.objects,
+      hint,
+    ]);
+    this.endlessCheckpointOverlay.setDepth(10_000);
+    this.endlessCheckpointOverlay.setVisible(false);
+    this.endlessCheckpointOverlay.setAlpha(0);
+  }
+
+  private isEndlessCheckpointOpen(): boolean {
+    return this.gameScene.getPauseReason() === 'endlessCheckpoint';
+  }
+
+  private handlePrimaryOverlayAction(): void {
+    if (this.isEndlessCheckpointOpen()) {
+      this.continueEndlessChapter();
+      return;
+    }
+    this.resumeRun();
+  }
+
+  private handleSecondaryOverlayAction(): void {
+    if (this.isEndlessCheckpointOpen()) {
+      this.extractEndlessRun();
+      return;
+    }
+    this.leaveToMainMenu();
+  }
+
+  private continueEndlessChapter(): void {
+    if (!this.isEndlessCheckpointOpen()) return;
+    SoundManager.play('uiConfirm');
+    this.gameScene.continueEndlessAfterCheckpoint();
+  }
+
+  private extractEndlessRun(): void {
+    if (!this.isEndlessCheckpointOpen()) return;
+    SoundManager.play('uiConfirm');
+    this.gameScene.finishEndlessAtCheckpoint();
+  }
+
   private createPauseMenuItem(
     y: number,
     label: string,
@@ -2299,8 +2385,30 @@ export class HUDScene extends Phaser.Scene {
       this.refreshAmmoPresentation();
     }
 
-    // 只有 ESC 菜单会显示暂停界面。抽卡同样冻结战场，但它自带界面，
-    // 再叠一层菜单只会压在卡片下面。
+    // ESC 菜单与无尽章间检查点各自独占覆盖层；抽卡自带独立场景，不叠加菜单。
+    if (reason === 'endlessCheckpoint') {
+      this.pauseOverlay.setVisible(false);
+      this.pauseOverlay.setAlpha(0);
+      const status = this.gameScene.getEndlessCheckpointStatus();
+      if (status) {
+        this.endlessCheckpointTitle.setText(`第 ${status.chapter} 章已肃清`);
+        this.endlessCheckpointSummary.setText(
+          `已完成第 ${status.waveNumber} 波 · 得分 ${status.score} · 击杀 ${status.kills} · 已选强化 ${status.enhancements}`,
+        );
+        fitTextWidth(this.endlessCheckpointSummary, 440);
+      }
+      for (const item of this.endlessCheckpointItems) {
+        item.paint(false);
+      }
+      this.endlessCheckpointOverlay.setVisible(true);
+      this.endlessCheckpointOverlay.setAlpha(1);
+      this.children.bringToTop(this.endlessCheckpointOverlay);
+      return;
+    }
+
+    this.endlessCheckpointOverlay.setVisible(false);
+    this.endlessCheckpointOverlay.setAlpha(0);
+
     if (reason !== 'menu') {
       this.pauseOverlay.setVisible(false);
       this.pauseOverlay.setAlpha(0);

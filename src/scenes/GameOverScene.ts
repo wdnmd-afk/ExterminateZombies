@@ -44,6 +44,9 @@ interface GameOverData {
   ammoPityTriggers: number;
   finiteWeaponsUnavailableMs: number;
   bossEncounter?: BossEncounterTimingSnapshot | null;
+  /** 无尽模式章间主动结算标志：true 时以阶段胜利撤离战报呈现，不解锁固定关卡。 */
+  endlessExtracted?: boolean;
+  extractedChapter?: number;
 }
 
 export class GameOverScene extends Phaser.Scene {
@@ -81,6 +84,8 @@ export class GameOverScene extends Phaser.Scene {
       ammoPityTriggers: data.ammoPityTriggers ?? 0,
       finiteWeaponsUnavailableMs: data.finiteWeaponsUnavailableMs ?? 0,
       bossEncounter: data.bossEncounter ?? null,
+      endlessExtracted: data.endlessExtracted ?? false,
+      extractedChapter: data.extractedChapter,
     };
   }
 
@@ -133,13 +138,16 @@ export class GameOverScene extends Phaser.Scene {
       },
     ];
 
+    const extracted = isEndless && Boolean(data.endlessExtracted);
     createDebriefLayout(this, {
-      accent: 0xd32f2f,
-      eyebrow: 'MISSION DEBRIEF  //  作战终止',
-      title: 'GAME OVER',
+      accent: extracted ? 0x2e9e6b : 0xd32f2f,
+      eyebrow: extracted
+        ? `MISSION DEBRIEF  //  无尽第 ${data.extractedChapter ?? Math.max(1, Math.floor(data.wave / 10))} 章胜利撤离`
+        : 'MISSION DEBRIEF  //  作战终止',
+      title: extracted ? 'EXTRACTED' : 'GAME OVER',
       meta: isEndless ? '无尽模式 · 生存战场' : level?.name ?? data.levelId ?? '未知战区',
       metaSub: isEndless ? `无尽最佳  W${bestWave}` : undefined,
-      watermark: 'TERMINATED',
+      watermark: extracted ? 'EXTRACTED' : 'TERMINATED',
       cards,
       footerRows: [
         { label: '击杀归因', value: formatKillSources(data.killsBySource) },

@@ -97,6 +97,11 @@ import {
   getOldestEndlessProp,
   resolveEndlessOverdrive,
 } from '../systems/EndlessModePolicy';
+import {
+  canOpenPendingEndlessCheckpoint,
+  shouldOfferEndlessCheckpoint,
+  type EndlessCheckpointStatus,
+} from '../systems/EndlessCheckpointRules';
 import { resolveAdaptiveAmmoOpportunity } from '../systems/AmmoSupplyRules';
 import { resumePhysicsAfterPause } from '../systems/SceneLifecycleRules';
 import {
@@ -211,7 +216,7 @@ export interface BossStatus {
  * 「暂停」不再是一个布尔量：ESC 菜单和抽卡界面都会冻结战场，但只有前者该显示暂停菜单，
  * 否则抽卡时会有一层可点击的菜单压在卡片下面。
  */
-export type PauseReason = 'menu' | 'cardSelection';
+export type PauseReason = 'menu' | 'cardSelection' | 'endlessCheckpoint';
 
 /** 未开局或首帧之前的负重状态：完全不受影响。 */
 const NO_ENCUMBRANCE: WeaponMobilityStatus = { multiplier: 1, braceRatio: 0, load: 0 };
@@ -321,6 +326,8 @@ export class GameScene extends Phaser.Scene {
   /** 进入抽卡冻结的主循环时间，供 `watchdogCardSelection` 判断界面是否迟迟不出现。 */
   private cardSelectionPausedAt = 0;
   private rewardContinuationPending = false;
+  /** 无尽模式打完章节 Boss 后挂起的章节号；等全部抽卡/奖励结算完毕后弹出检查点。 */
+  private pendingEndlessCheckpointChapter: number | null = null;
   private pendingWaveRewardNotice: ReturnType<typeof createWaveRewardNotice> = null;
   /**
    * 尚未弹出抽卡界面的强化包数量。
@@ -393,6 +400,7 @@ export class GameScene extends Phaser.Scene {
     this.pauseReason = null;
     this.frozenAtLoopTime = 0;
     this.rewardContinuationPending = false;
+    this.pendingEndlessCheckpointChapter = null;
     this.pendingWaveRewardNotice = null;
     this.bossDeathPendingUntil = 0;
     this.battleMusicMode = 'battle';
@@ -643,7 +651,7 @@ export class GameScene extends Phaser.Scene {
       onSegmentStarted: (waveIndex, segmentIndex) => {
         this.scriptedMoments.notifySegmentStarted(waveIndex, segmentIndex);
       },
-      onWaveCleared: (_waveNumber, wave) => this.handleWaveRewards(wave),
+      onWaveCleared: (_waveNumber, wave) => this.handleWaveCleared(wave),
       onComplete: () => this.handleLevelClear(),
     });
 
@@ -1049,13 +1057,23 @@ export class GameScene extends Phaser.Scene {
     this.scene.stop(SCENES.cardSelection);
     this.inputManager?.clearBufferedActions();
     this.setPause(null);
-    if (this.rewardContinuationPending) {
+    // 排队中的强化包先续上，确保本章全部奖励结算完再弹出无尽章间检查点或进入下一波。
+    this.drainPendingEnhancementPacks();
+    if (canOpenPendingEndlessCheckpoint({
+      mode: this.mode,
+      pendingChapter: this.pendingEndlessCheckpointChapter,
+      pendingEnhancementPacks: this.pendingEnhancementPacks,
+      pauseReason: this.pauseReason,
+      gameEnded: this.gameEnded,
+    })) {
+      this.flushPendingWaveRewardNotice();
+      this.openEndlessCheckpoint();
+      return;
+    }
+    if (this.rewardContinuationPending && this.pauseReason === null) {
       this.rewardContinuationPending = false;
       this.waveManager.continueAfterReward();
     }
-    // 排队中的强化包在本次抽卡收尾后立刻续上，顺序与掉落顺序一致。
-    // 放在 continueAfterReward 之后：波次奖励的解冻优先，避免两条暂停链互相压住。
-    this.drainPendingEnhancementPacks();
     if (this.pauseReason === null) this.flushPendingWaveRewardNotice();
   }
 
@@ -1469,6 +1487,81 @@ export class GameScene extends Phaser.Scene {
   resumeFromMenu(): void {
     if (this.pauseReason !== 'menu') return;
     this.setPause(null);
+  }
+
+  /** HUD 读无尽章间检查点摘要；未处于检查点时返回 null。 */
+  getEndlessCheckpointStatus(): EndlessCheckpointStatus | null {
+    if (this.mode !== 'endless' || this.pauseReason !== 'endlessCheckpoint' || this.pendingEndlessCheckpointChapter === null) {
+      return null;
+    }
+    return {
+      chapter: this.pendingEndlessCheckpointChapter,
+      waveNumber: this.state.waveIndex,
+      score: this.state.score,
+      kills: this.state.stats.kills,
+      enhancements: this.state.player.activeEnhancements.size,
+    };
+  }
+
+  /** 无尽章间检查点：保留构筑继续挑战下一章。 */
+  continueEndlessAfterCheckpoint(): void {
+    if (this.pauseReason !== 'endlessCheckpoint') return;
+    this.pendingEndlessCheckpointChapter = null;
+    this.inputManager?.clearBufferedActions();
+    this.setPause(null);
+    if (this.rewardContinuationPending) {
+      this.rewardContinuationPending = false;
+      this.waveManager.continueAfterReward();
+    }
+    this.flushPendingWaveRewardNotice();
+  }
+
+  /**
+   * 无尽章间检查点：主动见好就收结算本局（`2026-09-30-fun-first-game-roadmap.md` §7.2）。
+   * 仅记录本局真实得分与最佳波次，不解锁固定关卡、不发放永久数值或重复奖励。
+   */
+  finishEndlessAtCheckpoint(): void {
+    if (this.mode !== 'endless' || this.pauseReason !== 'endlessCheckpoint' || this.gameEnded) return;
+    const chapter = this.pendingEndlessCheckpointChapter ?? 1;
+    this.pendingEndlessCheckpointChapter = null;
+    this.rewardContinuationPending = false;
+    this.setPause(null);
+    this.medicineManager.clearOnDeath();
+    this.destroyMedicineUseProgress();
+    this.gameEnded = true;
+    this.finalCombatDiagnostics = this.buildCombatDiagnostics();
+    SoundManager.play('levelClear');
+    this.events.emit(EVENTS.gameOver);
+    this.recordEndlessBest();
+
+    this.scene.start(SCENES.gameOver, {
+      mode: this.mode,
+      levelId: null,
+      score: this.state.score,
+      wave: this.state.waveIndex,
+      elapsedMs: this.state.stats.elapsedMs,
+      kills: this.state.stats.kills,
+      bossDefeated: this.state.stats.bossDefeated,
+      enhancements: this.state.player.activeEnhancements.size,
+      bestKillStreak: this.state.stats.bestKillStreak,
+      characterId: this.state.player.characterId,
+      starterWeaponId: this.starterWeaponId,
+      headshots: this.state.stats.headshots,
+      executions: this.state.stats.executions,
+      pierceHits: this.state.stats.pierceHits,
+      killsBySource: this.state.stats.killsBySource,
+      oilBarrelsTriggered: this.state.stats.oilBarrelsTriggered,
+      flourBarrelsTriggered: this.state.stats.flourBarrelsTriggered,
+      minesTriggered: this.state.stats.minesTriggered,
+      weaponUsageMs: this.state.stats.weaponUsageMs,
+      weaponEmptyEvents: this.state.stats.weaponEmptyEvents,
+      ammoAmountsByType: this.state.stats.ammoAmountsByType,
+      ammoPityTriggers: this.state.stats.ammoPityTriggers,
+      finiteWeaponsUnavailableMs: this.state.stats.finiteWeaponsUnavailableMs,
+      bossEncounter: this.bossEncounterTracker?.snapshot() ?? null,
+      endlessExtracted: true,
+      extractedChapter: chapter,
+    });
   }
 
   /**
@@ -2917,6 +3010,26 @@ export class GameScene extends Phaser.Scene {
     this.setPause('cardSelection');
     this.scene.bringToTop(SCENES.cardSelection);
     return true;
+  }
+
+  /** 波次清场总入口：先发放全部波次奖励，再视无尽章节 Boss 情况挂载章间检查点。 */
+  private handleWaveCleared(wave: WaveDef): boolean {
+    const pausedForReward = this.handleWaveRewards(wave);
+    if (!shouldOfferEndlessCheckpoint(this.mode, wave)) {
+      return pausedForReward;
+    }
+    this.pendingEndlessCheckpointChapter = wave.endless?.chapter ?? 1;
+    if (pausedForReward) {
+      return true;
+    }
+    this.rewardContinuationPending = true;
+    this.openEndlessCheckpoint();
+    return true;
+  }
+
+  private openEndlessCheckpoint(): void {
+    if (this.gameEnded || this.pauseReason !== null) return;
+    this.setPause('endlessCheckpoint');
   }
 
   private handleWaveRewards(wave: WaveDef): boolean {
