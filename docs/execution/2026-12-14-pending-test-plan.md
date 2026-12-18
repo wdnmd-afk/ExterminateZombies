@@ -2,7 +2,7 @@
 
 > **建立原因**：当前本机运行自动化测试与浏览器实景较卡顿，用户要求先集中完成开发类任务，将所有待执行的工程验证、受控实景、自然链复验与真人验收统一登记于本文档，后续在空闲时段或高配环境按清单逐项勾选执行。
 >
-> **基线信息**：基于 GitHub `origin/main` 基线 `26114b5`（Phase M1～M3 已推送）+ `2026-12-16` 地图重构 Phase M4 收口（轻量动态氛围层与文档同步，待推送、尚未执行命令/实景验证）。
+> **基线信息**：基于 GitHub `origin/main` 基线 `e243c4d`（地图重构 Phase M1～M4 与长计划 L1～L3 已推送）+ `2026-12-18` 长计划 L4 全量收口（流派共鸣里程碑、结算构筑总结与多杀清场高光，待推送、尚未执行命令/实景验证）。
 >
 > **填报铁律**（遵循 `TESTING_RULES.md`）：
 > 1. 每跑完一项，勾选 `[x]` 并回填真实退出码、实测数值、时间与证据路径；
@@ -21,20 +21,20 @@
 - **目的**：最快确认第二～七批全部新增与优化模块（战役进场/导航/经济/武器对比/Boss 计时、`SpatialHash` / `WeaponManager` / `EnemyNavigation`、`textSync` / `DamageNumberManager` / `CorpseLayer` / `AreaEffectFactory`、`FlameConeSystem` / `WeaponEffectManager` / `Zombie` / `EnemyAbilitySystem`、通道 `Ally` / `CorridorDirector` / `CorridorCard`、`SoundManager` / `ObjectPool` / 爆炸大字池）全部通过。
 - **命令**：
   ```bash
-  npx vitest run tests/campaign-spawn-director.test.ts tests/campaign-economy-rules.test.ts tests/weapon-comparison-rules.test.ts tests/combat-diagnostics.test.ts tests/spatial-hash.test.ts tests/weapon-manager.test.ts tests/enemy-navigation.test.ts tests/text-sync.test.ts tests/damage-number-and-corpse-pool.test.ts tests/flame-cone-system.test.ts tests/combat-lifecycle-polish.test.ts tests/corridor-hotpath.test.ts tests/corridor-director.test.ts tests/sound-listener-throttle.test.ts tests/object-pool-usage.test.ts tests/debrief-layout.test.ts tests/campaign-progression.test.ts tests/boss-hud-layout.test.ts tests/frenzy-wiring.test.ts tests/campaign.test.ts tests/campaign-elites.test.ts tests/campaign-moments.test.ts tests/canvas-battlefield-baker.test.ts tests/canvas-obstacle-baker.test.ts tests/campaign-map-diversity.test.ts tests/ambient-overlay.test.ts tests/battlefield-render-order.test.ts
+  npx vitest run tests/campaign-spawn-director.test.ts tests/campaign-economy-rules.test.ts tests/weapon-comparison-rules.test.ts tests/combat-diagnostics.test.ts tests/spatial-hash.test.ts tests/weapon-manager.test.ts tests/enemy-navigation.test.ts tests/text-sync.test.ts tests/damage-number-and-corpse-pool.test.ts tests/flame-cone-system.test.ts tests/combat-lifecycle-polish.test.ts tests/corridor-hotpath.test.ts tests/corridor-director.test.ts tests/corridor-progression.test.ts tests/sound-listener-throttle.test.ts tests/object-pool-usage.test.ts tests/debrief-layout.test.ts tests/wave-reward-rules.test.ts tests/campaign-progression.test.ts tests/boss-hud-layout.test.ts tests/frenzy-wiring.test.ts tests/campaign.test.ts tests/campaign-elites.test.ts tests/campaign-moments.test.ts tests/canvas-battlefield-baker.test.ts tests/canvas-obstacle-baker.test.ts tests/campaign-map-diversity.test.ts tests/ambient-overlay.test.ts tests/battlefield-render-order.test.ts tests/endless-overdrive-ammo-free.test.ts tests/enhancements.test.ts tests/endless-checkpoint.test.ts tests/archetype-synergy-rules.test.ts
   ```
-- **通过判据**：全部 27 个测试文件通过，退出码 `0`。
-- **预计耗时**：25–45 秒。
+- **通过判据**：全部 33 个测试文件通过，退出码 `0`。
+- **预计耗时**：30–50 秒。
 - **实测结果**：`待填`
 
 ### T-02 全量 Vitest 回归
 - **状态**：`[ ]` 待执行
-- **目的**：核验全仓规则、配置完整性（`validateGameConfig`）、UI/场景接线、地图 Canvas 烘焙与对象池无任何回归（在 `2bd4c3e` 既有 75 文件 / 1352 项基础上累计新增 12 文件）。
+- **目的**：核验全仓规则、配置完整性（`validateGameConfig`）、UI/场景接线、地图 Canvas 烘焙、长计划 L1～L4 与对象池无任何回归（在 `2bd4c3e` 既有 75 文件 / 1352 项基础上累计新增 15 文件）。
 - **命令**：
   ```bash
   npm test
   ```
-- **通过判据**：全量测试通过（预计 87 文件），退出码 `0`。
+- **通过判据**：全量测试通过（预计 90 文件），退出码 `0`。
 - **预计耗时**：20–45 秒。
 - **实测结果**：`待填`
 
@@ -154,6 +154,15 @@
 - **状态**：`[ ]` 待执行（需浏览器目视）
 - **目的**：在真实浏览器中核对全部 16 套战役 Canvas 主题、3 档章节气候（1–10 黄昏 / 11–20 夜战 / 21–30 危机）、8 种 2.5D 立体掩体、危墙坍塌碎砖废墟、无尽跨章换图、通道装甲走廊与动态氛围层（含无障碍 `flash=off` 关闭效果），确认暗地亮前景战术可读性（红圈预警、子弹与感染体轮廓清晰）。
 - **建议抽查节点**：战役第 1、2、3（危墙坍塌）、9（焚化厂）、12（夜战）、21（高架高速）、22（停机坪）、23（地铁厅）、25（军营）、27（反应堆）、30（母巢深渊）+ 通道模式 + 无尽跨章。
+- **实测结果**：`待填`
+
+### T-15 长计划爽感玩法闭环验收（Batch L1～L4）
+- **状态**：`[ ]` 待执行（需浏览器试玩）
+- **目的**：实机核验 `2026-09-30-fun-first-game-roadmap.md` 四项长计划核心玩法：
+  1. **L1 无尽过载 II/III 免耗弹**：20/35 连杀触发瞬间自动补满当前有限武器弹匣、取消旧换弹、期间开火不扣弹且切枪不重复白送满匣，HUD 显示 `免耗`，固定关卡严格隔离；
+  2. **L2 强化流派温和引导**：6 槽 18 卡下前两次选卡能看出主武器/流派延续方向，同时保留 3 槽自由随机；
+  3. **L3 无尽章间检查点**：打完第 10 波章节 Boss 并选完本章全部抽卡后弹出「第 1 章已肃清」面板，验证「继续下一章（Enter/1）」无缝保留构筑并切换第 2 章 Canvas 地图，验证「见好就收 · 结算（2）」进入 `EXTRACTED` 胜利撤离战报且不解锁固定关卡；
+  4. **L4 流派共鸣与多杀高光**：同流派达 2/3 张时选卡提示「流派成形/精通」且结算 `AUGMENTS` 卡展示主导流派；350ms 瞬杀 ≥4 只触发爆破/贯穿清场高光提示且受 2.5s 冷却约束不刷屏。
 - **实测结果**：`待填`
 
 ---

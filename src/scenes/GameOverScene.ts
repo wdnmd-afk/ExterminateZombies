@@ -14,6 +14,7 @@ import {
   type DebriefStatCard,
 } from '../ui/debrief';
 import type { BossEncounterTimingSnapshot } from '../systems/CombatDiagnostics';
+import { formatBuildArchetypeDetail } from '../systems/ArchetypeSynergyRules';
 import { createKillSourceLedger, type KillSource } from '../systems/KillStreakRules';
 import { LEVELS } from '../config/levels';
 import { DEFAULT_CHARACTER_ID, getCharacterDef, type CharacterId } from '../config/characters';
@@ -44,6 +45,7 @@ interface GameOverData {
   ammoPityTriggers: number;
   finiteWeaponsUnavailableMs: number;
   bossEncounter?: BossEncounterTimingSnapshot | null;
+  activeEnhancementIds?: string[];
   /** 无尽模式章间主动结算标志：true 时以阶段胜利撤离战报呈现，不解锁固定关卡。 */
   endlessExtracted?: boolean;
   extractedChapter?: number;
@@ -84,6 +86,7 @@ export class GameOverScene extends Phaser.Scene {
       ammoPityTriggers: data.ammoPityTriggers ?? 0,
       finiteWeaponsUnavailableMs: data.finiteWeaponsUnavailableMs ?? 0,
       bossEncounter: data.bossEncounter ?? null,
+      activeEnhancementIds: data.activeEnhancementIds ?? [],
       endlessExtracted: data.endlessExtracted ?? false,
       extractedChapter: data.extractedChapter,
     };
@@ -125,7 +128,12 @@ export class GameOverScene extends Phaser.Scene {
         value: data.bossDefeated ? '已击败' : '未击败',
         detail: formatBossEncounterDetail(data.bossEncounter),
       },
-      { label: '已选强化', tag: 'AUGMENTS', value: String(data.enhancements) },
+      {
+        label: '已选强化',
+        tag: 'AUGMENTS',
+        value: String(data.enhancements),
+        detail: formatBuildArchetypeDetail(data.activeEnhancementIds),
+      },
       { label: '最高连杀', tag: 'STREAK', value: String(data.bestKillStreak) },
       { label: '爆头', tag: 'HEADSHOT', value: String(data.headshots) },
       { label: '处决', tag: 'EXECUTE', value: String(data.executions) },

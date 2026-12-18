@@ -102,6 +102,10 @@ import {
   shouldOfferEndlessCheckpoint,
   type EndlessCheckpointStatus,
 } from '../systems/EndlessCheckpointRules';
+import {
+  MultiKillBurstTracker,
+  detectUnlockedSynergyTier,
+} from '../systems/ArchetypeSynergyRules';
 import { resolveAdaptiveAmmoOpportunity } from '../systems/AmmoSupplyRules';
 import { resumePhysicsAfterPause } from '../systems/SceneLifecycleRules';
 import {
@@ -314,6 +318,8 @@ export class GameScene extends Phaser.Scene {
   private campaignSpawnSideCounts: [number, number, number, number] = [0, 0, 0, 0];
   /** 最近一次 Boss 战的精确刷出、阶段切换与击杀计时。 */
   private readonly bossEncounterTracker = new BossEncounterTracker();
+  /** 350ms 瞬时多杀清场高光追踪器（受 2.5s 冷却防刷屏）。 */
+  private readonly multiKillBurst = new MultiKillBurstTracker();
   private gameEnded = false;
   private pauseReason: PauseReason | null = null;
   /**
@@ -445,6 +451,7 @@ export class GameScene extends Phaser.Scene {
     this.campaignMedicinePityTriggers = 0;
     this.campaignSpawnSideCounts = [0, 0, 0, 0];
     this.bossEncounterTracker.reset();
+    this.multiKillBurst.reset();
     SoundManager.setMusic(this.battleMusicMode);
     SoundManager.pauseMusic(false);
 
@@ -1044,11 +1051,14 @@ export class GameScene extends Phaser.Scene {
     if (this.state.corridor && enhancementId && !corridorHasFullArsenal(this.state.player.ownedWeapons)) return;
     this.corridorWeaponChoices = [];
     if (enhancementId) {
+      const previousEnhancements = new Set(this.state.player.activeEnhancements);
       this.state.player.activeEnhancements.add(enhancementId);
       const card = ENHANCEMENTS[enhancementId];
       if (card) {
         if (this.state.corridor) this.state.corridor.choicesMade.push({ at: this.state.corridor.elapsedMs, offerId: `enhancement:${enhancementId}`, label: card.cardTitle });
-        this.events.emit(EVENTS.pickupCollected, { title: `强化 · ${card.cardTitle}`, accent: 0x58c9dd });
+        const notice = this.resolveCardSelectionNotice?.(card.cardTitle, previousEnhancements)
+          ?? { title: `强化 · ${card.cardTitle}`, accent: 0x58c9dd };
+        this.events.emit(EVENTS.pickupCollected, notice);
       }
       // 强化会改写弹匣容量、射速和连发方式，必须让 HUD 重新读一次生效后的定义。
       this.events.emit(EVENTS.weaponChanged);
@@ -1057,24 +1067,50 @@ export class GameScene extends Phaser.Scene {
     this.scene.stop(SCENES.cardSelection);
     this.inputManager?.clearBufferedActions();
     this.setPause(null);
-    // 排队中的强化包先续上，确保本章全部奖励结算完再弹出无尽章间检查点或进入下一波。
+    if (this.tryOpenPendingEndlessCheckpoint?.()) {
+      return;
+    }
+    if (this.rewardContinuationPending) {
+      this.rewardContinuationPending = false;
+      this.waveManager.continueAfterReward();
+    }
+    // 排队中的强化包在本次抽卡收尾后立刻续上，顺序与掉落顺序一致。
+    // 放在 continueAfterReward 之后：波次奖励的解冻优先，避免两条暂停链互相压住。
     this.drainPendingEnhancementPacks();
-    if (canOpenPendingEndlessCheckpoint({
+    if (this.pauseReason === null) this.flushPendingWaveRewardNotice();
+  }
+
+  /** 组合选卡提示与刚跨过门槛的流派成形/精通共鸣提示。 */
+  private resolveCardSelectionNotice(
+    cardTitle: string,
+    previousEnhancements: ReadonlySet<string>,
+  ): { title: string; accent: number } {
+    const unlockedSynergy = detectUnlockedSynergyTier(previousEnhancements, this.state.player.activeEnhancements);
+    if (!unlockedSynergy) {
+      return { title: `强化 · ${cardTitle}`, accent: 0x58c9dd };
+    }
+    return {
+      title: `强化 · ${cardTitle}\n流派${unlockedSynergy.tierLabel} · ${unlockedSynergy.label}`,
+      accent: unlockedSynergy.accent,
+    };
+  }
+
+  /** 若无尽章节 Boss 的全部奖励与排队抽卡已收尾，则打开章间检查点并返回 true。 */
+  private tryOpenPendingEndlessCheckpoint(): boolean {
+    if (this.pendingEndlessCheckpointChapter === null) return false;
+    this.drainPendingEnhancementPacks();
+    if (!canOpenPendingEndlessCheckpoint({
       mode: this.mode,
       pendingChapter: this.pendingEndlessCheckpointChapter,
       pendingEnhancementPacks: this.pendingEnhancementPacks,
       pauseReason: this.pauseReason,
       gameEnded: this.gameEnded,
     })) {
-      this.flushPendingWaveRewardNotice();
-      this.openEndlessCheckpoint();
-      return;
+      return this.pauseReason !== null;
     }
-    if (this.rewardContinuationPending && this.pauseReason === null) {
-      this.rewardContinuationPending = false;
-      this.waveManager.continueAfterReward();
-    }
-    if (this.pauseReason === null) this.flushPendingWaveRewardNotice();
+    this.flushPendingWaveRewardNotice();
+    this.openEndlessCheckpoint();
+    return true;
   }
 
   private flushPendingWaveRewardNotice(): void {
@@ -1559,6 +1595,7 @@ export class GameScene extends Phaser.Scene {
       ammoPityTriggers: this.state.stats.ammoPityTriggers,
       finiteWeaponsUnavailableMs: this.state.stats.finiteWeaponsUnavailableMs,
       bossEncounter: this.bossEncounterTracker?.snapshot() ?? null,
+      activeEnhancementIds: [...this.state.player.activeEnhancements],
       endlessExtracted: true,
       extractedChapter: chapter,
     });
@@ -2705,6 +2742,14 @@ export class GameScene extends Phaser.Scene {
     this.requestCombatSlowMotion(milestone.tier, now);
     this.activateEndlessOverdrive(now);
     this.applyLevelStreakReward(now);
+    const burst = this.multiKillBurst?.recordKill(now, source);
+    if (burst) {
+      this.requestCombatSlowMotion('A', now);
+      this.events.emit(EVENTS.pickupCollected, {
+        title: burst.label,
+        accent: burst.color,
+      });
+    }
   }
 
   /**
@@ -3216,6 +3261,7 @@ export class GameScene extends Phaser.Scene {
       ammoPityTriggers: this.state.stats.ammoPityTriggers,
       finiteWeaponsUnavailableMs: this.state.stats.finiteWeaponsUnavailableMs,
       bossEncounter: this.bossEncounterTracker?.snapshot() ?? null,
+      activeEnhancementIds: [...this.state.player.activeEnhancements],
     });
   }
 
@@ -3272,6 +3318,7 @@ export class GameScene extends Phaser.Scene {
       ammoPityTriggers: this.state.stats.ammoPityTriggers,
       finiteWeaponsUnavailableMs: this.state.stats.finiteWeaponsUnavailableMs,
       bossEncounter: this.bossEncounterTracker?.snapshot() ?? null,
+      activeEnhancementIds: [...this.state.player.activeEnhancements],
       unlockedLevelId: newlyUnlockedLevelId,
       unlockedWeaponIds,
     });
@@ -3441,6 +3488,7 @@ export class GameScene extends Phaser.Scene {
     this.skillManager.shiftTimers(offset);
     // 连杀窗口同样基于 time.now：抽卡冻结不该把玩家攒起来的连杀白清掉。
     this.lastKillAt += offset;
+    this.multiKillBurst.shiftTimers(offset);
     if (this.state.player.endlessOverdrive) {
       this.state.player.endlessOverdrive.expiresAt += offset;
     }
@@ -3659,6 +3707,7 @@ export class GameScene extends Phaser.Scene {
     this.campaignMedicinePityTriggers = 0;
     this.campaignSpawnSideCounts = [0, 0, 0, 0];
     this.bossEncounterTracker.reset();
+    this.multiKillBurst.reset();
     this.ambientOverlay?.destroy();
     this.ambientOverlay = null;
     this.battlefieldBackdrop?.destroy();

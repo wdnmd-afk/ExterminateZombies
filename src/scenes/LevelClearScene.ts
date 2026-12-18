@@ -14,6 +14,7 @@ import {
   type DebriefStatCard,
 } from '../ui/debrief';
 import type { BossEncounterTimingSnapshot } from '../systems/CombatDiagnostics';
+import { formatBuildArchetypeDetail } from '../systems/ArchetypeSynergyRules';
 import { createKillSourceLedger, type KillSource } from '../systems/KillStreakRules';
 import { DEFAULT_CHARACTER_ID, getCharacterDef, type CharacterId } from '../config/characters';
 import { WEAPONS, type WeaponId } from '../config/weapons';
@@ -45,6 +46,7 @@ interface LevelClearData {
   ammoPityTriggers: number;
   finiteWeaponsUnavailableMs: number;
   bossEncounter?: BossEncounterTimingSnapshot | null;
+  activeEnhancementIds?: string[];
 }
 
 export class LevelClearScene extends Phaser.Scene {
@@ -83,6 +85,7 @@ export class LevelClearScene extends Phaser.Scene {
       ammoPityTriggers: data.ammoPityTriggers ?? 0,
       finiteWeaponsUnavailableMs: data.finiteWeaponsUnavailableMs ?? 0,
       bossEncounter: data.bossEncounter ?? null,
+      activeEnhancementIds: data.activeEnhancementIds ?? [],
     };
   }
 
@@ -111,7 +114,12 @@ export class LevelClearScene extends Phaser.Scene {
         value: data.bossDefeated ? '已击败' : '本关无 BOSS',
         detail: formatBossEncounterDetail(data.bossEncounter),
       },
-      { label: '已选强化', tag: 'AUGMENTS', value: String(data.enhancements) },
+      {
+        label: '已选强化',
+        tag: 'AUGMENTS',
+        value: String(data.enhancements),
+        detail: formatBuildArchetypeDetail(data.activeEnhancementIds),
+      },
       { label: '最高连杀', tag: 'STREAK', value: String(data.bestKillStreak) },
       { label: '爆头', tag: 'HEADSHOT', value: String(data.headshots) },
       { label: '处决', tag: 'EXECUTE', value: String(data.executions) },
