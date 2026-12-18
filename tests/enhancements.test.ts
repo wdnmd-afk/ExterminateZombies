@@ -117,6 +117,25 @@ describe('EnhancementManager.drawEnhancements', () => {
     const active = new Set(getEnhancementsForWeapon('pistol').map((card) => card.id));
     expect(EnhancementManager.drawEnhancements(['pistol'], active)).toEqual([]);
   });
+
+  it('已投入流派时每次四选一至少保留 1 张同流派延续卡；未形成流派时优先保留 1 张当前主武器卡', () => {
+    const owned = ['pistol', 'smg', 'rifle', 'aa12', 'tesla', 'ak47'] as const;
+    // 未形成流派：指定主武器为 tesla，连续 25 轮抽卡每次都至少给出 1 张 tesla 强化卡
+    for (let round = 0; round < 25; round += 1) {
+      const drawn = EnhancementManager.drawEnhancements(owned, new Set(), 'tesla');
+      expect(drawn).toHaveLength(4);
+      expect(drawn.some((card) => card.weaponId === 'tesla')).toBe(true);
+    }
+
+    // 已激活 1 张爆炸连锁卡（pistol_magnum）：连续 25 轮抽卡每次都至少给出 1 张爆炸连锁延续卡（如 smg_hollow_point / aa12_dragon / tesla_overcharge）
+    const killChainActive = new Set(['pistol_magnum']);
+    for (let round = 0; round < 25; round += 1) {
+      const drawn = EnhancementManager.drawEnhancements(owned, killChainActive, 'rifle');
+      expect(drawn).toHaveLength(4);
+      expect(drawn.some((card) => card.effects.setKillExplosion !== undefined)).toBe(true);
+      expect(new Set(drawn.map((card) => card.id)).size).toBe(4);
+    }
+  });
 });
 
 describe('EnhancementManager.resolveWeaponDef', () => {

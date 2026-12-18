@@ -1,4 +1,9 @@
 import { ENHANCEMENTS, getEnhancementWeaponLabel } from '../config/enhancements';
+import {
+  ENHANCEMENT_ARCHETYPES,
+  countActiveInArchetype,
+  resolveCardArchetypes,
+} from '../config/enhancementArchetypes';
 import type {
   AmmoChainDef,
   EffectDef,
@@ -175,20 +180,35 @@ export class EnhancementManager {
   /**
    * @param ownedWeapons 玩家当前拥有的武器ID列表
    * @param activeEnhancements 玩家已激活的增强ID集合
+   * @param preferredWeaponId 玩家当前手持主武器ID（可选，用于温和引导流派成型）
    * @returns 最多 DRAW_COUNT 张未持有的增强选项
    *
    * 同一武器的多张卡允许同时出现：它们会叠加，不存在互斥组。
+   * 当可用卡数超过 4 张时，仅保留 1 个「方向延续位」（优先延续已投入流派，其次当前主武器），
+   * 其余 3 槽保持完全随机并再次洗牌打散位置，既让中段构筑稳定成型，又保留每局选择变化。
    */
   public static drawEnhancements(
     ownedWeapons: readonly WeaponId[],
     activeEnhancements: ReadonlySet<string>,
+    preferredWeaponId?: WeaponId,
   ): EnhancementDef[] {
     const availablePool = Object.values(ENHANCEMENTS).filter(
       (enhancement) => ownedWeapons.includes(enhancement.weaponId as WeaponId)
         && !activeEnhancements.has(enhancement.id),
     );
 
-    return shuffled(availablePool).slice(0, DRAW_COUNT);
+    if (availablePool.length <= DRAW_COUNT) {
+      return shuffled(availablePool);
+    }
+
+    const randomized = shuffled(availablePool);
+    const guidedCard = pickGuidedCandidate(randomized, activeEnhancements, preferredWeaponId);
+    if (!guidedCard) {
+      return randomized.slice(0, DRAW_COUNT);
+    }
+
+    const rest = randomized.filter((card) => card.id !== guidedCard.id).slice(0, DRAW_COUNT - 1);
+    return shuffled([guidedCard, ...rest]);
   }
 
   /**
@@ -445,6 +465,37 @@ function describeLinger(linger: LingerDef): string {
     ? '阻敌区'
     : linger.kind === 'fire' ? '燃烧区' : '粉尘区';
   return `${shape} ${(linger.duration / 1000).toFixed(1)}s`;
+}
+
+/**
+ * 从已洗牌的候选池中挑选 1 张温和方向引导卡：
+ * 1. 已开始构建某流派时，优先按当前最高层数流派延续 1 张未持有同流派卡；
+ * 2. 未形成流派或同流派无续卡时，优先保留 1 张当前主武器强化卡。
+ */
+function pickGuidedCandidate(
+  shuffledPool: readonly EnhancementDef[],
+  activeEnhancements: ReadonlySet<string>,
+  preferredWeaponId?: WeaponId,
+): EnhancementDef | null {
+  const rankedArchetypes = ENHANCEMENT_ARCHETYPES
+    .map((archetype) => ({
+      id: archetype.id,
+      count: countActiveInArchetype(archetype.id, activeEnhancements),
+    }))
+    .filter((entry) => entry.count > 0)
+    .sort((a, b) => b.count - a.count);
+
+  for (const entry of rankedArchetypes) {
+    const match = shuffledPool.find((card) => resolveCardArchetypes(card).includes(entry.id));
+    if (match) return match;
+  }
+
+  if (preferredWeaponId) {
+    const weaponMatch = shuffledPool.find((card) => card.weaponId === preferredWeaponId);
+    if (weaponMatch) return weaponMatch;
+  }
+
+  return null;
 }
 
 /** 累加某把武器上全部已激活强化的修正量。 */

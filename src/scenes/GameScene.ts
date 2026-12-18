@@ -2890,6 +2890,7 @@ export class GameScene extends Phaser.Scene {
     const drawnCards = EnhancementManager.drawEnhancements(
       this.state.player.ownedWeapons,
       this.state.player.activeEnhancements,
+      this.state.player.currentWeaponId,
     );
 
     // 卡池被拿空时不再弹出空白抽卡界面：那样只会强行暂停一次战斗，
