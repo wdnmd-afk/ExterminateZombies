@@ -2,7 +2,7 @@
 
 > **建立原因**：当前本机运行自动化测试与浏览器实景较卡顿，用户要求先集中完成开发类任务，将所有待执行的工程验证、受控实景、自然链复验与真人验收统一登记于本文档，后续在空闲时段或高配环境按清单逐项勾选执行。
 >
-> **基线信息**：基于 GitHub `origin/main` 基线 `e243c4d`（地图重构 Phase M1～M4 与长计划 L1～L3 已推送）+ `2026-12-18` 长计划 L4 全量收口（流派共鸣里程碑、结算构筑总结与多杀清场高光，待推送、尚未执行命令/实景验证）。
+> **基线信息**：基于 GitHub `origin/main` 基线 `9356038`（全量地图重构 M1～M4 + 长计划 L1～L4 已推送）+ `2026-12-18` 长计划收官批 L5（濒死反杀 `CLUTCH!` 与跨来源战术 `COMBO!`，待推送、尚未执行命令/实景验证）。
 >
 > **填报铁律**（遵循 `TESTING_RULES.md`）：
 > 1. 每跑完一项，勾选 `[x]` 并回填真实退出码、实测数值、时间与证据路径；
@@ -21,20 +21,20 @@
 - **目的**：最快确认第二～七批全部新增与优化模块（战役进场/导航/经济/武器对比/Boss 计时、`SpatialHash` / `WeaponManager` / `EnemyNavigation`、`textSync` / `DamageNumberManager` / `CorpseLayer` / `AreaEffectFactory`、`FlameConeSystem` / `WeaponEffectManager` / `Zombie` / `EnemyAbilitySystem`、通道 `Ally` / `CorridorDirector` / `CorridorCard`、`SoundManager` / `ObjectPool` / 爆炸大字池）全部通过。
 - **命令**：
   ```bash
-  npx vitest run tests/campaign-spawn-director.test.ts tests/campaign-economy-rules.test.ts tests/weapon-comparison-rules.test.ts tests/combat-diagnostics.test.ts tests/spatial-hash.test.ts tests/weapon-manager.test.ts tests/enemy-navigation.test.ts tests/text-sync.test.ts tests/damage-number-and-corpse-pool.test.ts tests/flame-cone-system.test.ts tests/combat-lifecycle-polish.test.ts tests/corridor-hotpath.test.ts tests/corridor-director.test.ts tests/corridor-progression.test.ts tests/sound-listener-throttle.test.ts tests/object-pool-usage.test.ts tests/debrief-layout.test.ts tests/wave-reward-rules.test.ts tests/campaign-progression.test.ts tests/boss-hud-layout.test.ts tests/frenzy-wiring.test.ts tests/campaign.test.ts tests/campaign-elites.test.ts tests/campaign-moments.test.ts tests/canvas-battlefield-baker.test.ts tests/canvas-obstacle-baker.test.ts tests/campaign-map-diversity.test.ts tests/ambient-overlay.test.ts tests/battlefield-render-order.test.ts tests/endless-overdrive-ammo-free.test.ts tests/enhancements.test.ts tests/endless-checkpoint.test.ts tests/archetype-synergy-rules.test.ts
+  npx vitest run tests/campaign-spawn-director.test.ts tests/campaign-economy-rules.test.ts tests/weapon-comparison-rules.test.ts tests/combat-diagnostics.test.ts tests/spatial-hash.test.ts tests/weapon-manager.test.ts tests/enemy-navigation.test.ts tests/text-sync.test.ts tests/damage-number-and-corpse-pool.test.ts tests/flame-cone-system.test.ts tests/combat-lifecycle-polish.test.ts tests/corridor-hotpath.test.ts tests/corridor-director.test.ts tests/corridor-progression.test.ts tests/sound-listener-throttle.test.ts tests/object-pool-usage.test.ts tests/debrief-layout.test.ts tests/wave-reward-rules.test.ts tests/campaign-progression.test.ts tests/boss-hud-layout.test.ts tests/frenzy-wiring.test.ts tests/campaign.test.ts tests/campaign-elites.test.ts tests/campaign-moments.test.ts tests/canvas-battlefield-baker.test.ts tests/canvas-obstacle-baker.test.ts tests/campaign-map-diversity.test.ts tests/ambient-overlay.test.ts tests/battlefield-render-order.test.ts tests/endless-overdrive-ammo-free.test.ts tests/enhancements.test.ts tests/endless-checkpoint.test.ts tests/archetype-synergy-rules.test.ts tests/combat-highlight-rules.test.ts
   ```
-- **通过判据**：全部 33 个测试文件通过，退出码 `0`。
-- **预计耗时**：30–50 秒。
+- **通过判据**：全部 34 个测试文件通过，退出码 `0`。
+- **预计耗时**：30–55 秒。
 - **实测结果**：`待填`
 
 ### T-02 全量 Vitest 回归
 - **状态**：`[ ]` 待执行
-- **目的**：核验全仓规则、配置完整性（`validateGameConfig`）、UI/场景接线、地图 Canvas 烘焙、长计划 L1～L4 与对象池无任何回归（在 `2bd4c3e` 既有 75 文件 / 1352 项基础上累计新增 15 文件）。
+- **目的**：核验全仓规则、配置完整性（`validateGameConfig`）、UI/场景接线、地图 Canvas 烘焙、长计划 L1～L5 与对象池无任何回归（在 `2bd4c3e` 既有 75 文件 / 1352 项基础上累计新增 16 文件）。
 - **命令**：
   ```bash
   npm test
   ```
-- **通过判据**：全量测试通过（预计 90 文件），退出码 `0`。
+- **通过判据**：全量测试通过（预计 91 文件），退出码 `0`。
 - **预计耗时**：20–45 秒。
 - **实测结果**：`待填`
 

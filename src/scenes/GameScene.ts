@@ -106,6 +106,7 @@ import {
   MultiKillBurstTracker,
   detectUnlockedSynergyTier,
 } from '../systems/ArchetypeSynergyRules';
+import { CombatHighlightTracker } from '../systems/CombatHighlightRules';
 import { resolveAdaptiveAmmoOpportunity } from '../systems/AmmoSupplyRules';
 import { resumePhysicsAfterPause } from '../systems/SceneLifecycleRules';
 import {
@@ -320,6 +321,8 @@ export class GameScene extends Phaser.Scene {
   private readonly bossEncounterTracker = new BossEncounterTracker();
   /** 350ms 瞬时多杀清场高光追踪器（受 2.5s 冷却防刷屏）。 */
   private readonly multiKillBurst = new MultiKillBurstTracker();
+  /** 濒死反杀（CLUTCH!）与跨来源战术连携（COMBO!）追踪器。 */
+  private readonly combatHighlights = new CombatHighlightTracker();
   private gameEnded = false;
   private pauseReason: PauseReason | null = null;
   /**
@@ -452,6 +455,7 @@ export class GameScene extends Phaser.Scene {
     this.campaignSpawnSideCounts = [0, 0, 0, 0];
     this.bossEncounterTracker.reset();
     this.multiKillBurst.reset();
+    this.combatHighlights.reset();
     SoundManager.setMusic(this.battleMusicMode);
     SoundManager.pauseMusic(false);
 
@@ -2750,6 +2754,18 @@ export class GameScene extends Phaser.Scene {
         accent: burst.color,
       });
     }
+    const healthRatio = this.state.player.maxHealth > 0
+      ? this.state.player.health / this.state.player.maxHealth
+      : 1;
+    const highlights = this.combatHighlights?.recordKill(now, source, healthRatio) ?? [];
+    for (const highlight of highlights) {
+      this.state.score += highlight.bonusScore;
+      this.events.emit(EVENTS.scoreChanged);
+      this.events.emit(EVENTS.pickupCollected, {
+        title: highlight.label,
+        accent: highlight.color,
+      });
+    }
   }
 
   /**
@@ -3489,6 +3505,7 @@ export class GameScene extends Phaser.Scene {
     // 连杀窗口同样基于 time.now：抽卡冻结不该把玩家攒起来的连杀白清掉。
     this.lastKillAt += offset;
     this.multiKillBurst.shiftTimers(offset);
+    this.combatHighlights.shiftTimers(offset);
     if (this.state.player.endlessOverdrive) {
       this.state.player.endlessOverdrive.expiresAt += offset;
     }
@@ -3708,6 +3725,7 @@ export class GameScene extends Phaser.Scene {
     this.campaignSpawnSideCounts = [0, 0, 0, 0];
     this.bossEncounterTracker.reset();
     this.multiKillBurst.reset();
+    this.combatHighlights.reset();
     this.ambientOverlay?.destroy();
     this.ambientOverlay = null;
     this.battlefieldBackdrop?.destroy();
