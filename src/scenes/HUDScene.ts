@@ -2164,15 +2164,20 @@ export class HUDScene extends Phaser.Scene {
     }
     this.killStreakLabel.setVisible(true);
     this.killStreakText.setVisible(true);
-    this.killStreakLabel
-      .setText(overdrive
-        ? `${overdrive.label} ×${overdrive.multiplier.toFixed(2)} · ${(overdrive.remaining / 1000).toFixed(1)}s`
-        : '连杀')
-      .setColor(overdrive ? toHexColor(overdrive.color) : '#8d9298');
-    this.killStreakText.setText(this.currentKillStreak > 1
-      ? `×${this.currentKillStreak}`
-      : `火力 ×${overdrive?.multiplier.toFixed(2) ?? '1.00'}`);
-    this.killStreakText.setColor(toHexColor(overdrive?.color ?? resolveKillStreakColor(this.currentKillStreak)));
+    syncText(
+      this.killStreakLabel,
+      overdrive
+        ? `${overdrive.label} ×${overdrive.multiplier.toFixed(2)}${overdrive.ammoFree ? ' · 免耗' : ''} · ${(overdrive.remaining / 1000).toFixed(1)}s`
+        : '连杀',
+      overdrive ? toHexColor(overdrive.color) : '#8d9298',
+    );
+    syncText(
+      this.killStreakText,
+      this.currentKillStreak > 1
+        ? `×${this.currentKillStreak}`
+        : `火力 ×${overdrive?.multiplier.toFixed(2) ?? '1.00'}`,
+      toHexColor(overdrive?.color ?? resolveKillStreakColor(this.currentKillStreak)),
+    );
 
     if (!animate) return;
 

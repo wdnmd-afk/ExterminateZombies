@@ -70,6 +70,8 @@ export interface PlayerState {
     milestone: number;
     label: string;
     color: number;
+    /** 过载 II/III 开启短时弹匣免消耗；缺省按 false 处理以兼容既有状态快照。 */
+    ammoFree?: boolean;
   } | null;
   activeEnhancements: Set<string>; // 存储已激活的 EnhancementDef.id
 }

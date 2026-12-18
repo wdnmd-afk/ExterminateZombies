@@ -9,6 +9,7 @@ import type { Player } from '../entities/Player';
 import { degToRad, randRange } from '../utils/math';
 import { EVENTS } from '../constants';
 import { EnhancementManager } from './EnhancementManager';
+import { isEndlessOverdriveAmmoFree } from './EndlessModePolicy';
 import { frenzyAmmoFree, frenzyDamageMultiplier } from './FrenzyRules';
 import { getCorridorFireRateFactor, resolveCorridorShotBudget, resolveCorridorVolleyBonus, resolveCorridorWeapon } from './CorridorRules';
 import { WEAPON_RELOAD_EVENTS } from '../config/audio';
@@ -490,7 +491,8 @@ export class WeaponManager {
     // 不做成「打完自动补满」，因为那会在窗口结束的瞬间给玩家一个满弹匣，
     // 等于顺带发了一份免费补给；保持弹匣不动，窗口结束后接着原来的进度打。
     const ammoFree = skillSuppressesAmmoCost(character.active, skillActive)
-      || (this.state.mode === 'frenzy' && !w.infiniteAmmo && frenzyAmmoFree(this.state.frenzy));
+      || (this.state.mode === 'frenzy' && !w.infiniteAmmo && frenzyAmmoFree(this.state.frenzy))
+      || (this.state.mode === 'endless' && !w.infiniteAmmo && isEndlessOverdriveAmmoFree(this.state.player.endlessOverdrive, now));
     if (!ammoFree) {
       this.state.player.ammoInMag[this.state.player.currentWeaponId] = mag - shotBudget.ammoCost;
     }

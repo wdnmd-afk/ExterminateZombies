@@ -1331,6 +1331,7 @@ export class GameScene extends Phaser.Scene {
     milestone: number;
     label: string;
     color: number;
+    ammoFree: boolean;
   } | null {
     if (this.mode !== 'endless') return null;
     const overdrive = this.state.player.endlessOverdrive;
@@ -1345,6 +1346,7 @@ export class GameScene extends Phaser.Scene {
       milestone: overdrive.milestone,
       label: overdrive.label,
       color: overdrive.color,
+      ammoFree: Boolean(overdrive.ammoFree),
     };
   }
 
@@ -2636,7 +2638,8 @@ export class GameScene extends Phaser.Scene {
     const spec = resolveEndlessOverdrive(this.killStreak);
     if (!spec) return;
     const current = this.state.player.endlessOverdrive;
-    if (current && now < current.expiresAt && current.multiplier > spec.multiplier) return;
+    // 同档或更低档不覆盖活跃过载，避免反复续杯；高档覆盖低档而不叠乘。
+    if (current && now < current.expiresAt && current.multiplier >= spec.multiplier) return;
 
     this.state.player.endlessOverdrive = {
       multiplier: spec.multiplier,
@@ -2644,10 +2647,15 @@ export class GameScene extends Phaser.Scene {
       milestone: spec.streak,
       label: spec.label,
       color: spec.color,
+      ammoFree: spec.ammoFree,
     };
+    if (spec.ammoFree) {
+      // 仅补满触发当下手持的有限武器弹匣（并正确取消换弹），不补备用弹、切枪不重复发放。
+      this.weaponManager.refillCurrentMagazine();
+    }
     this.events.emit(EVENTS.endlessOverdriveChanged);
     this.events.emit(EVENTS.pickupCollected, {
-      title: `${spec.label} · ×${spec.multiplier.toFixed(2)} · ${spec.durationMs / 1000}s`,
+      title: `${spec.label} · ×${spec.multiplier.toFixed(2)}${spec.ammoFree ? ' · 免耗弹' : ''} · ${spec.durationMs / 1000}s`,
       accent: spec.color,
     });
   }
